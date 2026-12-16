@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import csv
 import hashlib
 import http.server
 import json
@@ -25,9 +26,18 @@ def read_catalog():
     for row in rows:
         assert row["id"] not in ids and row["title"]
         ids.add(row["id"])
-        assert row["source"].startswith("https://") and len(row["tags"]) >= 3
+        assert len(row["tags"]) >= 3
+        supplied = row.get("collection") == "goobers" and "supplied" in row["tags"]
+        if supplied:
+            assert not row["source"] and row["credit"].startswith("Supplied ")
+        else:
+            assert row["source"].startswith("https://")
+        if row.get("collection") == "goobers":
+            assert "goober" in row["tags"] and "/goobers/" in row["file"]
+            assert "examples" not in row["tags"] or "reference" in row["tags"]
         assert row["scene"] == (row["original"]["file"] == row["file"])
-        assert row["scene"] == ("full scene" in row["tags"])
+        assert row["scene"] == ("full scene" in row["tags"] or "original only" in row["tags"])
+        assert bool(row.get("preserve")) == ("original only" in row["tags"])
         if {"tear", "tears", "frown", "cry", "crying"} & set(row["tags"]):
             assert "sad" in row["tags"], row["id"]
         for asset in versions(row):
@@ -47,6 +57,13 @@ def versions(row):
 
 
 def check(rows, files):
+    with (ROOT / "tags.csv").open(encoding="utf-8-sig", newline="") as fp:
+        for record, row in zip(csv.DictReader(fp), rows, strict=True):
+            assert record["id"] == row["id"]
+            assert record["tags"].split(" | ") == row["tags"]
+            assert record["collection"] == row.get("collection", "hamsters")
+            assert record["png"] == row["file"] and record["original"] == row["original"]["file"]
+            assert record["source"] == row["source"] and record["credit"] == row.get("credit", "")
     seen = set()
     for row in rows:
         for asset in versions(row):
@@ -60,7 +77,9 @@ def check(rows, files):
     disk = {p.relative_to(ROOT).as_posix() for d in ("originals","transparent","scenes")
             for p in (ROOT / d).rglob("*.png")}
     assert disk == files
-    print(f"{len(rows)} reactions, {len(files)} PNGs, {sum(r['scene'] for r in rows)} full scenes")
+    scenes = sum("full scene" in r["tags"] for r in rows)
+    originals = sum("original only" in r["tags"] for r in rows)
+    print(f"{len(rows)} reactions, {len(files)} PNGs, {scenes} full scenes, {originals} original only")
 
 
 def export(rows, target):
@@ -126,8 +145,16 @@ if __name__ == "__main__":
     actions.add_argument("--check", action="store_true")
     actions.add_argument("--portable", type=Path, metavar="PICKER.html")
     actions.add_argument("--json", type=Path, metavar="CATALOG.json")
+    parser.add_argument("--collection", choices=("all", "hamsters", "goobers"), default="all",
+                        help="choose a collection for --portable or --json")
     args = parser.parse_args()
     rows, files = read_catalog()
+    if args.collection != "all":
+        if not (args.portable or args.json):
+            parser.error("--collection requires --portable or --json")
+        rows = [r for r in rows if r.get("collection", "hamsters") == args.collection]
+        if not rows:
+            parser.error("no reactions found for that collection")
     if args.check:
         check(rows, files)
     elif args.portable:

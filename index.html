@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#fffdf9">
 <link rel="icon" href="data:,">
-<title>Hamster Reactions</title>
+<title>Reaction Picker</title>
 <style>
 :root {
   --paper: #fffdf9;
@@ -34,9 +34,27 @@ h1,h2 { font-family:var(--display); font-weight:700; letter-spacing:-.04em; line
 .shell { width:min(100%,1660px); padding-inline:clamp(20px,3.25vw,64px); margin-inline:auto }
 .bar { position:sticky; top:0; background:var(--paper); z-index:5; border-bottom:1px solid var(--line) }
 .bar-inner { display:flex; align-items:center; gap:clamp(20px,4vw,82px); height:calc(var(--top) - 1px) }
-.brand { display:flex; align-items:center; gap:13px; flex:none }
+.brand { position:relative; display:flex; align-items:center; gap:13px; flex:none }
+.brand h1 { display:flex; position:relative; align-items:center; gap:8px }
 .logo { width:56px; height:56px; background:#ffccde; border-radius:50%; display:flex; align-items:end; justify-content:center; overflow:hidden; box-shadow:inset 0 0 0 1px #ba33521a }
 .logo img { width:95%; height:91%; object-fit:contain; object-position:center bottom; transform:translateY(6%) scale(1.12) rotate(-8deg) }
+.logo.goobers { background:#e1d9ff }
+.logo.goobers img { width:88%; height:88%; align-self:center; object-position:center; transform:rotate(-7deg) }
+.logo.all { background:linear-gradient(120deg,#e1d9ff,#ffccde) }
+.logo.all img { width:66%; height:86%; object-position:center bottom; transform:translateX(10%) translateY(-7%) rotate(-9deg) }
+.logo.all img+img { transform:translateX(-12%) rotate(8deg) }
+#switch { background:var(--blush); color:var(--pink); width:25px; height:25px; border-radius:9px; flex:none }
+#switch::after { content:""; position:absolute; inset:-5px }
+#switch:hover,#switch[aria-expanded="true"] { color:white; background:var(--pink) }
+#switch svg { width:17px; height:17px; stroke-width:2.2 }
+#switch[aria-expanded="true"] svg { transform:rotate(180deg) }
+#collections { position:absolute; z-index:6; top:calc(100% + 11px); left:0; width:min(316px,calc(100vw - 32px)); border:1px solid var(--line); border-radius:18px; padding:7px; box-shadow:0 10px 40px #21172f26,0 2px 6px #21172f0d; background:var(--paper) }
+.collection { display:flex; gap:11px; align-items:center; padding:8px 11px; border-radius:12px; text-decoration:none; font-weight:600 }
+.collection .logo { width:36px; height:36px }
+.collection .count { margin-left:auto; color:var(--muted) }
+.collection:hover { background:#f4f1f2 }
+.collection[aria-current="true"] { background:var(--blush); color:var(--pink) }
+.collection[aria-current="true"] .count { color:inherit }
 h1 { font-size:clamp(23px,2.2vw,31px) }
 .byline { margin-top:3px; color:var(--muted); font-size:13px }
 .byline a { color:var(--pink); font-weight:650; text-decoration:none }
@@ -142,6 +160,8 @@ html:has(dialog[open]) { overflow:hidden }
 #source { display:inline-flex; align-items:center; gap:5px; color:var(--muted); font-size:14px }
 #source:hover { color:var(--pink) }
 #source svg { width:15px; height:15px }
+.attribution { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 9px; color:var(--muted); font-size:14px }
+#series { color:var(--ink); font-weight:600 }
 #fallback { color:#8a2540; margin:-6px 0 16px; font-size:14px }
 .toast { pointer-events:none; position:fixed; bottom:24px; left:50%; transform:translateX(-50%); display:flex; align-items:center; justify-content:center; background:var(--ink); color:white; padding:12px 20px; border-radius:16px; box-shadow:0 6px 22px #0002; width:max-content; max-width:90vw; z-index:10; text-align:center }
 .toast:empty { display:none }
@@ -169,8 +189,13 @@ html:has(dialog[open]) { overflow:hidden }
   #saved .label { display:none }
   .brand { gap:9px }
   .logo { width:48px; height:48px }
+  #switch { width:22px; height:22px; border-radius:7px }
   .toolbar { margin-bottom:12px }
   #query { height:43px }
+}
+@media (min-width:741px) and (max-width:830px) {
+  kbd { display:none }
+  #query::placeholder { font-size:14px }
 }
 @media (max-width:740px) {
   :root { --top:121px }
@@ -180,6 +205,8 @@ html:has(dialog[open]) { overflow:hidden }
   .search { flex-basis:100%; order:3; gap:8px; padding-inline:12px 7px; border-radius:13px }
   .logo { width:44px; height:44px }
   h1 { font-size:22px }
+  .brand h1 { gap:6px }
+  .brand[data-view="hamsters"] h1 { font-size:clamp(18px,5vw,22px) }
   .byline { font-size:12px; margin-top:1px }
   #saved { height:38px; border-radius:12px }
   #query { height:40px }
@@ -217,6 +244,8 @@ html:has(dialog[open]) { overflow:hidden }
   .shell { padding-inline:11px }
   .logo { width:34px; height:34px }
   h1 { font-size:18px }
+  .brand[data-view="hamsters"] h1 { font-size:clamp(15px,4.8vw,18px) }
+  #switch { width:19px; height:19px }
   #grid { gap:8px }
   .actions { flex-wrap:wrap }
   .primary,.download { padding:10px }
@@ -251,16 +280,23 @@ html:has(dialog[open]) { overflow:hidden }
   <symbol id="i-costume" viewBox="0 0 24 24"><path d="M2 6q5-2 10 1 5-3 10-1v5q-1 9-7 7l-3-3-3 3q-6 2-7-7ZM6 10q1 2 3 1m6 0q2 1 3-1"/></symbol>
   <symbol id="i-food" viewBox="0 0 24 24"><path d="M4 4v5q0 3 3 3t3-3V4M7 4v16M19 4q-5 2-5 10h5m0-10v16"/></symbol>
   <symbol id="i-life" viewBox="0 0 24 24"><path d="M4 8h13v7q0 5-5 5H9q-5 0-5-5Zm13 1h2a3 3 0 0 1 0 6h-2M8 3v2m5-2v2"/></symbol>
+  <symbol id="i-cats" viewBox="0 0 24 24"><path d="m3 4 5 3a11 11 0 0 1 8 0l5-3-.5 7C23 24 1 24 3.5 11Z M8 12v1m8-1v1m-5 2h2l-1 1Z"/></symbol>
   <symbol id="i-other" viewBox="0 0 24 24"><path d="m12 3 2.7 6.3L21 12l-6.3 2.7L12 21l-2.7-6.3L3 12l6.3-2.7Z"/></symbol>
 </svg>
 <header class="bar">
   <div class="shell bar-inner">
     <div class="brand">
-      <div class="logo"><img id="mascot" alt=""></div>
+      <div class="logo" id="mascot"></div>
       <div>
-        <h1>Hamster Reactions</h1>
-        <p class="byline">Hamster by <a href="https://www.instagram.com/almarts27/" target="_blank" rel="noopener noreferrer">@almarts27</a></p>
+        <h1>
+          <span id="collection-title">Reaction Picker</span>
+          <button id="switch" aria-label="Change collection" title="Change collection" aria-controls="collections" aria-expanded="false" hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </h1>
+        <p class="byline"></p>
       </div>
+      <div id="collections" role="group" aria-label="Collections" hidden></div>
     </div>
     <div class="search" role="search">
       <svg aria-hidden="true"><use href="#i-search"/></svg>
@@ -268,7 +304,7 @@ html:has(dialog[open]) { overflow:hidden }
       <kbd aria-hidden="true">/</kbd>
       <button id="clear" hidden class="circle" aria-label="Clear search"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
-    <button id="saved" aria-pressed="false" aria-label="Favorites">
+    <button id="saved" aria-pressed="false" aria-label="Favorites" title="Favorites from all collections">
       <svg aria-hidden="true"><use href="#i-star"/></svg><span class="label">Favorites</span><span id="saved-count">0</span>
     </button>
   </div>
@@ -323,7 +359,11 @@ html:has(dialog[open]) { overflow:hidden }
       </div>
       <p id="fallback" role="status" hidden>Clipboard unavailable. Download the PNG or use your browser’s “Copy image” on the preview.</p>
       <div id="detail-tags" role="group" aria-label="Filter by tag"></div>
-      <a id="source" target="_blank" rel="noopener noreferrer"><span>Source</span><svg aria-hidden="true"><use href="#i-out"/></svg></a>
+      <div class="attribution">
+        <span id="series" hidden></span>
+        <span id="credit" hidden></span>
+        <a id="source" target="_blank" rel="noopener noreferrer" hidden><span>Source</span><svg aria-hidden="true"><use href="#i-out"/></svg></a>
+      </div>
     </div>
   </div>
   <div class="toast" role="status"></div>
@@ -357,7 +397,7 @@ try {
   if (Array.isArray(history)) for (const row of rows) if (history.includes(row.id)) favorites.add(row.id);
 } catch { /* An unavailable storage area still permits session favorites. */ }
 
-const normalize = value => value.normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
+const normalize = value => value.normalize('NFKD').replace(/[\u0300-\u036f\ufe0e\ufe0f]/g,'')
   .toLowerCase().replace(/['’]/g,'').replace(/[\p{P}\s]+/gu, ' ').trim();
 const forms = new Map();
 for (const family of [
@@ -365,7 +405,8 @@ for (const family of [
   'sob sobs sobbed sobbing', 'smile smiles smiled smiling', 'grin grins grinning',
   'laugh laughs laughed laughing', 'reply replies', 'costume costumes', 'heart hearts',
   'shock shocked shocking', 'confused confusion', 'angry anger', 'surprise surprised',
-  'sleep sleeps sleeping', 'love loves loving', 'hug hugs hugging', 'kiss kisses kissing'
+  'sleep sleeps sleeping', 'love loves loving', 'hug hugs hugging', 'kiss kisses kissing',
+  'goober goobers', 'hamster hamsters', 'cat cats'
 ]) {
   const words = family.split(' ');
   for (const word of words) forms.set(word, words[0]);
@@ -377,16 +418,131 @@ const rank = name => {
   return index < 0 ? order.length : index;
 };
 const names = [...new Set(rows.map(row => row.category))].sort((a,b) => rank(a) - rank(b));
+if (rows.some(row => row.tags.includes('examples'))) names.unshift('Examples');
+const collectionOf = row => row.collection === 'goobers' ? 'goobers' : 'hamsters';
+const collectionNames = {goobers:'Goofy Goobers', hamsters:'Hamsters', all:'All together'};
 const entries = rows.map(row => {
   // A single reaction can belong to multiple moods through its tags.
+  const collection = collectionOf(row);
   const tags = new Set([row.category, ...row.tags].map(t => canonical(normalize(t))));
   const sections = names.filter(name => tags.has(canonical(normalize(name))));
-  const text = normalize([row.title, row.category, ...row.tags].join(' '));
+  const text = normalize([row.title, row.category, collectionNames[collection], ...row.tags].join(' '));
   const words = new Set(text.split(' ').map(canonical));
-  return {row, tags, sections, text, words, node:null};
+  return {row, collection, tags, sections, text, words, node:null};
 });
 let category = '', savedOnly = false, results = [], current = null, toastTimer;
 const picked = new Set();
+
+// Interleave the two sets for browsing without changing their own order or IDs.
+const goobers = entries.filter(item => item.collection === 'goobers');
+const hamsters = entries.filter(item => item.collection === 'hamsters');
+const both = !!(goobers.length && hamsters.length);
+const groups = {goobers, hamsters, all:[]};
+for (let i = 0; i < Math.max(goobers.length, hamsters.length); i++) {
+  if (goobers[i]) groups.all.push(goobers[i]);
+  if (hamsters[i]) groups.all.push(hamsters[i]);
+}
+const choices = both ? ['goobers', 'hamsters', 'all'] : [goobers.length ? 'goobers' : 'hamsters'];
+const fromHash = () => {
+  const key = location.hash.slice(1).toLowerCase();
+  return choices.includes(key) ? key : choices[0];
+};
+let collection = fromHash();
+const portraits = {
+  goobers: (goobers.find(item => !item.row.scene) || goobers[0])?.row,
+  hamsters: (hamsters.find(item => item.row.id === 'heart-eyes') || hamsters[0])?.row
+};
+const menu = $('#collections'), switcher = $('#switch');
+function drawLogo(container, key) {
+  container.className = 'logo ' + key;
+  container.replaceChildren();
+  for (const kind of key === 'all' ? ['goobers', 'hamsters'] : [key]) {
+    if (!portraits[kind]) continue;
+    const img = new Image();
+    img.alt = '';
+    img.src = imageUrl(portraits[kind]);
+    container.append(img);
+  }
+}
+function showBrand(key) {
+  const brand = $('.brand');
+  if (brand.dataset.view === key) return;
+  brand.dataset.view = key;
+  const title = key === 'hamsters' ? 'Hamster Reactions' : collectionNames[key];
+  document.title = $('#collection-title').textContent = title;
+  if (key === 'goobers') {
+    $('.byline').textContent = 'Supplied & community art';
+  } else {
+    const artist = document.createElement('a');
+    artist.textContent = '@almarts27';
+    artist.href = 'https://www.instagram.com/almarts27/';
+    artist.target = '_blank';
+    artist.rel = 'noopener noreferrer';
+    $('.byline').replaceChildren(key === 'all' ? 'Hamsters by ' : 'Hamster by ', artist);
+  }
+  for (const link of menu.children) link.setAttribute('aria-current', String(link.hash === '#' + key));
+  drawLogo($('#mascot'), key);
+  if (rows.length) {
+    $('link[rel="icon"]').href = $('#mascot img').src;
+    const pool = groups[key];
+    const empty = pool.find(item => item.row.id === 'little-frown') ||
+      pool.find(item => item.sections.includes('Sad')) || pool[0];
+    $('#empty-pic').src = imageUrl(empty.row);
+  }
+}
+function setMenu(open) {
+  menu.hidden = !open;
+  switcher.setAttribute('aria-expanded', String(open));
+  if (open) menu.querySelector('[aria-current="true"]').focus({preventScroll:true});
+}
+function applyCollection() {
+  if (dialog.open) dialog.close();
+  setMenu(false);
+  collection = fromHash();
+  if (collection === 'hamsters' && category === 'Examples') category = '';
+  savedOnly = false;
+  render();
+}
+if (both) {
+  switcher.hidden = false;
+  for (const key of choices) {
+    const link = document.createElement('a');
+    link.className = 'collection';
+    link.href = '#' + key;
+    const logo = document.createElement('span'), count = document.createElement('span');
+    drawLogo(logo, key);
+    count.className = 'count';
+    count.textContent = groups[key].length;
+    link.append(logo, collectionNames[key], count);
+    link.onclick = event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      setMenu(false);
+      switcher.focus({preventScroll:true});
+      if (link.hash === location.hash) {
+        event.preventDefault();
+        applyCollection();
+      }
+    };
+    menu.append(link);
+  }
+  switcher.onclick = () => setMenu(menu.hidden);
+  switcher.onkeydown = event => {
+    if (event.key === 'ArrowDown') { event.preventDefault(); setMenu(true); }
+  };
+  menu.onkeydown = event => {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    const links = [...menu.children];
+    const offset = event.key === 'ArrowDown' ? 1 : -1;
+    links[(links.indexOf(event.target) + offset + links.length) % links.length].focus();
+  };
+  for (const type of ['pointerdown','focusin']) {
+    document.addEventListener(type, event => {
+      if (!menu.hidden && !menu.contains(event.target) && !switcher.contains(event.target)) setMenu(false);
+    });
+  }
+  window.addEventListener('hashchange', applyCollection);
+}
 
 const activeAsset = row => version === 'original' && !row.scene && row.original ? row.original : row;
 function filename(row) {
@@ -397,9 +553,12 @@ function filename(row) {
 function showAsset(row) {
   const asset = activeAsset(row);
   $('#large').src = imageUrl(asset);
-  $('#large').alt = row.title + (row.scene ? ' · Full scene' : ' · ' + version);
+  $('#large').alt = row.title + (row.scene ? (row.preserve ? ' · Original' : ' · Full scene') : ' · ' + version);
   $('.preview').classList.toggle('scene', !!row.scene);
   $('#scene-notice').hidden = !row.scene;
+  $('#scene-notice').textContent = row.preserve
+    ? 'Both modes keep the original to preserve the drawing.'
+    : 'Background kept in both modes.';
   $('#meta').textContent = [row.category, asset.width && asset.height ? asset.width + ' × ' + asset.height : '', 'PNG'].filter(Boolean).join(' · ');
   $('#download').href = imageUrl(asset);
   $('#download').download = filename(row);
@@ -472,7 +631,8 @@ function makeTile(item) {
   node.querySelector('img').src = imageUrl(activeAsset(row));
   node.classList.toggle('scene', !!row.scene);
   node.querySelector('.scene-badge').hidden = !row.scene;
-  if (row.scene) node.querySelector('.well').setAttribute('aria-description', 'Full scene. Background kept in both modes.');
+  if (row.preserve) node.querySelector('.scene-badge').textContent = 'Original';
+  if (row.scene) node.querySelector('.well').setAttribute('aria-description', 'Background kept in both modes.');
   node.querySelector('.well').setAttribute('aria-label', 'Copy ' + row.title);
   node.querySelector('.details span').textContent = row.title;
   node.querySelector('.details').setAttribute('aria-label', 'Details for ' + row.title);
@@ -499,7 +659,7 @@ function makeTile(item) {
 const categories = new Map();
 const iconName = name => {
   const key = normalize(name).split(' ')[0];
-  const icons = {replies:'reply',costumes:'costume',angry:'mad',sleepy:'tired',surprise:'shocked'};
+  const icons = {examples:'all',replies:'reply',costumes:'costume',cat:'cats',angry:'mad',sleepy:'tired',surprise:'shocked'};
   const icon = icons[key] || key;
   return document.getElementById('i-' + icon) ? icon : 'other';
 };
@@ -549,9 +709,15 @@ function reset() {
 }
 
 function render(scroll = true) {
-  const terms = normalize(query.value).split(' ').filter(Boolean);
+  const scope = both && savedOnly ? 'all' : collection;
+  showBrand(scope);
   const tags = [...picked].map(t => canonical(normalize(t)));
-  const matches = entries.filter(item => terms.every(t => item.words.has(canonical(t)) ||
+  const search = normalize(query.value).replace(/\bsheet (one|two|1|2)\b/g, (_, n) => {
+    tags.push(n === '1' || n === 'one' ? 'sheet one' : 'sheet two');
+    return ' ';
+  });
+  const terms = search.split(' ').filter(Boolean);
+  const matches = groups[scope].filter(item => terms.every(t => item.words.has(canonical(t)) ||
     (!forms.has(t) && item.text.includes(t))) && tags.every(t => item.tags.has(t)));
   results = matches.filter(item => savedOnly ? favorites.has(item.row.id) : !category || item.sections.includes(category));
   const counts = new Map();
@@ -560,11 +726,12 @@ function render(scroll = true) {
   }
   for (const [name, btn] of categories) {
     btn.setAttribute('aria-pressed', String(!savedOnly && name === category));
+    btn.hidden = name === 'Examples' && scope === 'hamsters';
     btn.querySelector('.count').textContent = name ? counts.get(name) || 0 : matches.length;
   }
   $('#saved').setAttribute('aria-pressed', String(savedOnly));
   $('#saved-count').textContent = favorites.size;
-  $('#view').textContent = savedOnly ? 'Favorites' : category || (terms.length || tags.length ? 'Results' : 'All reactions');
+  $('#view').textContent = savedOnly ? (both ? 'All favorites' : 'Favorites') : category || (terms.length || tags.length ? 'Results' : 'All reactions');
   $('#total').textContent = results.length;
   $('#clear').hidden = !query.value;
   $('kbd').hidden = !!query.value;
@@ -597,11 +764,15 @@ function inspect(item, fallback = false) {
   $('#position').textContent = (results.indexOf(item) + 1) + ' / ' + results.length;
   $('#prev').disabled = $('#next').disabled = results.length < 2;
   $('#fallback').hidden = !fallback;
-  $('#source').hidden = !/^https?:\/\//i.test(row.source);
-  if (!$('#source').hidden) {
-    $('#source').href = row.source;
-    $('#source span').textContent = row.artist ? 'Original post by @almarts27' : 'View source';
-  }
+  $('#series').hidden = !both;
+  $('#series').textContent = collectionNames[item.collection];
+  const linked = /^https?:\/\//i.test(row.source || '');
+  $('#source').hidden = !linked;
+  if (linked) $('#source').href = row.source;
+  else $('#source').removeAttribute('href');
+  $('#source span').textContent = item.collection === 'hamsters' && row.artist ? 'Original post by @almarts27' : 'View source';
+  $('#credit').textContent = row.credit || '';
+  $('#credit').hidden = !row.credit;
   setStar($('#detail-star'), item);
   $('#detail-tags').replaceChildren(...[...new Set(row.tags)].map(tag => tagButton(tag, false)));
   if (!dialog.open) dialog.showModal();
@@ -631,7 +802,15 @@ async function copy(item) {
   }
 }
 
-$('#saved').onclick = () => { savedOnly = !savedOnly; category = ''; render(); };
+$('#saved').onclick = () => {
+  savedOnly = !savedOnly;
+  category = '';
+  if (both && savedOnly) {
+    query.value = '';
+    picked.clear();
+  }
+  render();
+};
 $('#background').onclick = () => {
   const dark = document.body.classList.toggle('dark');
   $('#background').setAttribute('aria-pressed', String(dark));
@@ -652,7 +831,11 @@ query.addEventListener('keydown', event => {
 });
 document.addEventListener('keydown', event => {
   if (event.altKey || event.metaKey || event.ctrlKey || event.isComposing) return;
-  if (dialog.open) {
+  if (!menu.hidden && event.key === 'Escape') {
+    event.preventDefault();
+    setMenu(false);
+    switcher.focus();
+  } else if (dialog.open) {
     if (event.key === 'ArrowLeft') move(-1);
     if (event.key === 'ArrowRight') move(1);
   } else if (event.key === '/' && event.target !== query) {
@@ -688,11 +871,6 @@ dialog.addEventListener('click', event => {
   if (event.clientX < box.left || event.clientX > box.right ||
       event.clientY < box.top || event.clientY > box.bottom) dialog.close();
 });
-if (rows.length) {
-  $('#mascot').src = imageUrl(rows.find(r => normalize(r.title) === 'heart eyes') || rows[0]);
-  $('link[rel="icon"]').href = $('#mascot').src;
-  $('#empty-pic').src = imageUrl(rows.find(r => normalize(r.title) === 'little frown') || rows[0]);
-}
 syncVersion();
 render(false);
 </script>
