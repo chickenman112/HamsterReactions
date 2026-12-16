@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fffdf9">
+<link rel="icon" href="data:,">
+<title>Hamster Reactions</title>
+<style>
+:root {
+  --paper: #fffdf9;
+  --ink: #242638;
+  --muted: #666775;
+  --line: #e8e4e1;
+  --pink: #af2453;
+  --blush: #ffe2ec;
+  --top: 94px;
+  --display: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  --shadow: 0 2px 4px #44345008, 0 1px 1px #44345006;
+}
+* { box-sizing: border-box }
+[hidden] { display:none !important }
+html { scroll-padding-top: calc(var(--top) + 16px); scrollbar-gutter:stable }
+body { background:var(--paper); color:var(--ink); margin:0; font: 15px/1.4 "Segoe UI", system-ui, sans-serif }
+button,input,a { font:inherit; color:inherit; touch-action:manipulation }
+button { display:inline-flex; align-items:center; justify-content:center; gap:.5em; padding:0; border:0; background:transparent; cursor:pointer; font-weight:600 }
+button:disabled { cursor:default; opacity:.5 }
+a { text-underline-offset:3px }
+a:hover { color:var(--pink) }
+:focus-visible { outline:3px solid #ca326b; outline-offset:3px }
+svg { flex:none; width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+h1,h2,p { margin:0 }
+h1,h2 { font-family:var(--display); font-weight:700; letter-spacing:-.04em; line-height:1.15 }
+.shell { width:min(100%,1660px); padding-inline:clamp(20px,3.25vw,64px); margin-inline:auto }
+.bar { position:sticky; top:0; background:var(--paper); z-index:5; border-bottom:1px solid var(--line) }
+.bar-inner { display:flex; align-items:center; gap:clamp(20px,4vw,82px); height:calc(var(--top) - 1px) }
+.brand { display:flex; align-items:center; gap:13px; flex:none }
+.logo { width:56px; height:56px; background:#ffccde; border-radius:50%; display:flex; align-items:end; justify-content:center; overflow:hidden; box-shadow:inset 0 0 0 1px #ba33521a }
+.logo img { width:95%; height:91%; object-fit:contain; object-position:center bottom; transform:translateY(6%) scale(1.12) rotate(-8deg) }
+h1 { font-size:clamp(23px,2.2vw,31px) }
+.byline { margin-top:3px; color:var(--muted); font-size:13px }
+.byline a { color:var(--pink); font-weight:650; text-decoration:none }
+.byline a:hover { text-decoration:underline }
+.search { position:relative; display:flex; align-items:center; background:#fff; border:1.5px solid #d9d6db; border-radius:16px; padding:0 13px 0 17px; gap:11px; flex:1; min-width:0; color:var(--muted); box-shadow:var(--shadow) }
+.search:focus-within { border-color:#c43a6d; box-shadow:0 0 0 3px #ffc7da70 }
+#query { flex:1; min-width:0; border:0; outline:none; padding:0; height:48px; font-size:16px; color:var(--ink); background:transparent }
+#query::placeholder { color:#777583 }
+#query::-webkit-search-cancel-button { display:none }
+kbd { border:1px solid var(--line); background:#faf9f6; border-radius:6px; font:14px/23px var(--display); width:24px; text-align:center }
+.circle { width:34px; height:34px; background:#fff; border-radius:50%; flex:none }
+.circle:hover { background:var(--blush); color:var(--pink) }
+#saved { flex:none; border:1px solid #dedbde; background:#fff; padding:0 15px; border-radius:15px; height:46px; gap:9px; box-shadow:var(--shadow) }
+#saved:hover,#saved[aria-pressed="true"] { background:var(--blush); border-color:#f5bfd2; color:var(--pink) }
+#saved-count,.count { font-variant-numeric:tabular-nums; font-size:13px }
+#saved-count { min-width:22px; line-height:22px; border-radius:8px; background:#f6f3f3; padding-inline:5px }
+#saved[aria-pressed="true"] #saved-count { background:white }
+.star[aria-pressed="true"] svg, #saved[aria-pressed="true"] svg { fill:currentColor; color:var(--pink) }
+main.shell { display:grid; grid-template-columns:clamp(166px,14.4vw,212px) minmax(0,1fr); gap:clamp(22px,3vw,54px); padding-block:26px 48px; align-items:start }
+nav { position:sticky; top:calc(var(--top) + 20px); max-height:calc(100dvh - var(--top) - 40px); overflow:auto; padding:4px; margin:-4px; scrollbar-width:thin }
+nav h2 { font:700 12px/1.5 "Segoe UI",system-ui,sans-serif; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; margin:9px 12px 15px }
+#categories { display:flex; flex-direction:column; gap:3px }
+.category { display:flex; flex-shrink:0; justify-content:flex-start; gap:11px; padding:0 12px; height:clamp(33px,calc((100dvh - var(--top) - 86px) / var(--rows, 14) - 3px),43px); font-size:15px; line-height:1.15; border-radius:12px; text-align:left; color:#414353 }
+.category .count { margin-left:auto; font-weight:500; color:var(--muted) }
+.category svg { width:19px; height:19px }
+.category:hover { background:#f4f0ef }
+.category[aria-pressed="true"] { background:var(--blush); color:var(--pink); font-weight:700 }
+.category[aria-pressed="true"] .count { color:var(--pink); font-weight:600 }
+.toolbar { min-height:36px; display:flex; align-items:center; gap:16px; margin-bottom:18px }
+.heading { display:flex; align-items:baseline; gap:9px; margin-right:auto }
+.heading h2 { font-size:25px }
+#total { color:var(--muted); font-weight:500; font-size:15px; font-variant-numeric:tabular-nums }
+.hint { font-size:14px; color:var(--muted) }
+.touch { display:none }
+.versions { display:grid; grid-template-columns:1.12fr 1fr; flex:none; padding:3px; gap:3px; background:#f0edf0; border:1px solid #e4dfe4; border-radius:13px }
+.versions button { min-height:32px; border-radius:9px; padding:4px 11px; gap:6px; font-size:14px; color:#595463 }
+.versions button:hover { color:var(--pink); background:#fff9fb }
+.versions button[aria-pressed="true"] { color:white; background:var(--pink); box-shadow:0 1px 3px #45132e26 }
+.versions svg { width:16px; height:16px }
+.checker { width:16px; height:16px; border-radius:4px; border:1px solid currentColor; background:repeating-conic-gradient(currentColor 0 25%, transparent 0 50%) 50% 50%/7px 7px }
+.preview .versions { margin-top:12px }
+#background { display:flex; align-items:center; gap:6px; padding:6px 10px; border:1px solid var(--line); font-size:13px; border-radius:10px; background:white }
+#background svg { width:17px; height:17px }
+#background[aria-pressed="true"] { color:white; background:#2d3044; border-color:#2d3044 }
+#background:hover { border-color:#958e9f }
+#filters { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:-4px 0 18px }
+.tag { display:inline-flex; align-items:center; border-radius:9px; padding:6px 10px; background:#f4f1f2; color:#514b5a; font-size:14px; font-weight:500 }
+.tag:hover,.tag[aria-pressed="true"], #filters .tag { background:var(--blush); color:var(--pink) }
+.tag svg { width:15px; height:15px }
+.reset { color:var(--pink); padding:5px 8px; font-size:14px; text-decoration:underline; text-underline-offset:3px }
+#grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:16px 14px }
+.tile { position:relative; min-width:0; --tint:#f8ebef }
+.tile:nth-child(6n+2) { --tint:#f0eef9 }
+.tile:nth-child(6n+3) { --tint:#eaf4f1 }
+.tile:nth-child(6n+4) { --tint:#fbefde }
+.tile:nth-child(6n+5) { --tint:#eaf1f9 }
+.tile:nth-child(6n) { --tint:#f6edf6 }
+.well { background:var(--tint,#f8ebef); border:1px solid #37283e10; border-radius:18px; overflow:hidden; width:100%; position:relative; padding:0; display:block; aspect-ratio:1.13; box-shadow:var(--shadow) }
+body.dark .well { background:#292b3b }
+.well img { width:100%; height:100%; object-fit:contain; display:block; object-position:center bottom; padding:8% 3% 0 }
+body.original-mode .well img, body .scene .well img { padding:0; object-position:center }
+.scene-badge { position:absolute; top:8px; left:8px; background:#fffffff0; color:#4e4656; box-shadow:var(--shadow); padding:4px 7px; border-radius:7px; font-size:11px; font-weight:650; pointer-events:none }
+.tile .well { transition:box-shadow .14s,border-color .14s }
+.tile .well:hover,.tile .well:focus-visible { border-color:#dd83a4; box-shadow:0 4px 10px #5a36561a }
+.tile .star { position:absolute; top:6px; right:6px; color:#635d6e; width:31px; height:31px; background:#ffffffcd; z-index:1 }
+.star svg { width:18px; height:18px }
+.tile .star:hover,.tile .star[aria-pressed="true"] { color:var(--pink); background:white }
+.copy-hint { position:absolute; left:8px; top:8px; background:var(--ink); color:#fff; font-size:12px; padding:5px 8px; border-radius:9px; display:flex; gap:5px; align-items:center; pointer-events:none; opacity:0; transform:translateY(2px); transition:opacity .14s,transform .14s }
+.copy-hint svg { width:14px; height:14px }
+@media (hover:hover) {
+  .tile .well:hover .copy-hint, .tile .well:focus-visible .copy-hint { opacity:1; transform:translateY(0) }
+  .tile .well:hover .scene-badge, .tile .well:focus-visible .scene-badge { display:none }
+}
+.details { display:flex; width:100%; gap:5px; justify-content:space-between; padding:7px 4px 2px; text-align:left; font-weight:600; font-size:14px }
+.details span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.details svg { color:var(--muted) }
+.details:hover,.details:hover svg { color:var(--pink) }
+#empty { text-align:center; color:var(--muted); margin:10vh auto; max-width:360px }
+#empty img { width:96px; height:88px; object-fit:contain }
+#empty h2 { font-size:23px; margin:16px auto 6px; color:var(--ink) }
+#empty button { margin-top:12px }
+dialog { color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:24px; padding:20px; width:min(760px,94vw); max-width:none; max-height:90dvh; box-shadow:0 18px 90px #14142842; overflow:auto }
+dialog::backdrop { background:#18152d85; backdrop-filter:blur(3px) }
+html:has(dialog[open]) { overflow:hidden }
+.dialog-content { display:grid; grid-template-columns:.95fr 1.05fr; gap:24px; align-items:center }
+.preview { position:relative; min-width:0 }
+.preview .well { aspect-ratio:1 }
+.preview .star { position:absolute; right:10px; top:10px; color:#5d5764 }
+.pager { display:flex; align-items:center; justify-content:center; gap:14px; margin-top:10px }
+.pager .circle,.dialog-top .circle { border:1px solid var(--line) }
+#position { font-size:13px; font-variant-numeric:tabular-nums; color:var(--muted) }
+.dialog-top { display:flex; justify-content:space-between; align-items:center; gap:10px }
+#detail-title { font-size:27px }
+#meta { margin:5px 0 16px; font-size:14px; color:var(--muted) }
+#scene-notice { margin:-7px 0 14px; font-size:14px; color:var(--muted) }
+.actions { display:flex; align-items:center; gap:8px; margin:0 0 19px }
+.primary,.download { padding:11px 14px; font-weight:650; font-size:15px; border-radius:12px; display:inline-flex; align-items:center; justify-content:center; gap:7px; flex:1; white-space:nowrap }
+.primary { color:#fff; background:var(--pink) }
+.primary:hover { background:#961543 }
+.download { background:#fff; text-decoration:none; border:1px solid #dedbe1; box-shadow:var(--shadow) }
+.download:hover { border-color:#db87a5 }
+#detail-tags { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:18px }
+#source { display:inline-flex; align-items:center; gap:5px; color:var(--muted); font-size:14px }
+#source:hover { color:var(--pink) }
+#source svg { width:15px; height:15px }
+#fallback { color:#8a2540; margin:-6px 0 16px; font-size:14px }
+.toast { pointer-events:none; position:fixed; bottom:24px; left:50%; transform:translateX(-50%); display:flex; align-items:center; justify-content:center; background:var(--ink); color:white; padding:12px 20px; border-radius:16px; box-shadow:0 6px 22px #0002; width:max-content; max-width:90vw; z-index:10; text-align:center }
+.toast:empty { display:none }
+@media (min-width:1500px) {
+  #grid { grid-template-columns:repeat(auto-fill,minmax(167px,1fr)) }
+}
+@media (max-width:1110px) {
+  .bar-inner { gap:22px }
+  #background span { display:none }
+  #background { width:38px; height:38px; flex:none }
+  .versions button { padding-inline:8px; font-size:13px }
+  #saved { padding-inline:12px }
+  #grid { grid-template-columns:repeat(auto-fill,minmax(143px,1fr)); gap:15px 12px }
+  .category { padding-inline:10px }
+  .hint { font-size:13px }
+}
+@media (max-width:960px) {
+  :root { --top:82px }
+  main.shell { display:block; padding-top:12px }
+  nav { position:static; margin:0 -4px 12px; overflow:visible; max-height:none }
+  nav h2 { display:none }
+  #categories { flex-direction:row; overflow:auto; gap:5px; scrollbar-width:thin; padding:5px 4px; margin:-5px -4px }
+  .category { background:#f4f1ee; font-size:14px; height:36px; gap:6px; padding-inline:12px }
+  .category .count { display:none }
+  #saved .label { display:none }
+  .brand { gap:9px }
+  .logo { width:48px; height:48px }
+  .toolbar { margin-bottom:12px }
+  #query { height:43px }
+}
+@media (max-width:740px) {
+  :root { --top:121px }
+  html { scrollbar-gutter:auto }
+  .shell { padding-inline:16px }
+  .bar-inner { flex-wrap:wrap; justify-content:space-between; align-content:center; gap:10px }
+  .search { flex-basis:100%; order:3; gap:8px; padding-inline:12px 7px; border-radius:13px }
+  .logo { width:44px; height:44px }
+  h1 { font-size:22px }
+  .byline { font-size:12px; margin-top:1px }
+  #saved { height:38px; border-radius:12px }
+  #query { height:40px }
+  kbd, .hint .desktop { display:none }
+  .touch { display:inline }
+  #background { width:34px; height:34px; flex:none }
+  .heading h2 { font-size:22px }
+  .heading { gap:7px }
+  #grid { grid-template-columns:repeat(auto-fill,minmax(139px,1fr)); gap:12px }
+  dialog { width:min(94vw,420px); padding:15px }
+  .dialog-content { display:flex; flex-direction:column; align-items:stretch; gap:13px }
+  .preview .well { height:clamp(120px,29dvh,310px); aspect-ratio:auto }
+  .preview .well img { padding-top:10px; position:absolute; inset:0 }
+  .pager { margin-top:6px }
+  #detail-title { font-size:24px }
+  #detail-tags { margin-bottom:12px }
+  .actions { margin-bottom:15px }
+  #meta { margin:3px 0 12px }
+}
+@media (max-width:620px) {
+  .toolbar { display:grid; grid-template-columns:minmax(0,1fr) auto 38px; gap:9px }
+  .hint { grid-column:2 / 4; text-align:right }
+  .toolbar .versions { grid-column:1 / 3 }
+  #background { width:38px; height:38px }
+  .versions button { min-height:33px }
+}
+@media (max-width:520px) {
+  #grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .details { font-size:13px; padding:6px 2px }
+  .toolbar { gap:8px }
+  #background { font-size:12px; padding:6px 8px }
+  #saved { padding-inline:9px; gap:6px }
+}
+@media (max-width:370px) {
+  .shell { padding-inline:11px }
+  .logo { width:34px; height:34px }
+  h1 { font-size:18px }
+  #grid { gap:8px }
+  .actions { flex-wrap:wrap }
+  .primary,.download { padding:10px }
+  .hint { font-size:12px }
+}
+@media (prefers-reduced-motion:reduce) { * { transition:none !important } }
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.5 3 6.3 6.9 1-5 4.9 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-5-4.9 6.9-1Z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5V4a1 1 0 0 0-1-1H6a3 3 0 0 0-3 3v9a1 1 0 0 0 1 1h1"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path stroke-width="3.5" d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 17 19 5M7 5h12v12"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></symbol>
+  <symbol id="i-all" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-love" viewBox="0 0 24 24"><path d="M12 21C7 17 2 13 2 8a5.4 5.4 0 0 1 10-2 5.4 5.4 0 0 1 10 2c0 5-5 9-10 13Z"/></symbol>
+  <symbol id="i-happy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M8 14q4 5 8 0M9 9v1m6-1v1"/></symbol>
+  <symbol id="i-sad" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M8 16q4-5 8 0M9 9v1m6-1v1"/></symbol>
+  <symbol id="i-confused" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3.1 3.1 0 1 1 5 2.5c-1 .7-2 .8-2 2.4m0 3h.01"/></symbol>
+  <symbol id="i-awkward" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M8 16l8-2M9 9v1m6-1v1"/></symbol>
+  <symbol id="i-silly" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M7 13q5 5 10 0M7.5 10q1.5-2.5 3 0M15 9v1M12 15.5v1a2 2 0 0 0 4 0v-2"/></symbol>
+  <symbol id="i-mad" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m6.5 8 3.5 2M17.5 8 14 10m-5 6q3-3 6 0M9 10v1m6-1v1"/></symbol>
+  <symbol id="i-shocked" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="15" rx="2.5" ry="3"/><path d="M8 8v1m8-1v1"/></symbol>
+  <symbol id="i-tired" viewBox="0 0 24 24"><path d="M20.7 14a9 9 0 0 1-11-11 9.2 9.2 0 1 0 11 11Z M17 3v5m-2.5-2.5h5"/></symbol>
+  <symbol id="i-reply" viewBox="0 0 24 24"><path d="M4 21v-4q-2-2-2-6a9 8 0 0 1 10-8 9 8 0 0 1 10 8q0 8-10 8H8ZM7 9h10M7 13h6"/></symbol>
+  <symbol id="i-costume" viewBox="0 0 24 24"><path d="M2 6q5-2 10 1 5-3 10-1v5q-1 9-7 7l-3-3-3 3q-6 2-7-7ZM6 10q1 2 3 1m6 0q2 1 3-1"/></symbol>
+  <symbol id="i-food" viewBox="0 0 24 24"><path d="M4 4v5q0 3 3 3t3-3V4M7 4v16M19 4q-5 2-5 10h5m0-10v16"/></symbol>
+  <symbol id="i-life" viewBox="0 0 24 24"><path d="M4 8h13v7q0 5-5 5H9q-5 0-5-5Zm13 1h2a3 3 0 0 1 0 6h-2M8 3v2m5-2v2"/></symbol>
+  <symbol id="i-other" viewBox="0 0 24 24"><path d="m12 3 2.7 6.3L21 12l-6.3 2.7L12 21l-2.7-6.3L3 12l6.3-2.7Z"/></symbol>
+</svg>
+<header class="bar">
+  <div class="shell bar-inner">
+    <div class="brand">
+      <div class="logo"><img id="mascot" alt=""></div>
+      <div>
+        <h1>Hamster Reactions</h1>
+        <p class="byline">Hamster by <a href="https://www.instagram.com/almarts27/" target="_blank" rel="noopener noreferrer">@almarts27</a></p>
+      </div>
+    </div>
+    <div class="search" role="search">
+      <svg aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="query" type="search" aria-label="Search titles, moods and tags" placeholder="Search moods, tags, or phrases" title="Press / to search, Enter to copy the first result, or Escape to clear" autocomplete="off" spellcheck="false" aria-keyshortcuts="/">
+      <kbd aria-hidden="true">/</kbd>
+      <button id="clear" hidden class="circle" aria-label="Clear search"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <button id="saved" aria-pressed="false" aria-label="Favorites">
+      <svg aria-hidden="true"><use href="#i-star"/></svg><span class="label">Favorites</span><span id="saved-count">0</span>
+    </button>
+  </div>
+</header>
+<main class="shell">
+  <nav aria-label="Filter by category">
+    <h2>Browse</h2>
+    <div id="categories"></div>
+  </nav>
+  <section aria-labelledby="view">
+    <div class="toolbar">
+      <div class="heading" aria-live="polite" aria-atomic="true"><h2 id="view">All reactions</h2><span id="total"></span></div>
+      <p class="hint"><span class="desktop">Click to copy · Drag to share</span><span class="touch">Tap to copy</span></p>
+      <div class="versions" role="group" aria-label="Image version">
+        <button data-version="transparent" aria-pressed="true"><span class="checker" aria-hidden="true"></span>Transparent</button>
+        <button data-version="original" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m4 18 6-5 3 3 4-5 4 5"/></svg>Original</button>
+      </div>
+      <button id="background" aria-label="Dark preview" aria-pressed="false" title="Check the cutouts on a dark background"><svg aria-hidden="true"><use href="#i-contrast"/></svg><span>Dark preview</span></button>
+    </div>
+    <div id="filters" hidden></div>
+    <div id="grid"></div>
+    <div id="empty" hidden>
+      <img id="empty-pic" alt="">
+      <h2>No matches</h2>
+      <p></p>
+      <button class="reset" type="button">Show all reactions</button>
+    </div>
+    <noscript>Turn on JavaScript to search the collection. You can also browse the PNG folders directly.</noscript>
+  </section>
+</main>
+<dialog id="detail" aria-labelledby="detail-title">
+  <div class="dialog-content">
+    <div class="preview">
+      <div class="well"><img id="large" alt="" draggable="true"></div>
+      <button id="detail-star" class="circle star"><svg aria-hidden="true"><use href="#i-star"/></svg></button>
+      <div class="pager">
+        <button class="circle" id="prev" aria-label="Previous reaction"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+        <span id="position"></span>
+        <button class="circle" id="next" aria-label="Next reaction"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+      </div>
+    </div>
+    <div>
+      <div class="dialog-top">
+        <h2 id="detail-title"></h2>
+        <button class="circle" id="close" aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <p id="meta" aria-live="polite"></p>
+      <p id="scene-notice" hidden>Background kept in both modes.</p>
+      <div class="actions">
+        <button class="primary" id="copy" autofocus><svg aria-hidden="true"><use href="#i-copy"/></svg>Copy PNG</button>
+        <a class="download" id="download" download><svg aria-hidden="true"><use href="#i-down"/></svg>Download</a>
+      </div>
+      <p id="fallback" role="status" hidden>Clipboard unavailable. Download the PNG or use your browser’s “Copy image” on the preview.</p>
+      <div id="detail-tags" role="group" aria-label="Filter by tag"></div>
+      <a id="source" target="_blank" rel="noopener noreferrer"><span>Source</span><svg aria-hidden="true"><use href="#i-out"/></svg></a>
+    </div>
+  </div>
+  <div class="toast" role="status"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<template id="tile">
+  <article class="tile">
+    <button class="well" data-act="copy">
+      <img alt="" loading="lazy" decoding="async" draggable="true">
+      <span class="scene-badge" hidden>Full scene</span>
+      <span aria-hidden="true" class="copy-hint"><svg><use href="#i-copy"/></svg>Copy</span>
+    </button>
+    <button class="circle star" data-act="star"><svg aria-hidden="true"><use href="#i-star"/></svg></button>
+    <button class="details" data-act="details"><span></span><svg aria-hidden="true"><use href="#i-more"/></svg></button>
+  </article>
+</template>
+<script src="catalog.js"></script>
+<script>
+'use strict';
+const $ = selector => document.querySelector(selector);
+const query = $('#query'), dialog = $('#detail'), grid = $('#grid');
+const rows = window.REACTIONS || [];
+const imageUrl = asset => asset.data || asset.file;
+const versionKey = 'hamster-reactions.version.v1';
+const storageKey = 'hamster-reactions.favorites.v1';
+let version = 'transparent';
+const favorites = new Set();
+try {
+  if (localStorage.getItem(versionKey) === 'original') version = 'original';
+  const history = JSON.parse(localStorage.getItem(storageKey) || '[]');
+  if (Array.isArray(history)) for (const row of rows) if (history.includes(row.id)) favorites.add(row.id);
+} catch { /* An unavailable storage area still permits session favorites. */ }
+
+const normalize = value => value.normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
+  .toLowerCase().replace(/['’]/g,'').replace(/[\p{P}\s]+/gu, ' ').trim();
+const forms = new Map();
+for (const family of [
+  'cry cries cried crying', 'tear tears teary tearful', 'frown frowns frowned frowning',
+  'sob sobs sobbed sobbing', 'smile smiles smiled smiling', 'grin grins grinning',
+  'laugh laughs laughed laughing', 'reply replies', 'costume costumes', 'heart hearts',
+  'shock shocked shocking', 'confused confusion', 'angry anger', 'surprise surprised',
+  'sleep sleeps sleeping', 'love loves loving', 'hug hugs hugging', 'kiss kisses kissing'
+]) {
+  const words = family.split(' ');
+  for (const word of words) forms.set(word, words[0]);
+}
+const canonical = term => forms.get(term) || term;
+const order = ['happy','love','sad','mad','shock','confused','awkward','tired','silly','reply','life','food','costume'];
+const rank = name => {
+  const index = order.indexOf(canonical(normalize(name)));
+  return index < 0 ? order.length : index;
+};
+const names = [...new Set(rows.map(row => row.category))].sort((a,b) => rank(a) - rank(b));
+const entries = rows.map(row => {
+  // A single reaction can belong to multiple moods through its tags.
+  const tags = new Set([row.category, ...row.tags].map(t => canonical(normalize(t))));
+  const sections = names.filter(name => tags.has(canonical(normalize(name))));
+  const text = normalize([row.title, row.category, ...row.tags].join(' '));
+  const words = new Set(text.split(' ').map(canonical));
+  return {row, tags, sections, text, words, node:null};
+});
+let category = '', savedOnly = false, results = [], current = null, toastTimer;
+const picked = new Set();
+
+const activeAsset = row => version === 'original' && !row.scene && row.original ? row.original : row;
+function filename(row) {
+  const name = activeAsset(row).file.split('/').pop();
+  return activeAsset(row) === row.original && name === row.file.split('/').pop()
+    ? name.replace(/\.png$/i, '-original.png') : name;
+}
+function showAsset(row) {
+  const asset = activeAsset(row);
+  $('#large').src = imageUrl(asset);
+  $('#large').alt = row.title + (row.scene ? ' · Full scene' : ' · ' + version);
+  $('.preview').classList.toggle('scene', !!row.scene);
+  $('#scene-notice').hidden = !row.scene;
+  $('#meta').textContent = [row.category, asset.width && asset.height ? asset.width + ' × ' + asset.height : '', 'PNG'].filter(Boolean).join(' · ');
+  $('#download').href = imageUrl(asset);
+  $('#download').download = filename(row);
+}
+function syncVersion() {
+  document.body.classList.toggle('original-mode', version === 'original');
+  for (const button of document.querySelectorAll('[data-version]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.version === version));
+  }
+  // Keep the tiles mounted so switching images preserves focus and scroll position.
+  for (const {row, node} of entries) {
+    if (node && !row.scene) node.querySelector('img').src = imageUrl(activeAsset(row));
+  }
+  if (dialog.open && !current.row.scene) showAsset(current.row);
+}
+$('.preview .pager').before($('.toolbar .versions').cloneNode(true));
+for (const button of document.querySelectorAll('[data-version]')) {
+  button.onclick = () => {
+    if (button.dataset.version === version) return;
+    version = button.dataset.version;
+    syncVersion();
+    try {
+      localStorage.setItem(versionKey, version);
+    } catch {
+      tell('The image setting will last until this page closes.');
+    }
+  };
+}
+
+function tell(message) {
+  const target = dialog.open ? $('#detail .toast') : $('#toast');
+  clearTimeout(toastTimer);
+  for (const toast of document.querySelectorAll('.toast')) toast.textContent = '';
+  target.textContent = message;
+  toastTimer = setTimeout(() => { target.textContent = ''; }, 2100);
+}
+
+function setStar(btn, item) {
+  const on = favorites.has(item.row.id);
+  btn.setAttribute('aria-pressed', String(on));
+  btn.setAttribute('aria-label', 'Favorite ' + item.row.title);
+  btn.title = on ? 'Remove from favorites' : 'Add to favorites';
+}
+
+function toggleStar(item) {
+  const {id} = item.row;
+  if (favorites.has(id)) favorites.delete(id);
+  else favorites.add(id);
+  try {
+    localStorage.setItem(storageKey, JSON.stringify([...favorites]));
+  } catch {
+    tell('Favorites will last until you close this page.');
+  }
+  setStar(item.node.querySelector('.star'), item);
+  $('#saved-count').textContent = favorites.size;
+  if (savedOnly) {
+    const nextIndex = results.indexOf(item);
+    if (dialog.open) dialog.close();
+    render(false);
+    const next = results[Math.min(nextIndex, results.length - 1)];
+    (next ? next.node.querySelector('.star') : $('#saved')).focus({preventScroll:true});
+  } else if (dialog.open) {
+    setStar($('#detail-star'), item);
+  }
+}
+
+function makeTile(item) {
+  const {row} = item;
+  const node = $('#tile').content.firstElementChild.cloneNode(true);
+  node.querySelector('img').src = imageUrl(activeAsset(row));
+  node.classList.toggle('scene', !!row.scene);
+  node.querySelector('.scene-badge').hidden = !row.scene;
+  if (row.scene) node.querySelector('.well').setAttribute('aria-description', 'Full scene. Background kept in both modes.');
+  node.querySelector('.well').setAttribute('aria-label', 'Copy ' + row.title);
+  node.querySelector('.details span').textContent = row.title;
+  node.querySelector('.details').setAttribute('aria-label', 'Details for ' + row.title);
+  node.querySelector('.details').title = row.title + ' · Preview, tags and download';
+  setStar(node.querySelector('.star'), item);
+  node.addEventListener('click', event => {
+    const action = event.target.closest('button')?.dataset.act;
+    if (action === 'copy') copy(item);
+    if (action === 'star') toggleStar(item);
+    if (action === 'details') inspect(item);
+  });
+  node.addEventListener('keydown', event => {
+    if (!event.target.matches('.well') || !event.key.startsWith('Arrow')) return;
+    const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+    const delta = {ArrowRight:1, ArrowLeft:-1, ArrowUp:-columns, ArrowDown:columns}[event.key];
+    const next = results.indexOf(item) + delta;
+    event.preventDefault();
+    if (next < 0 && event.key === 'ArrowUp') query.focus();
+    else results[next]?.node.querySelector('.well').focus();
+  });
+  return node;
+}
+
+const categories = new Map();
+const iconName = name => {
+  const key = normalize(name).split(' ')[0];
+  const icons = {replies:'reply',costumes:'costume',angry:'mad',sleepy:'tired',surprise:'shocked'};
+  const icon = icons[key] || key;
+  return document.getElementById('i-' + icon) ? icon : 'other';
+};
+for (const name of ['', ...names]) {
+  const button = document.createElement('button');
+  button.className = 'category';
+  button.innerHTML = '<svg aria-hidden="true"><use/></svg><span></span><span class="count"></span>';
+  button.querySelector('use').setAttribute('href', '#i-' + (name ? iconName(name) : 'all'));
+  button.querySelector('span').textContent = name || 'All';
+  button.addEventListener('click', () => {
+    category = name;
+    savedOnly = false;
+    render();
+  });
+  categories.set(name, button);
+  $('#categories').append(button);
+}
+$('#categories').style.setProperty('--rows', categories.size);
+
+function tagButton(tag, removable) {
+  const button = document.createElement('button');
+  button.className = 'tag';
+  button.textContent = tag;
+  if (removable) {
+    button.insertAdjacentHTML('beforeend','<svg aria-hidden="true"><use href="#i-x"/></svg>');
+    button.setAttribute('aria-label', 'Remove filter ' + tag);
+  } else {
+    button.setAttribute('aria-pressed', String(picked.has(tag)));
+    button.title = picked.has(tag) ? 'Remove filter' : 'Filter by this tag';
+  }
+  button.addEventListener('click', () => {
+    if (picked.has(tag)) picked.delete(tag);
+    else picked.add(tag);
+    if (dialog.open) dialog.close();
+    render();
+    query.focus({preventScroll:true});
+  });
+  return button;
+}
+
+function reset() {
+  category = '';
+  savedOnly = false;
+  picked.clear();
+  query.value = '';
+  render();
+}
+
+function render(scroll = true) {
+  const terms = normalize(query.value).split(' ').filter(Boolean);
+  const tags = [...picked].map(t => canonical(normalize(t)));
+  const matches = entries.filter(item => terms.every(t => item.words.has(canonical(t)) ||
+    (!forms.has(t) && item.text.includes(t))) && tags.every(t => item.tags.has(t)));
+  results = matches.filter(item => savedOnly ? favorites.has(item.row.id) : !category || item.sections.includes(category));
+  const counts = new Map();
+  for (const {sections} of matches) {
+    for (const name of sections) counts.set(name, 1 + (counts.get(name) || 0));
+  }
+  for (const [name, btn] of categories) {
+    btn.setAttribute('aria-pressed', String(!savedOnly && name === category));
+    btn.querySelector('.count').textContent = name ? counts.get(name) || 0 : matches.length;
+  }
+  $('#saved').setAttribute('aria-pressed', String(savedOnly));
+  $('#saved-count').textContent = favorites.size;
+  $('#view').textContent = savedOnly ? 'Favorites' : category || (terms.length || tags.length ? 'Results' : 'All reactions');
+  $('#total').textContent = results.length;
+  $('#clear').hidden = !query.value;
+  $('kbd').hidden = !!query.value;
+  $('#filters').hidden = !picked.size;
+  $('#filters').replaceChildren(...[...picked].map(tag => tagButton(tag, true)));
+  if (picked.size) {
+    const clear = document.createElement('button');
+    clear.className = 'reset';
+    clear.textContent = 'Clear tags';
+    clear.onclick = () => { picked.clear(); render(); query.focus(); };
+    $('#filters').append(clear);
+  }
+  grid.replaceChildren(...results.map(item => item.node ||= makeTile(item)));
+  $('#empty').hidden = results.length > 0;
+  if (!results.length) {
+    const noSaved = savedOnly && !favorites.size;
+    $('#empty h2').textContent = !rows.length ? 'Collection unavailable' : noSaved ? 'No favorites yet' : 'No matches';
+    $('#empty p').textContent = !rows.length ? 'Open the gallery with its catalog and PNG folders.' :
+      noSaved ? 'Tap the star on a reaction to save it here.' : 'Try a broader mood or remove a filter.';
+    $('#empty button').hidden = !rows.length;
+  }
+  if (scroll) window.scrollTo(0, 0);
+}
+
+function inspect(item, fallback = false) {
+  const {row} = item;
+  current = item;
+  showAsset(row);
+  $('#detail-title').textContent = row.title;
+  $('#position').textContent = (results.indexOf(item) + 1) + ' / ' + results.length;
+  $('#prev').disabled = $('#next').disabled = results.length < 2;
+  $('#fallback').hidden = !fallback;
+  $('#source').hidden = !/^https?:\/\//i.test(row.source);
+  if (!$('#source').hidden) {
+    $('#source').href = row.source;
+    $('#source span').textContent = row.artist ? 'Original post by @almarts27' : 'View source';
+  }
+  setStar($('#detail-star'), item);
+  $('#detail-tags').replaceChildren(...[...new Set(row.tags)].map(tag => tagButton(tag, false)));
+  if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
+}
+
+function move(delta) {
+  const index = (results.indexOf(current) + delta + results.length) % results.length;
+  inspect(results[index]);
+}
+
+async function copy(item) {
+  const {row} = item;
+  const asset = activeAsset(row);
+  try {
+    // Enqueue the write within the click gesture, while the PNG is loading.
+    if (!navigator.clipboard?.write || !window.ClipboardItem ||
+        (location.protocol === 'file:' && !asset.data)) throw new Error('Clipboard unavailable');
+    const blob = fetch(imageUrl(asset)).then(response => {
+      if (!response.ok) throw new Error('PNG unavailable');
+      return response.blob();
+    });
+    await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+    tell('Copied “' + row.title + '”');
+  } catch {
+    if (results.includes(item)) inspect(item, true);
+  }
+}
+
+$('#saved').onclick = () => { savedOnly = !savedOnly; category = ''; render(); };
+$('#background').onclick = () => {
+  const dark = document.body.classList.toggle('dark');
+  $('#background').setAttribute('aria-pressed', String(dark));
+};
+$('#empty button').onclick = reset;
+$('#clear').onclick = () => { query.value = ''; render(); query.focus(); };
+query.addEventListener('input', () => render());
+query.addEventListener('keydown', event => {
+  if (event.isComposing) return;
+  if (event.key === 'Enter' && results.length) {
+    event.preventDefault();
+    copy(results[0]);
+  }
+  if (event.key === 'ArrowDown' && results.length) {
+    event.preventDefault();
+    results[0].node.querySelector('.well').focus();
+  }
+});
+document.addEventListener('keydown', event => {
+  if (event.altKey || event.metaKey || event.ctrlKey || event.isComposing) return;
+  if (dialog.open) {
+    if (event.key === 'ArrowLeft') move(-1);
+    if (event.key === 'ArrowRight') move(1);
+  } else if (event.key === '/' && event.target !== query) {
+    event.preventDefault();
+    query.focus();
+    query.select();
+  } else if (event.key === 'Escape') {
+    event.preventDefault();
+    if (query.value || picked.size) {
+      query.value = '';
+      picked.clear();
+      render();
+    } else if (category || savedOnly) reset();
+    else query.blur();
+  }
+});
+$('#copy').onclick = () => copy(current);
+$('#detail-star').onclick = () => toggleStar(current);
+$('#prev').onclick = () => move(-1);
+$('#next').onclick = () => move(1);
+$('#close').onclick = () => dialog.close();
+document.addEventListener('dragstart', event => {
+  if (!event.target.matches('.well img') || !event.dataTransfer) return;
+  const tile = event.target.closest('.tile');
+  const item = tile ? results.find(entry => entry.node === tile) : current;
+  if (!item) return;
+  // Chromium also accepts a named PNG for drags to a desktop folder.
+  event.dataTransfer.setData('DownloadURL', 'image/png:' + filename(item.row) + ':' + event.target.src);
+});
+dialog.addEventListener('click', event => {
+  if (event.target !== dialog) return;
+  const box = dialog.getBoundingClientRect();
+  if (event.clientX < box.left || event.clientX > box.right ||
+      event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+});
+if (rows.length) {
+  $('#mascot').src = imageUrl(rows.find(r => normalize(r.title) === 'heart eyes') || rows[0]);
+  $('link[rel="icon"]').href = $('#mascot').src;
+  $('#empty-pic').src = imageUrl(rows.find(r => normalize(r.title) === 'little frown') || rows[0]);
+}
+syncVersion();
+render(false);
+</script>
+</body>
+</html>
