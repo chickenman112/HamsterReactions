@@ -2,6 +2,8 @@
 
 An offline picker for 1,696 reactions. Goofy Goobers opens first. Use the arrow beside the title to choose **Hamsters** or **All together**. Your favorites span both collections.
 
+**[Download the standalone gallery](https://github.com/chickenman112/HamsterReactions/releases/latest/download/Reaction-Gallery.html)** from the [latest release](https://github.com/chickenman112/HamsterReactions/releases/latest). Save the HTML file and open it in a browser. All images are included. No installation is needed.
+
 ![Hug me](transparent/goobers/love/goober-hug-me.png) ![Heart paws](transparent/goobers/love/goober-heart-paws.png) ![Tiny fury](transparent/goobers/mad/goober-tiny-fury.png)
 
 ## Find a reaction
@@ -54,12 +56,18 @@ Titles and tags were added for search. Artwork remains with its creators. Keep t
 
 ## Portable galleries
 
-Generate an HTML file with every PNG embedded, then open it directly in a browser. The combined export is about 312 MiB. Smaller exports include a single collection. You can use the same collection filter with `--json`.
+Bookmark **`outputs/Reaction-Gallery.html`** in your browser. This standalone file includes every PNG and works offline without the launcher. Keep its path stable so the bookmark and browser-local favorites keep working. Reload an open tab after an update.
+
+Run `python gallery.py --install-hooks` once per checkout to create the file and enable automatic refreshes after Git commits, merges, checkouts and history rewrites. A pull that updates the checkout uses these same hooks. The installer checks for conflicting hooks and leaves custom hooks alone. The hooks live in the local Git directory. Generated files in `outputs/` stay out of Git.
+
+For edits made before committing, open **Open gallery.cmd** or run `python gallery.py --refresh`. The launcher also starts the local server. Opening the bookmarked HTML alone reads the last saved export. If validation fails or an export is interrupted, the previous HTML remains available. The small `.stamp` file helps skip unchanged exports and is unnecessary for browsing.
+
+The combined export is about 312 MiB. For a separate copy, give `--portable` another filename. Smaller exports include a single collection. You can use the same collection filter with `--json`.
 
 ```powershell
-python gallery.py --portable Reaction-Gallery.html
-python gallery.py --collection goobers --portable Goofy-Goobers.html
-python gallery.py --collection hamsters --portable Hamster-Reactions.html
+python gallery.py --refresh
+python gallery.py --collection goobers --portable outputs/Goofy-Goobers.html
+python gallery.py --collection hamsters --portable outputs/Hamster-Reactions.html
 ```
 
 Check the files and export the records as plain JSON with the following commands.
