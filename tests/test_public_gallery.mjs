@@ -24,6 +24,11 @@ for (const engine of [chromium, webkit]) {
     await page.goto(url + '#all');
     await view('all');
     await count(1696);
+    const credit = page.locator('.site-credit');
+    const portfolio = credit.getByRole('link', {name:'Site by Alex Lu'});
+    assert.ok(await portfolio.locator('svg').isVisible(), 'Missing Chickenman logo');
+    assert.equal(await portfolio.getAttribute('href'), 'https://six061.com/');
+    assert.equal(await credit.getByRole('link', {name:'GitHub'}).getAttribute('href'), 'https://github.com/chickenman112');
     const packs = await page.evaluate(() => window.REACTION_PACKS);
     const tbh = packs.find(p => p.id === 'tbh'), cheems = packs.find(p => p.id === 'cheems');
     assert.ok(tbh.shared.length && cheems.count);
