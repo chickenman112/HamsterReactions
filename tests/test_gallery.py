@@ -11,6 +11,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from contextlib import contextmanager
 from functools import cache
 from pathlib import Path
 from types import SimpleNamespace
@@ -32,7 +33,7 @@ def public_examples():
 
 def make_gallery(root):
     """Two public examples plus a fictional animated emote."""
-    for filename in ("gallery.py", "windows_clipboard.py", "public_packs.py", "index.html", *gallery.STYLES, *gallery.SCRIPTS):
+    for filename in (*gallery.PY_SOURCES, "windows_clipboard.py", "index.html", *gallery.STYLES, *gallery.SCRIPTS):
         destination = root / filename
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(gallery.ROOT / filename, destination)
@@ -44,9 +45,10 @@ def make_gallery(root):
         {public[0]["id"]: [[public[1]["id"], 0.7]]}), encoding="utf-8")
     with (root / "tags.csv").open("w", newline="", encoding="utf-8") as fp:
         csv_file = csv.writer(fp)
-        csv_file.writerow(["id", "tags", "collection", "png", "original", "source", "credit"])
+        csv_file.writerow(["id", "title", "category", "tags", "collection", "png", "original", "source", "credit"])
         for row in public:
-            csv_file.writerow([row["id"], " | ".join(row["tags"]), row.get("collection", "hamsters"),
+            csv_file.writerow([row["id"], row["title"], row["category"],
+                               " | ".join(row["tags"]), row.get("collection", "hamsters"),
                                row["file"], row["original"]["file"], row["source"], row.get("credit", "")])
             for asset in gallery.versions(row):
                 dst = root / asset["file"]
@@ -67,7 +69,18 @@ def make_gallery(root):
     return catalog, chicken
 
 
-class PrivateGalleryTests(unittest.TestCase):
+@contextmanager
+def loopback(handler):
+    """Serve a disposable gallery on a fresh port, even when tests run concurrently."""
+    with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            yield f"http://127.0.0.1:{server.server_port}/"
+        finally:
+            server.shutdown()
+
+
+class GalleryCase(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -82,6 +95,8 @@ class PrivateGalleryTests(unittest.TestCase):
                                 capture_output=True, encoding="utf-8", env={**os.environ, "PYTHONHASHSEED": str(seed)})
         self.assertEqual(result.returncode == 0, success, result.stderr)
 
+
+class PrivateGalleryTests(GalleryCase):
     def test_site_includes_only_public_assets_and_refuses_reused_folders(self):
         cover = self.root / "docs/cover.png"
         cover.parent.mkdir()
@@ -93,18 +108,93 @@ class PrivateGalleryTests(unittest.TestCase):
         self.cli("--site", site)
         names = {p.relative_to(site).as_posix() for p in site.rglob("*") if p.is_file()}
         _, files = gallery.read_catalog()
-        self.assertEqual(names, files | {*gallery.WEB_FILES, "docs/cover.png", ".nojekyll"})
+        self.assertEqual(names, files | {*gallery.SITE_SCRIPTS, "index.html", "docs/cover.png", ".nojekyll"})
         html = (site / "index.html").read_text(encoding="utf-8")
         self.assertNotIn('rel="stylesheet"', html)
         for style in gallery.STYLES:
             self.assertIn((self.root / style).read_text(encoding="utf-8"), html)
-        for name in gallery.WEB_FILES:
-            if name.endswith(".js"):
-                version = hashlib.sha256((site / name).read_bytes()).hexdigest()[:12]
-                self.assertIn(f'<script src="{name}?v={version}"></script>', html)
+        for name in gallery.SITE_SCRIPTS:
+            version = hashlib.sha256((site / name).read_bytes()).hexdigest()[:12]
+            self.assertIn(f'<script src="{name}?v={version}"></script>', html)
+        app = (site / "web/app.js").read_text(encoding="utf-8")
+        self.assertTrue(app.startswith("'use strict';"))
+        for name in gallery.APP_SOURCES:
+            self.assertNotIn(f'src="{name}', html)
+            self.assertIn((self.root / name).read_text(encoding="utf-8"), app)
         (site / "stale.txt").touch()
         self.cli("--site", site, success=False)
         self.assertTrue((site / "stale.txt").is_file())
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is needed to execute the generated scripts")
+    def test_hosted_data_round_trip_including_sparse_similarity_links(self):
+        core, files = gallery.read_catalog()
+        cover = self.root / "docs/cover.png"
+        cover.parent.mkdir()
+        shutil.copyfile(self.root / core[0]["file"], cover)
+        graph = {core[1]["id"]: [[core[0]["id"], 0.123456789]]}
+        (self.root / gallery.VISUALS).write_text(gallery.visual_script(graph), encoding="utf-8")
+        site = self.root / "site"
+        gallery.build_site(core, files, site)
+        result = subprocess.run(["node", "-e", """
+            global.window = {};
+            require('./visual-matches.js');
+            require('./catalog.js');
+            process.stdout.write(JSON.stringify([window.REACTIONS, window.REACTION_VISUALS]));
+        """], cwd=site, capture_output=True, encoding="utf-8", check=True)
+        self.assertEqual(json.loads(result.stdout), [core, graph])
+        self.assertLess((site / "catalog.js").stat().st_size, (self.root / "catalog.js").stat().st_size)
+
+    def test_bookmark_fingerprint_includes_builder_sources(self):
+        core, files = gallery.read_catalog()
+        for name in gallery.PY_SOURCES:
+            with self.subTest(name=name):
+                before = gallery.check(core, files)
+                with (self.root / name).open("a", encoding="utf-8") as fp:
+                    fp.write("\n# changed\n")
+                self.assertNotEqual(before, gallery.check(core, files))
+
+    def test_check_rejects_stale_titles_and_categories(self):
+        core, files = gallery.read_catalog()
+        path = self.root / "tags.csv"
+        with path.open(encoding="utf-8", newline="") as fp:
+            header, *records = csv.reader(fp)
+        for column in ("title", "category"):
+            with self.subTest(column=column):
+                record = records[0].copy()
+                record[header.index(column)] = "Stale"
+                with path.open("w", encoding="utf-8", newline="") as fp:
+                    csv.writer(fp).writerows([header, record, *records[1:]])
+                with self.assertRaisesRegex(ValueError, column):
+                    gallery.check(core, files)
+
+    def test_direct_build_and_export_reject_injected_rows(self):
+        core, files = gallery.read_catalog()
+        make_packs(self.root, core[0]["id"])
+        site = self.root / "site"
+        modified = [dict(core[0], credit="Changed outside the catalog"), core[1]]
+        with self.assertRaisesRegex(ValueError, "unmodified public catalog"):
+            gallery.build_site(modified, files, site)
+        extra = "transparent/unused.png"
+        shutil.copyfile(self.root / self.chicken["file"], self.root / extra)
+        with self.assertRaisesRegex(ValueError, "unmodified public catalog"):
+            gallery.build_site(core, files | {extra}, site)
+        self.assertFalse(site.exists())
+        selected = gallery.public_selection(core, ["tbh"], standalone=True)
+        selected[0]["file"] = self.chicken["file"]
+        output = self.root / "forged.html"
+        with self.assertRaises(ValueError):
+            gallery.export(selected, output)
+        self.assertFalse(output.exists())
+
+    def test_site_rejects_redirected_template_and_generated_inputs(self):
+        core, files = gallery.read_catalog()
+        resolve = Path.resolve
+        for name in ["index.html", *gallery.STYLES, gallery.VISUALS, "packs/index.js"]:
+            def redirected(path):
+                return self.root / "private" if path == self.root / name else resolve(path)
+            with self.subTest(name=name), patch.object(Path, "resolve", redirected):
+                with self.assertRaisesRegex(ValueError, "redirected gallery file"):
+                    gallery.build_site(core, files, self.root / "site")
 
     def test_optional_downloads_are_scoped_and_keep_shared_ids(self):
         core, _ = gallery.read_catalog()
@@ -141,7 +231,16 @@ class PrivateGalleryTests(unittest.TestCase):
         shutil.copyfile(self.root / core[0]["file"], cover)
         (self.root / "packs/tbh/media/unused.png").write_bytes(b"unlisted")
         site = self.root / "build/site"
-        self.cli("--site", site)
+        with patch.object(gallery.public_packs, "load", wraps=gallery.public_packs.load) as load:
+            gallery.build_site(core, files, site)
+            self.assertEqual(load.call_count, 1)
+            self.assertTrue(load.call_args.kwargs["core_hashes"])
+        index = (site / "packs/index.js").read_text(encoding="utf-8")
+        hosted = json.loads(index.removeprefix("window.REACTION_PACKS = ").removesuffix(";"))
+        for pack in hosted:
+            catalog = (site / "packs" / pack["id"] / "catalog.js").read_bytes()
+            self.assertEqual(pack.pop("version"), hashlib.sha256(catalog).hexdigest()[:12])
+        self.assertEqual(hosted, packs)
         self.assertFalse((site / "packs/tbh/media/unused.png").exists())
         data = (site / "packs/tbh/offline.html").read_bytes()
         self.assertIn(b"tbh-grin", data)
@@ -151,17 +250,14 @@ class PrivateGalleryTests(unittest.TestCase):
         with patch.object(http.server, "ThreadingHTTPServer") as listener, patch("threading.Timer"):
             gallery.serve(core, files)
         handler = listener.call_args.args[1]
-        with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
-            threading.Thread(target=server.serve_forever, daemon=True).start()
-            base = f"http://127.0.0.1:{server.server_port}/"
-            try:
-                for path in ("packs/index.js", "packs/tbh/catalog.js", packs[0]["cover"], "packs/tbh/offline.html"):
-                    with urlopen(base + path) as response:
-                        self.assertEqual(response.read(), (site / path).read_bytes())
-                with self.assertRaises(HTTPError):
-                    urlopen(base + "packs/tbh/media/unused.png")
-            finally:
-                server.shutdown()
+        with loopback(handler) as base:
+            with urlopen(base + "packs/index.js") as response:
+                self.assertEqual(response.read(), (self.root / "packs/index.js").read_bytes())
+            for path in ("packs/tbh/catalog.js", packs[0]["cover"], "packs/tbh/offline.html"):
+                with urlopen(base + path) as response:
+                    self.assertEqual(response.read(), (site / path).read_bytes())
+            with self.assertRaises(HTTPError):
+                urlopen(base + "packs/tbh/media/unused.png")
 
     def test_gif_pack_site_and_portable_embed_both_versions_without_extra_files(self):
         core, _ = gallery.read_catalog()
@@ -206,39 +302,34 @@ class PrivateGalleryTests(unittest.TestCase):
               patch("threading.Timer")):
             gallery.serve(core, files)
         handler = listener.call_args.args[1]
-        with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
-            threading.Thread(target=server.serve_forever, daemon=True).start()
-            base = f"http://127.0.0.1:{server.server_port}"
-            try:
-                with urlopen(base + "/catalog.js") as response:
-                    data = response.read().decode()
-                    self.assertNotIn(row["id"], data)
-                    self.assertNotIn("Chkn_Test", data)
-                    self.assertEqual(response.headers["Cache-Control"], "no-store")
-                    key = data.split('window.REACTION_CLIPBOARD = "')[1].split('"')[0]
-                for asset in (row, row["original"], plain):
-                    name = asset["animation"]["file"]
-                    with urlopen(base + "/" + name) as response:
-                        self.assertEqual(response.headers.get_content_type(), "image/gif")
-                        self.assertEqual(response.read(), (self.root / name).read_bytes())
-                headers = {"Origin": base, "X-Reaction-Clipboard": key, "X-Reaction-ID": row["id"]}
+        with loopback(handler) as base:
+            with urlopen(base + "catalog.js") as response:
+                data = response.read().decode()
+                self.assertNotIn(row["id"], data)
+                self.assertNotIn("Chkn_Test", data)
+                self.assertEqual(response.headers["Cache-Control"], "no-store")
+                key = data.split('window.REACTION_CLIPBOARD = "')[1].split('"')[0]
+            for asset in (row, row["original"], plain):
+                name = asset["animation"]["file"]
+                with urlopen(base + name) as response:
+                    self.assertEqual(response.headers.get_content_type(), "image/gif")
+                    self.assertEqual(response.read(), (self.root / name).read_bytes())
+            headers = {"Origin": base.rstrip("/"), "X-Reaction-Clipboard": key, "X-Reaction-ID": row["id"]}
 
-                def post(**changes):
-                    return urlopen(Request(base + "/copy-animation", headers=headers | changes, method="POST"))
+            def post(**changes):
+                return urlopen(Request(base + "copy-animation", headers=headers | changes, method="POST"))
 
-                for change in [{"X-Reaction-Version": "other"},
-                               {"X-Reaction-Version": "original", "X-Reaction-ID": plain["id"]},
-                               {"X-Reaction-ID": self.chicken["id"]}]:
-                    with self.assertRaises(HTTPError) as error:
-                        post(**change)
-                    self.assertEqual(error.exception.code, 404)
-                self.assertEqual(copied, [])
-                for change in [{}, {"X-Reaction-Version": "original"}, {"X-Reaction-ID": plain["id"]}]:
-                    with post(**change) as response:
-                        self.assertEqual(response.status, 204)
-                self.assertEqual(copied, [self.root / a["animation"]["file"] for a in (row, row["original"], plain)])
-            finally:
-                server.shutdown()
+            for change in [{"X-Reaction-Version": "other"},
+                           {"X-Reaction-Version": "original", "X-Reaction-ID": plain["id"]},
+                           {"X-Reaction-ID": self.chicken["id"]}]:
+                with self.assertRaises(HTTPError) as error:
+                    post(**change)
+                self.assertEqual(error.exception.code, 404)
+            self.assertEqual(copied, [])
+            for change in [{}, {"X-Reaction-Version": "original"}, {"X-Reaction-ID": plain["id"]}]:
+                with post(**change) as response:
+                    self.assertEqual(response.status, 204)
+            self.assertEqual(copied, [self.root / a["animation"]["file"] for a in (row, row["original"], plain)])
 
     def test_only_explicit_json_handoff_adds_private_emotes(self):
         target = self.root / "catalog.json"
@@ -326,65 +417,55 @@ class PrivateGalleryTests(unittest.TestCase):
         private, extra = gallery.read_private(public)
         copied = []
         handler = gallery.gallery_handler(files | extra, private, public, native_copy=copied.append)
-        with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
-            threading.Thread(target=server.serve_forever, daemon=True).start()
-            base = f"http://127.0.0.1:{server.server_port}"
-            try:
-                with urlopen(base + "/catalog.js") as response:
-                    self.assertEqual(response.headers["Cache-Control"], "no-store")
-                    key = response.read().decode().split('window.REACTION_CLIPBOARD = "')[1].split('"')[0]
-                headers = {"Origin": base, "X-Reaction-Clipboard": key, "X-Reaction-ID": self.chicken["id"]}
+        with loopback(handler) as base:
+            with urlopen(base + "catalog.js") as response:
+                self.assertEqual(response.headers["Cache-Control"], "no-store")
+                key = response.read().decode().split('window.REACTION_CLIPBOARD = "')[1].split('"')[0]
+            headers = {"Origin": base.rstrip("/"), "X-Reaction-Clipboard": key, "X-Reaction-ID": self.chicken["id"]}
 
-                def post(**overrides):
-                    return urlopen(Request(base + "/copy-animation", headers=headers | overrides, method="POST"))
+            def post(**overrides):
+                return urlopen(Request(base + "copy-animation", headers=headers | overrides, method="POST"))
 
-                for change, code in [({"Origin": "https://elsewhere.test"}, 403),
-                                     ({"X-Reaction-Clipboard": ""}, 403),
-                                     ({"X-Reaction-ID": public[0]["id"]}, 404),
-                                     ({"X-Reaction-ID": self.chicken["animation"]["file"]}, 404)]:
-                    with self.assertRaises(HTTPError) as error:
-                        post(**change)
-                    self.assertEqual(error.exception.code, code)
-                self.assertEqual(copied, [])
-                with post() as response:
-                    self.assertEqual(response.status, 204)
-                expected = self.root / self.chicken["animation"]["file"]
-                self.assertEqual(copied, [expected])
-                expected.write_bytes(b"not a GIF")
+            for change, code in [({"Origin": "https://elsewhere.test"}, 403),
+                                 ({"X-Reaction-Clipboard": ""}, 403),
+                                 ({"X-Reaction-ID": public[0]["id"]}, 404),
+                                 ({"X-Reaction-ID": self.chicken["animation"]["file"]}, 404)]:
                 with self.assertRaises(HTTPError) as error:
-                    post()
-                self.assertEqual(error.exception.code, 503)
-                self.assertEqual(copied, [expected])
-            finally:
-                server.shutdown()
+                    post(**change)
+                self.assertEqual(error.exception.code, code)
+            self.assertEqual(copied, [])
+            with post() as response:
+                self.assertEqual(response.status, 204)
+            expected = self.root / self.chicken["animation"]["file"]
+            self.assertEqual(copied, [expected])
+            expected.write_bytes(b"not a GIF")
+            with self.assertRaises(HTTPError) as error:
+                post()
+            self.assertEqual(error.exception.code, 503)
+            self.assertEqual(copied, [expected])
 
     def test_local_picker_includes_only_selected_media(self):
         public, files = gallery.read_catalog()
         private, extra = gallery.read_private(public)
         (self.catalog.parent / "raw.gif").write_bytes(b"unlisted")
         handler = gallery.gallery_handler(files | extra, private, public)
-        with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
-            threading.Thread(target=server.serve_forever, daemon=True).start()
-            base = f"http://127.0.0.1:{server.server_port}/"
-            try:
-                with urlopen(base + "catalog.js") as response:
-                    self.assertIn(b"Chkn_Test", response.read())
-                    self.assertEqual(response.headers["Cross-Origin-Resource-Policy"], "same-origin")
-                for name in (*gallery.SCRIPTS, gallery.VISUALS):
-                    with urlopen(base + name) as response:
-                        self.assertEqual(response.headers.get_content_type(), "text/javascript")
-                with urlopen(base + gallery.STYLE) as response:
-                    self.assertEqual(response.headers.get_content_type(), "text/css")
-                    self.assertEqual(response.read(), (self.root / gallery.STYLE).read_bytes())
-                for name in (self.chicken["file"], self.chicken["animation"]["file"]):
-                    with urlopen(base + name) as response:
-                        self.assertEqual(response.read(), (self.root / name).read_bytes())
-                for name in ("private/discord/catalog.json", "private/discord/raw.gif"):
-                    with self.assertRaises(HTTPError) as error:
-                        urlopen(base + name)
-                    self.assertEqual(error.exception.code, 404)
-            finally:
-                server.shutdown()
+        with loopback(handler) as base:
+            with urlopen(base + "catalog.js") as response:
+                self.assertIn(b"Chkn_Test", response.read())
+                self.assertEqual(response.headers["Cross-Origin-Resource-Policy"], "same-origin")
+            for name in (*gallery.SCRIPTS, gallery.VISUALS):
+                with urlopen(base + name) as response:
+                    self.assertEqual(response.headers.get_content_type(), "text/javascript")
+            with urlopen(base + gallery.STYLE) as response:
+                self.assertEqual(response.headers.get_content_type(), "text/css")
+                self.assertEqual(response.read(), (self.root / gallery.STYLE).read_bytes())
+            for name in (self.chicken["file"], self.chicken["animation"]["file"]):
+                with urlopen(base + name) as response:
+                    self.assertEqual(response.read(), (self.root / name).read_bytes())
+            for name in ("private/discord/catalog.json", "private/discord/raw.gif"):
+                with self.assertRaises(HTTPError) as error:
+                    urlopen(base + name)
+                self.assertEqual(error.exception.code, 404)
 
 
 if __name__ == "__main__":

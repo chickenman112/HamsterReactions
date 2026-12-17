@@ -168,7 +168,7 @@
     <div id="filters" hidden></div>
     <div id="grid"></div>
     <div id="empty" hidden>
-      <img id="empty-pic" alt="">
+      <img id="empty-pic" loading="lazy" alt="">
       <h2>No matches</h2>
       <p></p>
       <button id="search-all" class="primary" type="button" hidden>Search all collections</button>
@@ -281,18 +281,21 @@
   <article class="tile">
     <button class="well" data-act="copy">
       <img alt="" loading="lazy" decoding="async" draggable="true">
-      <span class="scene-badge" hidden>Full scene</span>
-      <span aria-hidden="true" class="copy-hint"><svg><use href="#i-copy"/></svg>Copy</span>
     </button>
-    <button class="circle star" data-act="star"><svg aria-hidden="true"><use href="#i-star"/></svg></button>
-    <button class="details" data-act="details"><span></span><svg aria-hidden="true"><use href="#i-more"/></svg></button>
+    <button class="circle star" data-act="star"></button>
+    <button class="details" data-act="details"><span></span></button>
   </article>
+</template>
+<template id="tile-icons">
+  <span aria-hidden="true" class="copy-hint"><svg><use href="#i-copy"/></svg>Copy</span>
+  <svg aria-hidden="true"><use href="#i-star"/></svg>
+  <svg aria-hidden="true"><use href="#i-more"/></svg>
 </template>
 <script src="web/mascot.js"></script>
 <script src="catalog.js"></script>
 <script src="visual-matches.js"></script>
-<script src="reaction-search.js"></script>
 <script src="packs/index.js"></script>
+<script src="reaction-search.js"></script>
 <script src="web/browser-packs.js"></script>
 <script src="web/public-packs.js"></script>
 <script src="web/profile.js"></script>
@@ -305,6 +308,8 @@
 <script src="web/category-preview.js"></script>
 <script src="web/motion.js"></script>
 <script src="web/flair.js"></script>
+<script src="web/media.js"></script>
+<script src="web/navigation.js"></script>
 <script src="web/gallery.js"></script>
 </body>
 </html>

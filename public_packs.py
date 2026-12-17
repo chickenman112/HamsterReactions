@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 
+PUBLIC = ("goobers", "hamsters")
 INDEX = "packs/index.js"
 PACK_FIELDS = {"id", "name", "description", "shared", "count", "cover"}
 ROW_FIELDS = {"id", "title", "category", "tags", "file", "width", "height", "source", "credit"}
@@ -51,6 +52,14 @@ def _media(slug, key):
     return f"packs/{slug}/media/{key}.png"
 
 
+def valid_slug(slug):
+    """Folder and JS collection names shared by public and imported packs."""
+    return (isinstance(slug, str) and len(slug) <= 40 and SLUG.fullmatch(slug) is not None
+            and slug not in (*PUBLIC, "chickens", "all", "constructor", "prototype")
+            and not slug.startswith("local-")
+            and not re.fullmatch(r"con|prn|aux|nul|com[1-9]|lpt[1-9]", slug))
+
+
 def read_index(root: Path):
     """Return public pack summaries. The only way to opt in a pack is by ID here."""
     packs = _array(root.resolve(), INDEX, "REACTION_PACKS")
@@ -59,9 +68,8 @@ def read_index(root: Path):
         if not isinstance(pack, dict) or pack.keys() != PACK_FIELDS:
             raise ValueError("Unexpected public pack fields")
         slug = pack["id"]
-        if (not _text(slug) or len(slug) > 40 or not SLUG.fullmatch(slug) or slug in seen
-                or slug in {"goobers", "hamsters", "chickens", "all", "constructor", "prototype"}
-                or re.fullmatch(r"(?:local|pack|discord)(?:-.*)?|con|prn|aux|nul|com[1-9]|lpt[1-9]", slug)):
+        if (not valid_slug(slug) or slug in seen
+                or re.fullmatch(r"(?:local|pack|discord)(?:-.*)?", slug)):
             raise ValueError(f"Invalid or duplicate public pack ID: {slug!r}")
         seen.add(slug)
         shared, cover = pack["shared"], pack["cover"]
@@ -72,6 +80,22 @@ def read_index(root: Path):
                 or not _text(cover) or cover != _media(slug, Path(cover).stem)):
             raise ValueError(f"Invalid public pack summary: {slug}")
     return packs
+
+
+def standalone(core, packs, pack):
+    """Include a reviewed pack's shared art without modifying the core catalog."""
+    slug = pack["id"]
+    rows = {row["id"]: row for row in packs[slug]}
+    for key in pack["shared"]:
+        rows[key] = dict(core[key], collection=slug, collectionName=pack["name"], publicPack=True)
+    return list(rows.values())
+
+
+def downloads(core_rows, packs, index):
+    """Reuse the validated registry and core lookup across per-pack downloads."""
+    core = {row["id"]: row for row in core_rows}
+    for pack in index:
+        yield pack, standalone(core, packs, pack)
 
 
 def _digest(root, row):
@@ -165,7 +189,7 @@ def load(root: Path, core_rows, *, core_hashes=None):
     """
     root = root.resolve()
     packs = read_index(root)
-    core_ids = {r["id"] for r in core_rows if r.get("collection", "hamsters") in ("hamsters", "goobers")}
+    core_ids = {r["id"] for r in core_rows if r.get("collection", "hamsters") in PUBLIC}
     ids, files, result = core_ids.copy(), {INDEX}, {}
     hashes = set(core_hashes or ())
     for pack in packs:

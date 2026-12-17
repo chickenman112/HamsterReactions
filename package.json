@@ -2,13 +2,13 @@
   "name": "hamster-reactions",
   "private": true,
   "scripts": {
-    "test": "node tests/test_browser_packs.mjs && npm run test:gallery && npm run test:public && npm run test:offline && npm run test:animations && npm run test:ui",
+    "test": "node tests/test_search.mjs && node tests/test_browser_packs.mjs && npm run test:gallery && npm run test:public && npm run test:offline && npm run test:animations && npm run test:ui",
     "test:ui": "node tests/test_celebration.mjs && node tests/test_sheet.mjs && node tests/test_suggestions.mjs && node tests/test_gallery_ui.mjs && npm run test:interactions",
     "test:interactions": "node tests/test_flair.mjs && node tests/test_mascot.mjs && node tests/test_motion.mjs && node tests/test_category_preview.mjs && node tests/test_touch.mjs && node tests/test_library_ui.mjs",
     "test:animations": "node tests/test_visible_playback.mjs && node tests/test_pack_animations.mjs && node tests/test_iphone.mjs --synthetic",
     "test:offline": "node tests/test_offline_packs.mjs",
     "test:public": "node tests/test_public_gallery.mjs",
-    "test:gallery": "node tests/test_gallery_browser.mjs && npm run test:shuffle",
+    "test:gallery": "node tests/test_gallery_browser.mjs && node tests/test_grid.mjs && npm run test:shuffle",
     "test:shuffle": "node tests/test_shuffle.mjs",
     "test:iphone": "node tests/test_iphone.mjs"
   },

@@ -34,9 +34,12 @@ const ReactionSearch = (() => {
       try {
         const text = localStorage.getItem(key) || '{}';
         if (text === previous) return false;
-        saved = new Map(Object.entries(JSON.parse(text)));
+        const next = new Map(Object.entries(JSON.parse(text)));
+        // Include removals, but leave reactions without either profile alone.
+        const touched = new Set([...saved.keys(), ...next.keys()]);
+        saved = next;
         previous = text;
-        return true;
+        return touched;
       } catch { return false; } // Preserve the session if storage is unavailable.
     }
     refresh();
@@ -64,7 +67,7 @@ const ReactionSearch = (() => {
 
   function indexText(item) {
     item.nicknames = item.prefs.aliases.map(normalize);
-    item.text = [item.base, ...item.nicknames].join(' ');
+    item.text = item.nicknames.length ? [item.base, ...item.nicknames].join(' ') : item.base;
     item.words = new Set(item.text.split(' ').map(canonical));
   }
 
@@ -75,10 +78,10 @@ const ReactionSearch = (() => {
     if (item.nicknames.includes(phrase)) return 6;
     if (item.tags.has(canonical(phrase))) return 5;
     let level = 4;
-    for (const term of terms) {
-      if (item.words.has(canonical(term))) continue;
+    for (const {term, key, whole} of terms) {
+      if (item.words.has(key)) continue;
       // Keep short searches on word boundaries. "ok" must not match "shook".
-      if (forms.has(term)) return -1;
+      if (whole) return -1;
       if (item.text.startsWith(term) || item.text.includes(' ' + term)) level = Math.min(level, 2);
       else if (term.length >= 3 && item.text.includes(term)) level = 1;
       else return -1;
@@ -96,18 +99,26 @@ const ReactionSearch = (() => {
     'reference', 'supplied', 'collage', 'second', 'first',
   ]);
 
-  function createSearch(rows, { storageKey } = {}) {
-    const prefs = preferences(storageKey);
+  function buildIndex(rows, prefs) {
+    // Labels repeat across thousands of reactions. Share their normalized text
+    // during construction only, without retaining a cache of personal queries.
+    const normalized = new Map();
+    function labelText(label) {
+      let text = normalized.get(label);
+      if (text === undefined) {
+        text = normalize(label);
+        normalized.set(label, text);
+      }
+      return text;
+    }
     const names = Object.assign(Object.create(null), collectionNames);
+    const labels = new Map();
     for (const row of rows) {
       if (row.collection && !names[row.collection]) {
         names[row.collection] = row.collectionName || row.collection;
       }
-    }
-    // Keep the first label when collections say e.g. "Replies" and "Reply".
-    const labels = new Map();
-    for (const row of rows) {
-      const key = tagKey(row.category);
+      // Keep the first label when collections say e.g. "Replies" and "Reply".
+      const key = canonical(labelText(row.category));
       if (!labels.has(key)) labels.set(key, row.category);
     }
     const categories = [...labels.values()].sort((a, b) => rank(a) - rank(b));
@@ -117,12 +128,18 @@ const ReactionSearch = (() => {
     const byId = new Map(), frequency = new Map();
     for (const row of rows) {
       const collection = row.collection || 'hamsters';
-      const tags = new Set([row.category, ...row.tags].map(tagKey));
+      const title = normalize(row.title), category = labelText(row.category);
+      const mood = canonical(category), tags = new Set([mood]);
+      const parts = [title, category, labelText(names[collection])];
+      for (const key of row.alsoIn || []) parts.push(labelText(names[key] || ''));
+      for (const tag of row.tags) {
+        const text = labelText(tag);
+        tags.add(canonical(text));
+        parts.push(text);
+      }
       const sections = categories.filter(name => tags.has(keys.get(name)));
-      const base = normalize([row.title, row.category, names[collection],
-        ...(row.alsoIn || []).map(key => names[key]), ...row.tags].join(' '));
-      const item = { row, tags, sections, base, title: normalize(row.title), prefs: prefs.read(row.id),
-        mood: tagKey(row.category) };
+      const base = parts.filter(Boolean).join(' ');
+      const item = { row, tags, sections, base, title, prefs: prefs.read(row.id), mood };
       indexText(item);
       for (const tag of tags) frequency.set(tag, (frequency.get(tag) || 0) + 1);
       groups[collection].push(item);
@@ -138,6 +155,12 @@ const ReactionSearch = (() => {
     for (const item of groups.all) {
       for (const key of item.row.alsoIn || []) groups[key]?.push(item);
     }
+    return { names, labels, categories, groups, byId, frequency, collections };
+  }
+
+  function createSearch(rows, { storageKey } = {}) {
+    const prefs = preferences(storageKey);
+    const { names, labels, categories, groups, byId, frequency, collections } = buildIndex(rows, prefs);
 
     function find({ collection = 'goobers', query = '', tags = [], category = '', ids, motion = 'all' } = {}) {
       const selected = [...tags].map(tagKey);
@@ -147,14 +170,14 @@ const ReactionSearch = (() => {
         sheets.push(n === '1' || n === 'one' ? 'sheet one' : 'sheet two');
         return ' ';
       }).replace(/\s+/g, ' ').trim();
-      const terms = phrase.split(' ');
+      const terms = phrase.split(' ').map(term => ({term, key:canonical(term), whole:forms.has(term)}));
       const counts = new Map(categories.map(name => [name, 0]));
       const results = [];
       let total = 0;
       for (const item of groups[collection] || []) {
         if (collection === 'all' && !ids && item.row.previewOnly) continue;
         if ((ids && !ids.has(item.row.id)) || !allows(item.row, motion) ||
-            !selected.every(tag => item.tags.has(tag))) continue;
+            (selected.length && !selected.every(tag => item.tags.has(tag)))) continue;
         // A personal name like "sheet two" is still usable. Explicit tag
         // buttons always narrow results, even for an exact name.
         const exactSheetName = sheets.length && (typed === item.title || item.nicknames.includes(typed));
@@ -172,10 +195,15 @@ const ReactionSearch = (() => {
 
     // A second gallery tab can edit the same profile between two uses.
     function refreshPreferences() {
-      if (!prefs.refresh()) return false;
-      for (const [id, item] of byId) {
+      const touched = prefs.refresh();
+      if (!touched) return false;
+      for (const id of touched) {
+        const item = byId.get(id);
+        if (!item) continue;
+        const previous = item.prefs.aliases;
         item.prefs = prefs.read(id);
-        indexText(item);
+        const current = item.prefs.aliases;
+        if (previous.length !== current.length || previous.some((name, i) => name !== current[i])) indexText(item);
       }
       return true;
     }

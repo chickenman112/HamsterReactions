@@ -61,12 +61,6 @@ const ReactionShortcuts = (() => {
     }
     document.body.append(dialog);
     dialog.querySelector('button').onclick = () => dialog.close();
-    dialog.addEventListener('click', event => {
-      if (event.target !== dialog) return;
-      const box = dialog.getBoundingClientRect();
-      if (event.clientX < box.left || event.clientX > box.right ||
-          event.clientY < box.top || event.clientY > box.bottom) dialog.close();
-    });
     function show() {
       // Return focus to a visible trigger when the quick guide or menu closes.
       if (!guide.hidden) document.getElementById('how-to').focus({preventScroll:true});
@@ -81,6 +75,7 @@ const ReactionShortcuts = (() => {
       event.preventDefault();
       show();
     });
+    return dialog;
   }
   return {attach};
 })();

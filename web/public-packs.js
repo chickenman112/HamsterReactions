@@ -20,7 +20,7 @@ const PublicPacks = (() => {
   function load(pack) {
     return new Promise(resolve => {
       const script = document.createElement('script');
-      script.src = 'packs/' + pack.id + '/catalog.js';
+      script.src = 'packs/' + pack.id + '/catalog.js' + (pack.version ? '?v=' + pack.version : '');
       script.onerror = () => resolve(null);
       script.onload = () => {
         const rows = packRows[pack.id];
@@ -108,13 +108,16 @@ const PublicPacks = (() => {
     });
 
     async function toggle(pack, status) {
-      const ids = selected();
       const adding = !enabled.has(pack.id);
-      if (adding) ids.add(pack.id);
-      else ids.delete(pack.id);
       try {
         if (offline) await BrowserPacks.offline.remove(pack.sha256);
-        else localStorage.setItem(key, JSON.stringify([...ids]));
+        else {
+          // Preserve any changes other tabs made since this gallery opened.
+          const ids = selected();
+          if (adding) ids.add(pack.id);
+          else ids.delete(pack.id);
+          localStorage.setItem(key, JSON.stringify([...ids]));
+        }
       } catch (error) {
         status.textContent = offline ? error.message : 'This browser could not save your selection. You can still preview packs.';
         return;
@@ -128,7 +131,8 @@ const PublicPacks = (() => {
     function showCards() {
       if (!info.size || $('pack-cards').childElementCount) return;
       for (const pack of info.values()) {
-        if (offline && !enabled.has(pack.id)) continue;
+        const added = enabled.has(pack.id);
+        if (offline && !added) continue;
         const card = document.createElement('div');
         card.className = 'public-card';
         const link = document.createElement('a');
@@ -146,16 +150,16 @@ const PublicPacks = (() => {
         link.append(image, title, count);
         const action = document.createElement('button');
         action.type = 'button';
-        action.textContent = enabled.has(pack.id) ? 'Remove' : '+ Add';
-        action.dataset.added = enabled.has(pack.id);
-        action.setAttribute('aria-label', (enabled.has(pack.id) ? 'Remove ' : 'Add ') + pack.name);
+        action.textContent = added ? 'Remove' : '+ Add';
+        action.dataset.added = added;
+        action.setAttribute('aria-label', (added ? 'Remove ' : 'Add ') + pack.name);
         action.onclick = () => toggle(pack, $('pack-status'));
         const description = document.createElement('span');
         description.textContent = pack.description;
         const links = document.createElement('div');
         const browse = document.createElement('a');
         browse.href = link.href;
-        browse.textContent = enabled.has(pack.id) ? 'Open' : 'Preview';
+        browse.textContent = added ? 'Open' : 'Preview';
         browse.setAttribute('aria-label', browse.textContent + ' ' + pack.name);
         browse.onclick = link.onclick;
         links.append(browse);

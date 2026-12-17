@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { chromium, webkit } from 'playwright';
+import { forEachBrowser } from './browsers.mjs';
 
 const origin = 'https://gallery.test';
 const cutout = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=';
@@ -39,11 +39,9 @@ const serialized = JSON.stringify([
 ]);
 const offline = {...pack, sha256:createHash('sha256').update(serialized).digest('hex')};
 
-async function exercise(browser, imported) {
-  const page = await browser.newPage({viewport:{width:1280,height:800}});
-  page.setDefaultTimeout(6000);
-  const errors = [], requests = [];
-  page.on('pageerror', e => errors.push(e.message));
+async function exercise({engine, newPage, errors}, imported) {
+  const page = await newPage({viewport:{width:1280,height:800}}, 6000);
+  const requests = [];
   await page.addInitScript(() => {
     window.asBase64 = async blob => btoa(String.fromCharCode(...new Uint8Array(await blob.arrayBuffer())));
     window.ClipboardItem = class {
@@ -140,7 +138,7 @@ async function exercise(browser, imported) {
     link.download, await window.asBase64(await (await fetch(link.href)).blob()),
   ]), ['cats-hop.gif', gif(120)]);
   await page.click('#close');
-  if (browser.browserType() === chromium) {
+  if (engine === 'chromium') {
     // The separate lifecycle test exercises real pointer gestures. Check the file selected here.
     const drag = await page.locator(gridHop).evaluate(async img => {
       const dataTransfer = new DataTransfer();
@@ -162,13 +160,8 @@ async function exercise(browser, imported) {
   await page.close();
 }
 
-for (const engine of [chromium, webkit]) {
-  const browser = await engine.launch();
-  try {
-    await exercise(browser, false);
-    await exercise(browser, true);
-    console.log(engine.name(), 'public and offline pack animation versions, copy and downloads OK');
-  } finally {
-    await browser.close();
-  }
-}
+await forEachBrowser(async run => {
+  await exercise(run, false);
+  await exercise(run, true);
+  console.log(run.engine, 'public and offline pack animation versions, copy and downloads OK');
+});

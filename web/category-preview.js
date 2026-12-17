@@ -14,7 +14,7 @@ const ReactionCategories = (() => {
     life:'M8 3Q5 0 8-2m5 5q-3-3 0-5',
   };
 
-  function attach({list, search, getFilters, imageUrl}) {
+  function attach({list, getRows, imageUrl}) {
     const preview = document.createElement('div');
     preview.id = 'category-preview';
     preview.hidden = true;
@@ -42,7 +42,7 @@ const ReactionCategories = (() => {
       if (middle < frame.top || middle > frame.bottom ||
           document.querySelector('dialog[open], :is(#collections,#quick-guide,#search-suggestions):not([hidden])')) return close();
       const category = button.dataset.category;
-      const rows = search.find({...getFilters(), category}).rows;
+      const rows = getRows(category);
       if (!rows.length) return close();
       title = button.title;
       button.removeAttribute('title');

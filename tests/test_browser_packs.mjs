@@ -1,7 +1,7 @@
 // All images and browser profiles are disposable.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { chromium, webkit } from 'playwright';
+import { forEachBrowser } from './browsers.mjs';
 
 const source = readFileSync(new URL('../web/browser-packs.js', import.meta.url), 'utf8');
 
@@ -40,52 +40,47 @@ async function inspect() {
   }));
 }
 
-for (const engine of [chromium, webkit]) {
-  const browser = await engine.launch();
-  try {
-    const page = await browser.newPage();
-    const requests = [];
-    await page.route(/^https?:/, route => {
-      if (route.request().url() === 'https://gallery.test/') {
-        return route.fulfill({ contentType: 'text/html', body: '<script>' + source + '</script>' });
-      }
-      requests.push(route.request().url());
-      return route.abort();
-    });
-    await page.goto('https://gallery.test/');
-    const result = await page.evaluate(importSamples, samples);
-    assert.equal(result.collection, 'local-my-dogs');
-    assert.deepEqual(result.progress, Array.from({length: 6}, (_, i) => [i + 1, 6]));
-    await page.reload();
-    const rows = await page.evaluate(inspect);
-    assert.equal(rows.length, 6);
-    assert.equal(new Set(rows.map(row => row.id)).size, 6);
-    for (const row of rows) {
-      assert.match(row.id, /^local-my-dogs-[0-9a-f]{16}$/);
-      assert.equal(row.mime, 'image/png');
-      assert.deepEqual(row.size, [9, 8]);
+await forEachBrowser(async ({ engine, browser }) => {
+  const page = await browser.newPage();
+  const requests = [];
+  await page.route(/^https?:/, route => {
+    if (route.request().url() === 'https://gallery.test/') {
+      return route.fulfill({ contentType: 'text/html', body: '<script>' + source + '</script>' });
     }
-    assert.equal(rows[0].name, 'wavingDog');
-    assert.ok(rows[0].tags.includes('dog'));
-    assert.deepEqual(rows.filter(row => row.animation).map(row => row.animation),
-      [samples['wavingDog__123456789.gif'], samples['walking.webp']]);
-    await assert.rejects(page.evaluate(importSamples, samples), /already exists/);
-    await assert.rejects(page.evaluate(async () => {
-      const canvas = document.createElement('canvas');
-      const image = await new Promise(resolve => canvas.toBlob(resolve));
-      return BrowserPacks.add('Invalid', [
-        new File([image], 'valid.png'),
-        new File(['<svg><image href="https://invalid.test/"/></svg>'], 'fake.png', {type: 'image/png'}),
-      ]);
-    }), /fake.png/);
-    assert.deepEqual(await page.evaluate(inspect), rows);
-    await page.evaluate(() => BrowserPacks.remove('local-my-dogs'));
-    assert.deepEqual(await page.evaluate(inspect), []);
-    await page.evaluate(importSamples, samples);
-    assert.deepEqual(await page.evaluate(inspect), rows);
-    assert.deepEqual(requests, []);
-    console.log(engine.name(), 'passed import, motion, storage, validation, removal and stable IDs');
-  } finally {
-    await browser.close();
+    requests.push(route.request().url());
+    return route.abort();
+  });
+  await page.goto('https://gallery.test/');
+  const result = await page.evaluate(importSamples, samples);
+  assert.equal(result.collection, 'local-my-dogs');
+  assert.deepEqual(result.progress, Array.from({length: 6}, (_, i) => [i + 1, 6]));
+  await page.reload();
+  const rows = await page.evaluate(inspect);
+  assert.equal(rows.length, 6);
+  assert.equal(new Set(rows.map(row => row.id)).size, 6);
+  for (const row of rows) {
+    assert.match(row.id, /^local-my-dogs-[0-9a-f]{16}$/);
+    assert.equal(row.mime, 'image/png');
+    assert.deepEqual(row.size, [9, 8]);
   }
-}
+  assert.equal(rows[0].name, 'wavingDog');
+  assert.ok(rows[0].tags.includes('dog'));
+  assert.deepEqual(rows.filter(row => row.animation).map(row => row.animation),
+    [samples['wavingDog__123456789.gif'], samples['walking.webp']]);
+  await assert.rejects(page.evaluate(importSamples, samples), /already exists/);
+  await assert.rejects(page.evaluate(async () => {
+    const canvas = document.createElement('canvas');
+    const image = await new Promise(resolve => canvas.toBlob(resolve));
+    return BrowserPacks.add('Invalid', [
+      new File([image], 'valid.png'),
+      new File(['<svg><image href="https://invalid.test/"/></svg>'], 'fake.png', {type: 'image/png'}),
+    ]);
+  }), /fake.png/);
+  assert.deepEqual(await page.evaluate(inspect), rows);
+  await page.evaluate(() => BrowserPacks.remove('local-my-dogs'));
+  assert.deepEqual(await page.evaluate(inspect), []);
+  await page.evaluate(importSamples, samples);
+  assert.deepEqual(await page.evaluate(inspect), rows);
+  assert.deepEqual(requests, []);
+  console.log(engine, 'passed import, motion, storage, validation, removal and stable IDs');
+});

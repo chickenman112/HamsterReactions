@@ -1,19 +1,15 @@
 // Hold the actual catalog so that the wheel is tested during a pending load.
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
-import {chromium, webkit} from 'playwright';
+import { forEachBrowser } from './browsers.mjs';
 
 const root = new URL('../', import.meta.url);
 const url = 'https://mascot.test/index.html';
-for (const engine of [chromium, webkit]) {
-  const browser = await engine.launch();
+await forEachBrowser(async ({ engine, newPage, errors }) => {
   let release;
   const gate = new Promise(resolve => { release = resolve; });
   try {
-    const page = await browser.newPage({viewport:{width:1120,height:740}, reducedMotion:'no-preference'});
-    const errors = [];
-    page.setDefaultTimeout(10000);
-    page.on('pageerror', error => errors.push(error.message));
+    const page = await newPage({viewport:{width:1120,height:740}, reducedMotion:'no-preference'}, 10000);
     await page.route('**/*', async route => {
       const request = new URL(route.request().url());
       const file = request.pathname.slice(1);
@@ -73,9 +69,8 @@ for (const engine of [chromium, webkit]) {
     await button.waitFor({state:'hidden'});
     assert.ok(await page.evaluate(() => !scrollY && document.activeElement.id === 'query'));
     assert.deepEqual(errors, []);
-    console.log(engine.name(), 'loading wheel, mascot expressions, collection avatars, rocket and reduced motion passed');
+    console.log(engine, 'loading wheel, mascot expressions, collection avatars, rocket and reduced motion passed');
   } finally {
     release();
-    await browser.close();
   }
-}
+});

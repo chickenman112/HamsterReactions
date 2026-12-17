@@ -4,16 +4,14 @@ import json
 import shutil
 import subprocess
 import sys
-import tempfile
 import threading
 import unittest
-from pathlib import Path
 from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.request import urlopen
 
 import gallery
-from .test_gallery import make_gallery
+from .test_gallery import GalleryCase, loopback
 
 
 def make_pack(root):
@@ -35,21 +33,10 @@ def make_pack(root):
     return catalog, row
 
 
-class PersonalPacksTests(unittest.TestCase):
+class PersonalPacksTests(GalleryCase):
     def setUp(self):
-        temp = tempfile.TemporaryDirectory()
-        self.addCleanup(temp.cleanup)
-        self.root = Path(temp.name).resolve()
-        _, self.chicken = make_gallery(self.root)
+        super().setUp()
         self.catalog, self.cat = make_pack(self.root)
-        patcher = patch.object(gallery, "ROOT", self.root)
-        patcher.start()
-        self.addCleanup(patcher.stop)
-
-    def cli(self, *args, success=True):
-        result = subprocess.run([sys.executable, "-X", "utf8", "-B", "gallery.py", *args],
-                                cwd=self.root, capture_output=True, encoding="utf-8")
-        self.assertEqual(result.returncode == 0, success, result.stderr)
 
     def test_public_gallery_never_includes_local_packs(self):
         target = self.root / "catalog.json"
@@ -92,25 +79,20 @@ class PersonalPacksTests(unittest.TestCase):
             gallery.serve(*gallery.read_catalog())
         address, handler = listener.call_args.args
         self.assertEqual(address[0], "127.0.0.1")
-        with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
-            threading.Thread(target=server.serve_forever, daemon=True).start()
-            base = f"http://127.0.0.1:{server.server_port}/"
-            try:
-                with urlopen(base + "catalog.js") as response:
-                    data = response.read()
+        with loopback(handler) as base:
+            with urlopen(base + "catalog.js") as response:
+                data = response.read()
+                self.assertEqual(response.headers["Cache-Control"], "no-store")
+                self.assertIn(self.cat["id"].encode(), data)
+                self.assertIn(self.chicken["id"].encode(), data)
+            for name in (self.cat["file"], self.cat["animation"]["file"]):
+                with urlopen(base + name) as response:
                     self.assertEqual(response.headers["Cache-Control"], "no-store")
-                    self.assertIn(self.cat["id"].encode(), data)
-                    self.assertIn(self.chicken["id"].encode(), data)
-                for name in (self.cat["file"], self.cat["animation"]["file"]):
-                    with urlopen(base + name) as response:
-                        self.assertEqual(response.headers["Cache-Control"], "no-store")
-                        self.assertEqual(response.read(), (self.root / name).read_bytes())
-                for name in ("private/packs/cats/catalog.json", "private/packs/cats/media/unlisted.png"):
-                    with self.assertRaises(HTTPError) as error:
-                        urlopen(base + name)
-                    self.assertEqual(error.exception.code, 404)
-            finally:
-                server.shutdown()
+                    self.assertEqual(response.read(), (self.root / name).read_bytes())
+            for name in ("private/packs/cats/catalog.json", "private/packs/cats/media/unlisted.png"):
+                with self.assertRaises(HTTPError) as error:
+                    urlopen(base + name)
+                self.assertEqual(error.exception.code, 404)
 
     def test_invalid_pack_rejected_before_handoff(self):
         for slug in ("all", "goobers", "hamsters", "chickens", "constructor", "prototype", "__proto__",

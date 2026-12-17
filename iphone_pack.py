@@ -32,6 +32,7 @@ def picker_catalog(include_private=False, include_packs=False, public_packs=(), 
 
     catalog = []
     media = {}
+    public_fields = ("source", "credit", "artist", "creator", "collectionName", "publicPack", "alsoIn")
     for index, row in enumerate(public + private):
         key = row["id"]
         png = f"media/{key}.png"
@@ -42,13 +43,8 @@ def picker_catalog(include_private=False, include_packs=False, public_packs=(), 
         item["file"] = png
         # Each gallery reader verifies all source paths and file signatures.
         # Preserve public credits and omit private source paths and credits.
-        if index < len(public):
-            for field in ("source", "credit", "artist", "creator", "collectionName", "publicPack", "alsoIn"):
-                if field in row:
-                    item[field] = row[field]
-        else:
-            if "collectionName" in row:
-                item["collectionName"] = row["collectionName"]
+        fields = public_fields if index < len(public) else ("collectionName",)
+        item.update((field, row[field]) for field in fields if field in row)
         # The picker uses the preferred image in every collection. Pair its
         # poster with its own animation, leaving alternate originals out.
         if "animation" in row:
@@ -78,7 +74,7 @@ def write_picker(archive, catalog, media):
         archive.write(phone / name, "picker/" + name)
     archive.write(gallery.ROOT / gallery.SEARCH, "picker/" + gallery.SEARCH)
     archive.write(gallery.ROOT / "web/celebration.js", "picker/celebration.js")
-    data = json.dumps(catalog, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    data = gallery.compact_json(catalog)
     archive.writestr("picker/catalog.js", f"window.REACTIONS = {data};\n")
     for name, path in media.items():
         archive.write(path, "picker/" + name, compress_type=zipfile.ZIP_STORED)

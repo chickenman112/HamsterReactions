@@ -123,6 +123,10 @@ python iphone_pack.py
 
 For GitHub Pages or another static host, the intended site is the contents of `work/site`, including `.nojekyll`. The builder checks the catalogs, copies only listed assets and creates each pack's `offline.html`. Choose a new destination each time so files from earlier builds cannot slip in.
 
+The hosted page inlines the styles and combines the app scripts into `web/app.js`. Edit the original files in `web/`, `reaction-search.js` and `index.html`. Keep the app script order in sync with `APP_SOURCES` in `gallery.py`. See the [browser comparison](performance.md) for startup and interaction measurements.
+
+[gallery.js](../web/gallery.js) coordinates search, tiles and the detail dialog. For collection links, the guide and the responsive header, edit [navigation.js](../web/navigation.js). For image versions, playback, copy, drag, share and downloads, edit [media.js](../web/media.js). The Python launcher reads installed and private collections through [local_packs.py](../local_packs.py). Public downloads use [public_packs.py](../public_packs.py).
+
 The default release attachments are `outputs/Reaction-Gallery.html` and `outputs/iPhone-Reactions.zip`. Keep personal and private exports local. Never upload a whole checkout or output directory.
 
 ### Browser tests

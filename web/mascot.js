@@ -85,21 +85,18 @@ const ReactionMascot = (() => {
     <circle cx="65" cy="49" r="38"/>
     <path d="M4 37h9M1 45h12M5 53h6" stroke="var(--pink)" stroke-width="2.5"/>
   </svg>`;
-  let delay, loader;
-  function loading() {
-    if (loader || delay) return;
-    delay = setTimeout(() => {
-      loader = document.createElement('div');
-      loader.id = 'hamster-loader';
-      loader.setAttribute('role', 'status');
-      loader.innerHTML = wheel + 'Loading reactions…';
-      grid.before(loader);
-    }, 400);
-  }
+  let loader;
+  const delay = setTimeout(() => {
+    loader = document.createElement('div');
+    loader.id = 'hamster-loader';
+    loader.setAttribute('role', 'status');
+    loader.innerHTML = wheel + 'Loading reactions…';
+    grid.before(loader);
+  }, 400);
   function ready() {
     clearTimeout(delay);
     loader?.remove();
-    delay = loader = null;
+    loader = null;
   }
 
   function update({collection, category}) {
@@ -177,6 +174,5 @@ const ReactionMascot = (() => {
   window.addEventListener('scroll', visibility, {passive:true});
   window.addEventListener('resize', visibility);
   visibility();
-  loading();
-  return {loading, ready, update};
+  return {ready, update};
 })();
