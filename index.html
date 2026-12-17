@@ -5,7 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#fffdf9">
 <link rel="icon" href="data:,">
-<title>Reaction Picker</title>
+<title>Goofy Goobers &amp; Hamster Reactions · Search and copy reaction images</title>
+<meta name="description" content="Search 1,696 Goofy Goobers and hamster reaction images by mood or phrase. Copy transparent PNGs, save favorites, or add your own stickers on this device.">
+<link rel="canonical" href="https://chickenman112.github.io/HamsterReactions/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Goofy Goobers &amp; Hamster Reactions">
+<meta property="og:description" content="Find the right reaction, from heart hands to crying thumbs up. Search and copy 1,696 images or add your own.">
+<meta property="og:url" content="https://chickenman112.github.io/HamsterReactions/">
+<meta property="og:image" content="https://chickenman112.github.io/HamsterReactions/docs/cover.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Goofy Goobers and hamster reaction drawings">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="no-referrer">
 <style>
 :root {
   --paper: #fffdf9;
@@ -22,7 +34,7 @@
 [hidden] { display:none !important }
 html { scroll-padding-top: calc(var(--top) + 16px); scrollbar-gutter:stable }
 body { background:var(--paper); color:var(--ink); margin:0; font: 15px/1.4 "Segoe UI", system-ui, sans-serif }
-button,input,a { font:inherit; color:inherit; touch-action:manipulation }
+button,input,a,select { font:inherit; color:inherit; touch-action:manipulation }
 button { display:inline-flex; align-items:center; justify-content:center; gap:.5em; padding:0; border:0; background:transparent; cursor:pointer; font-weight:600 }
 button:disabled { cursor:default; opacity:.5 }
 a { text-underline-offset:3px }
@@ -40,9 +52,14 @@ h1,h2 { font-family:var(--display); font-weight:700; letter-spacing:-.04em; line
 .logo img { width:95%; height:91%; object-fit:contain; object-position:center bottom; transform:translateY(6%) scale(1.12) rotate(-8deg) }
 .logo.goobers { background:#e1d9ff }
 .logo.goobers img { width:88%; height:88%; align-self:center; object-position:center; transform:rotate(-7deg) }
+.logo.chickens { background:#ffe4b6 }
+.logo.chickens img { width:86%; height:86%; align-self:center; object-position:center; transform:none }
 .logo.all { background:linear-gradient(120deg,#e1d9ff,#ffccde) }
 .logo.all img { width:66%; height:86%; object-position:center bottom; transform:translateX(10%) translateY(-7%) rotate(-9deg) }
 .logo.all img+img { transform:translateX(-12%) rotate(8deg) }
+.logo.all.trio img { width:49%; height:73%; transform:translateX(19%) rotate(-10deg) }
+.logo.all.trio img+img { transform:translateY(-30%); z-index:1 }
+.logo.all.trio img:last-child { transform:translateX(-19%) rotate(10deg) }
 #switch { background:var(--blush); color:var(--pink); width:25px; height:25px; border-radius:9px; flex:none }
 #switch::after { content:""; position:absolute; inset:-5px }
 #switch:hover,#switch[aria-expanded="true"] { color:white; background:var(--pink) }
@@ -87,6 +104,8 @@ nav h2 { font:700 12px/1.5 "Segoe UI",system-ui,sans-serif; color:var(--muted); 
 .heading { display:flex; align-items:baseline; gap:9px; margin-right:auto }
 .heading h2 { font-size:25px }
 #total { color:var(--muted); font-weight:500; font-size:15px; font-variant-numeric:tabular-nums }
+#motion { cursor:pointer; font-size:14px; padding:7px 8px; min-height:38px; border-radius:11px; border:1px solid var(--line); background:#fff; font-weight:600 }
+#motion:has(option:checked:not([value="all"])) { color:var(--pink); background:var(--blush); border-color:#f5bfd2 }
 .hint { font-size:14px; color:var(--muted) }
 .touch { display:none }
 .versions { display:grid; grid-template-columns:1.12fr 1fr; flex:none; padding:3px; gap:3px; background:#f0edf0; border:1px solid #e4dfe4; border-radius:13px }
@@ -139,15 +158,16 @@ body.original-mode .well img, body .scene .well img { padding:0; object-position
 dialog { color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:24px; padding:20px; width:min(760px,94vw); max-width:none; max-height:90dvh; box-shadow:0 18px 90px #14142842; overflow:auto }
 dialog::backdrop { background:#18152d85; backdrop-filter:blur(3px) }
 html:has(dialog[open]) { overflow:hidden }
-.dialog-content { display:grid; grid-template-columns:.95fr 1.05fr; gap:24px; align-items:center }
-.preview { position:relative; min-width:0 }
+.dialog-content { display:grid; grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); gap:24px }
+.preview { position:sticky; top:0; align-self:start; min-width:0 }
 .preview .well { aspect-ratio:1 }
 .preview .star { position:absolute; right:10px; top:10px; color:#5d5764 }
 .pager { display:flex; align-items:center; justify-content:center; gap:14px; margin-top:10px }
 .pager .circle,.dialog-top .circle { border:1px solid var(--line) }
 #position { font-size:13px; font-variant-numeric:tabular-nums; color:var(--muted) }
 .dialog-top { display:flex; justify-content:space-between; align-items:center; gap:10px }
-#detail-title { font-size:27px }
+#detail-title { font-size:27px; overflow-wrap:anywhere }
+#detail-tags .tag, #filters .tag, #aliases .tag, #credit { overflow-wrap:anywhere; max-width:100% }
 #meta { margin:5px 0 16px; font-size:14px; color:var(--muted) }
 #scene-notice { margin:-7px 0 14px; font-size:14px; color:var(--muted) }
 .actions { display:flex; align-items:center; gap:8px; margin:0 0 19px }
@@ -157,6 +177,24 @@ html:has(dialog[open]) { overflow:hidden }
 .download { background:#fff; text-decoration:none; border:1px solid #dedbe1; box-shadow:var(--shadow) }
 .download:hover { border-color:#db87a5 }
 #detail-tags { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:18px }
+.detail-label { font-size:14px; font-weight:650; margin:0; display:block }
+#similar, #alias-form { margin-bottom:16px }
+.similar-heading, .alias-entry { display:flex; align-items:center; justify-content:space-between; gap:6px }
+#back-to-original { color:var(--pink); font-size:13px; min-height:26px }
+#similar-list { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; margin-top:6px }
+#similar-list button { border-radius:10px; overflow:hidden; aspect-ratio:1; width:100%; background:#f4f1f2; border:1px solid var(--line) }
+.dark #similar-list button { background:#292b3b }
+#similar-list button:hover { border-color:var(--pink) }
+#similar-list img { width:100%; height:100%; object-fit:contain; min-width:0 }
+.alias-entry { margin-top:6px }
+#alias { flex:1; min-width:0; border:1px solid #dedbe1; border-radius:10px; padding:6px 10px; font-size:16px; height:38px; background:white }
+.alias-entry button { border-radius:10px; padding:0 13px; height:38px; font-size:14px; color:var(--pink); background:var(--blush) }
+.alias-entry button:hover { background:#fbd2e1 }
+#aliases { display:flex; flex-wrap:wrap; gap:5px }
+#aliases:not(:empty) { margin-top:7px }
+#aliases .tag { color:var(--pink); background:var(--blush) }
+#alias-status { font-size:13px; color:var(--muted); overflow-wrap:anywhere }
+#alias-status:not(:empty) { margin-top:5px }
 #source { display:inline-flex; align-items:center; gap:5px; color:var(--muted); font-size:14px }
 #source:hover { color:var(--pink) }
 #source svg { width:15px; height:15px }
@@ -167,6 +205,9 @@ html:has(dialog[open]) { overflow:hidden }
 .toast:empty { display:none }
 @media (min-width:1500px) {
   #grid { grid-template-columns:repeat(auto-fill,minmax(167px,1fr)) }
+}
+@media (max-width:1290px) {
+  .toolbar:has(#motion:not([hidden])) .hint { display:none }
 }
 @media (max-width:1110px) {
   .bar-inner { gap:22px }
@@ -218,6 +259,7 @@ html:has(dialog[open]) { overflow:hidden }
   #grid { grid-template-columns:repeat(auto-fill,minmax(139px,1fr)); gap:12px }
   dialog { width:min(94vw,420px); padding:15px }
   .dialog-content { display:flex; flex-direction:column; align-items:stretch; gap:13px }
+  .preview { position:relative; align-self:stretch }
   .preview .well { height:clamp(120px,29dvh,310px); aspect-ratio:auto }
   .preview .well img { padding-top:10px; position:absolute; inset:0 }
   .pager { margin-top:6px }
@@ -228,7 +270,8 @@ html:has(dialog[open]) { overflow:hidden }
 }
 @media (max-width:620px) {
   .toolbar { display:grid; grid-template-columns:minmax(0,1fr) auto 38px; gap:9px }
-  .hint { grid-column:2 / 4; text-align:right }
+  .hint, #motion { grid-column:2 / 4; text-align:right }
+  #motion { font-size:13px; padding:5px; min-height:34px; text-align:left }
   .toolbar .versions { grid-column:1 / 3 }
   #background { width:38px; height:38px }
   .versions button { min-height:33px }
@@ -250,6 +293,54 @@ html:has(dialog[open]) { overflow:hidden }
   .actions { flex-wrap:wrap }
   .primary,.download { padding:10px }
   .hint { font-size:12px }
+  #similar-list { gap:4px }
+  #similar-list button { border-radius:8px }
+  .similar-heading { flex-wrap:wrap }
+}
+.library-tools { display:flex; align-items:center; gap:10px }
+#library-button { color:var(--pink); background:var(--blush); border-radius:15px; height:46px; padding:0 16px; white-space:nowrap }
+#library-button:hover { background:#ffd2e3 }
+#library { width:min(94vw,465px); padding:clamp(16px,4vw,26px) }
+#library h2 { font-size:26px }
+#library p,#library-status { font-size:14px; color:var(--muted); line-height:1.5; margin-top:8px }
+#library-status:empty { display:none }
+#library-form { margin:18px 0 0; display:grid; gap:12px; min-width:0 }
+#library label { font-weight:600; display:grid; gap:6px; min-width:0; font-size:14px }
+#library input { display:block; width:100%; min-width:0; font-size:16px; border:1px solid #dcd7df; border-radius:11px; background:white; padding:10px }
+#library input[type=file] { font-size:14px; padding:10px; cursor:pointer }
+#library input::file-selector-button { background:#f3f0f9; color:var(--ink); border:0; border-radius:7px; padding:7px 10px; margin-right:10px; font-weight:600; cursor:pointer }
+.library-section { border-top:1px solid var(--line); margin-top:18px; padding-top:16px }
+.library-section h3 { font-size:16px; margin:0 }
+.library-section a,.library-section button { font-weight:600; color:var(--pink); font-size:14px; min-height:36px }
+.library-section a { display:inline-flex; align-items:center; text-decoration:none }
+.library-section a:hover { text-decoration:underline }
+.library-links,.pack-row { display:flex; align-items:center; justify-content:space-between; gap:6px 12px; flex-wrap:wrap }
+.pack-row a { overflow-wrap:anywhere; max-width:75% }
+.pack-row button { color:var(--muted) }
+.brand > div:nth-child(2),.brand { min-width:0 }
+.brand { max-width:35% }
+.brand h1 span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.brand .logo,.collection .logo { flex:none }
+#collections { max-height:65vh; overflow:auto }
+.collection { overflow-wrap:anywhere }
+.category span:first-of-type { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+@media(max-width:1080px) {
+  #library-button .label { display:none }
+  #library-button { width:46px; padding:0 }
+}
+@media(max-width:740px) {
+  .brand { max-width:calc(100% - 132px) }
+  #library-button { height:38px; width:38px; border-radius:12px }
+  .library-tools { gap:7px }
+}
+@media(max-width:520px) {
+  .brand { max-width:calc(100% - 124px) }
+  .byline { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+}
+@media(max-width:420px) {
+  #saved-count { display:none }
+  #saved { width:38px; padding:0 }
+  .brand { max-width:calc(100% - 94px) }
 }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important } }
 </style>
@@ -283,6 +374,11 @@ html:has(dialog[open]) { overflow:hidden }
   <symbol id="i-cats" viewBox="0 0 24 24"><path d="m3 4 5 3a11 11 0 0 1 8 0l5-3-.5 7C23 24 1 24 3.5 11Z M8 12v1m8-1v1m-5 2h2l-1 1Z"/></symbol>
   <symbol id="i-other" viewBox="0 0 24 24"><path d="m12 3 2.7 6.3L21 12l-6.3 2.7L12 21l-2.7-6.3L3 12l6.3-2.7Z"/></symbol>
 </svg>
+<noscript>
+  <h1>Goofy Goobers &amp; Hamster Reactions</h1>
+  <p>Enable JavaScript to search and copy 1,696 reaction images.
+    You can also <a href="https://github.com/chickenman112/HamsterReactions">browse the PNGs and credits on GitHub</a>.</p>
+</noscript>
 <header class="bar">
   <div class="shell bar-inner">
     <div class="brand">
@@ -300,13 +396,18 @@ html:has(dialog[open]) { overflow:hidden }
     </div>
     <div class="search" role="search">
       <svg aria-hidden="true"><use href="#i-search"/></svg>
-      <input id="query" type="search" aria-label="Search titles, moods and tags" placeholder="Search moods, tags, or phrases" title="Press / to search, Enter to copy the first result, or Escape to clear" autocomplete="off" spellcheck="false" aria-keyshortcuts="/">
+      <input id="query" type="search" aria-label="Search titles, moods, tags and aliases" placeholder="Search moods, tags or aliases" title="Press / to search, Enter to copy the first result, or Escape to clear" autocomplete="off" spellcheck="false" aria-keyshortcuts="/">
       <kbd aria-hidden="true">/</kbd>
       <button id="clear" hidden class="circle" aria-label="Clear search"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
-    <button id="saved" aria-pressed="false" aria-label="Favorites" title="Favorites from all collections">
-      <svg aria-hidden="true"><use href="#i-star"/></svg><span class="label">Favorites</span><span id="saved-count">0</span>
-    </button>
+    <div class="library-tools">
+      <button id="saved" aria-pressed="false" aria-label="Favorites" title="Favorites from all collections">
+        <svg aria-hidden="true"><use href="#i-star"/></svg><span class="label">Favorites</span><span id="saved-count">0</span>
+      </button>
+      <button id="library-button" aria-label="My library" title="My library · Add images or save for iPhone" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="label">My library</span>
+      </button>
+    </div>
   </div>
 </header>
 <main class="shell">
@@ -317,6 +418,11 @@ html:has(dialog[open]) { overflow:hidden }
   <section aria-labelledby="view">
     <div class="toolbar">
       <div class="heading" aria-live="polite" aria-atomic="true"><h2 id="view">All reactions</h2><span id="total"></span></div>
+      <select id="motion" aria-label="Filter by motion" hidden>
+        <option value="all">Any motion</option>
+        <option value="still">Still</option>
+        <option value="animated">Animated</option>
+      </select>
       <p class="hint"><span class="desktop">Click to copy · Drag to share</span><span class="touch">Tap to copy</span></p>
       <div class="versions" role="group" aria-label="Image version">
         <button data-version="transparent" aria-pressed="true"><span class="checker" aria-hidden="true"></span>Transparent</button>
@@ -330,11 +436,42 @@ html:has(dialog[open]) { overflow:hidden }
       <img id="empty-pic" alt="">
       <h2>No matches</h2>
       <p></p>
-      <button class="reset" type="button">Show all reactions</button>
+      <button id="search-all" class="reset" type="button" hidden>Search all collections</button>
+      <button id="reset" class="reset" type="button">Show all reactions</button>
     </div>
     <noscript>Turn on JavaScript to search the collection. You can also browse the PNG folders directly.</noscript>
   </section>
 </main>
+<dialog id="library" aria-labelledby="library-title">
+  <div class="dialog-top">
+    <h2 id="library-title">My library</h2>
+    <button class="circle" id="library-close" aria-label="Close library"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <p>Add a collection of your own. Images stay in this browser on this device. Keep your originals if you clear site data.</p>
+  <form id="library-form">
+    <label>Collection name<input type="text" id="pack-name" maxlength="60" placeholder="Sleepy cats" required></label>
+    <label>Images · PNG, JPEG, GIF or WebP<input type="file" id="pack-files" accept="image/png,image/jpeg,image/gif,image/webp" multiple required></label>
+    <button class="primary" id="add-pack">Add collection</button>
+  </form>
+  <p role="status" id="library-status"></p>
+  <div class="library-section" id="my-packs" hidden>
+    <h3>In this browser</h3>
+    <div id="pack-list"></div>
+  </div>
+  <div class="library-section">
+    <h3>Take your picks to iPhone</h3>
+    <p>Save favorites, nicknames and recent picks for the built-in collections. Import the file in the iPhone picker under Sync.</p>
+    <div class="library-links">
+      <button id="phone-save">Save for iPhone</button>
+      <a href="https://github.com/chickenman112/HamsterReactions/blob/main/iphone/Setup.txt" target="_blank" rel="noopener noreferrer">Setup guide ↗</a>
+    </div>
+  </div>
+  <div class="library-section library-links">
+    <a href="https://github.com/chickenman112/HamsterReactions/releases/latest/download/Reaction-Gallery.html">Offline gallery ↓</a>
+    <a href="https://github.com/chickenman112/HamsterReactions/releases/latest/download/iPhone-Reactions.zip">iPhone pack ↓</a>
+    <a href="https://github.com/chickenman112/HamsterReactions" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+  </div>
+</dialog>
 <dialog id="detail" aria-labelledby="detail-title">
   <div class="dialog-content">
     <div class="preview">
@@ -357,7 +494,23 @@ html:has(dialog[open]) { overflow:hidden }
         <button class="primary" id="copy" autofocus><svg aria-hidden="true"><use href="#i-copy"/></svg>Copy PNG</button>
         <a class="download" id="download" download><svg aria-hidden="true"><use href="#i-down"/></svg>Download</a>
       </div>
-      <p id="fallback" role="status" hidden>Clipboard unavailable. Download the PNG or use your browser’s “Copy image” on the preview.</p>
+      <p id="fallback" role="status" hidden></p>
+      <div id="similar" hidden>
+        <div class="similar-heading">
+          <h3 class="detail-label">Similar reactions</h3>
+          <button id="back-to-original" hidden>Back to original</button>
+        </div>
+        <div id="similar-list" role="group" aria-label="Similar reactions"></div>
+      </div>
+      <form id="alias-form">
+        <label class="detail-label" for="alias">Personal aliases</label>
+        <div class="alias-entry">
+          <input id="alias" type="text" maxlength="60" placeholder="Nickname or phrase" autocomplete="off" enterkeyhint="done" aria-describedby="alias-status">
+          <button type="submit">Add</button>
+        </div>
+        <div id="aliases"></div>
+        <p id="alias-status" role="status"></p>
+      </form>
       <div id="detail-tags" role="group" aria-label="Filter by tag"></div>
       <div class="attribution">
         <span id="series" hidden></span>
@@ -381,12 +534,21 @@ html:has(dialog[open]) { overflow:hidden }
   </article>
 </template>
 <script src="catalog.js"></script>
+<script src="visual-matches.js"></script>
+<script src="reaction-search.js"></script>
+<script src="browser-packs.js"></script>
+<script src="profile.js"></script>
 <script>
 'use strict';
+async function startGallery() {
 const $ = selector => document.querySelector(selector);
 const query = $('#query'), dialog = $('#detail'), grid = $('#grid');
-const rows = window.REACTIONS || [];
-const imageUrl = asset => asset.data || asset.file;
+// README examples use the fragment so a search term stays in the browser.
+const sampleQuery = () => new URLSearchParams(location.hash.split('?')[1]).get('q');
+query.value = sampleQuery() || '';
+const library = await ReactionLibrary.open();
+const rows = (window.REACTIONS || []).concat(library.rows);
+const imageUrl = asset => asset.url || asset.data || asset.file;
 const versionKey = 'hamster-reactions.version.v1';
 const storageKey = 'hamster-reactions.favorites.v1';
 let version = 'transparent';
@@ -397,66 +559,43 @@ try {
   if (Array.isArray(history)) for (const row of rows) if (history.includes(row.id)) favorites.add(row.id);
 } catch { /* An unavailable storage area still permits session favorites. */ }
 
-const normalize = value => value.normalize('NFKD').replace(/[\u0300-\u036f\ufe0e\ufe0f]/g,'')
-  .toLowerCase().replace(/['’]/g,'').replace(/[\p{P}\s]+/gu, ' ').trim();
-const forms = new Map();
-for (const family of [
-  'cry cries cried crying', 'tear tears teary tearful', 'frown frowns frowned frowning',
-  'sob sobs sobbed sobbing', 'smile smiles smiled smiling', 'grin grins grinning',
-  'laugh laughs laughed laughing', 'reply replies', 'costume costumes', 'heart hearts',
-  'shock shocked shocking', 'confused confusion', 'angry anger', 'surprise surprised',
-  'sleep sleeps sleeping', 'love loves loving', 'hug hugs hugging', 'kiss kisses kissing',
-  'goober goobers', 'hamster hamsters', 'cat cats'
-]) {
-  const words = family.split(' ');
-  for (const word of words) forms.set(word, words[0]);
+const search = ReactionSearch.createSearch(rows, {storageKey:'hamster-reactions.preferences.v1'});
+const collectionNames = {...search.collectionNames, all:'All together'};
+library.connect(search, favorites, rows);
+function used(id) {
+  search.use(id);
+  library.remember(id);
 }
-const canonical = term => forms.get(term) || term;
-const order = ['happy','love','sad','mad','shock','confused','awkward','tired','silly','reply','life','food','costume'];
-const rank = name => {
-  const index = order.indexOf(canonical(normalize(name)));
-  return index < 0 ? order.length : index;
-};
-const names = [...new Set(rows.map(row => row.category))].sort((a,b) => rank(a) - rank(b));
-if (rows.some(row => row.tags.includes('examples'))) names.unshift('Examples');
-const collectionOf = row => row.collection === 'goobers' ? 'goobers' : 'hamsters';
-const collectionNames = {goobers:'Goofy Goobers', hamsters:'Hamsters', all:'All together'};
-const entries = rows.map(row => {
-  // A single reaction can belong to multiple moods through its tags.
-  const collection = collectionOf(row);
-  const tags = new Set([row.category, ...row.tags].map(t => canonical(normalize(t))));
-  const sections = names.filter(name => tags.has(canonical(normalize(name))));
-  const text = normalize([row.title, row.category, collectionNames[collection], ...row.tags].join(' '));
-  const words = new Set(text.split(' ').map(canonical));
-  return {row, collection, tags, sections, text, words, node:null};
-});
+const motion = $('#motion');
+motion.hidden = !rows.some(row => row.animation);
+const entries = new Map(rows.map(row => [row.id, {row, collection:row.collection || 'hamsters', node:null}]));
+const entryFor = row => entries.get(row.id);
 let category = '', savedOnly = false, results = [], current = null, toastTimer;
 const picked = new Set();
 
-// Interleave the two sets for browsing without changing their own order or IDs.
-const goobers = entries.filter(item => item.collection === 'goobers');
-const hamsters = entries.filter(item => item.collection === 'hamsters');
-const both = !!(goobers.length && hamsters.length);
-const groups = {goobers, hamsters, all:[]};
-for (let i = 0; i < Math.max(goobers.length, hamsters.length); i++) {
-  if (goobers[i]) groups.all.push(goobers[i]);
-  if (hamsters[i]) groups.all.push(hamsters[i]);
-}
-const choices = both ? ['goobers', 'hamsters', 'all'] : [goobers.length ? 'goobers' : 'hamsters'];
+// Keep menu counts and artwork independent of the current search.
+const available = search.collections;
+const groups = Object.fromEntries(available.map(name => [name, []]));
+groups.all = rows;
+for (const {row, collection} of entries.values()) groups[collection].push(row);
+const multiple = available.length > 1;
+const choices = multiple ? [...available, 'all'] : available;
 const fromHash = () => {
-  const key = location.hash.slice(1).toLowerCase();
-  return choices.includes(key) ? key : choices[0];
+  const key = location.hash.slice(1).split('?')[0].toLowerCase();
+  return choices.includes(key) ? key : choices[0] || 'hamsters';
 };
 let collection = fromHash();
-const portraits = {
-  goobers: (goobers.find(item => !item.row.scene) || goobers[0])?.row,
-  hamsters: (hamsters.find(item => item.row.id === 'heart-eyes') || hamsters[0])?.row
-};
+const portraits = Object.fromEntries(available.map(name => {
+  const pool = groups[name];
+  const cover = name === 'hamsters' ? pool.find(row => row.id === 'heart-eyes') : pool.find(row => !row.scene);
+  return [name, cover || pool[0]];
+}));
 const menu = $('#collections'), switcher = $('#switch');
 function drawLogo(container, key) {
   container.className = 'logo ' + key;
   container.replaceChildren();
-  for (const kind of key === 'all' ? ['goobers', 'hamsters'] : [key]) {
+  if (key === 'all' && available.length >= 3) container.classList.add('trio');
+  for (const kind of key === 'all' ? available.slice(0, 3) : [key]) {
     if (!portraits[kind]) continue;
     const img = new Image();
     img.alt = '';
@@ -469,9 +608,14 @@ function showBrand(key) {
   if (brand.dataset.view === key) return;
   brand.dataset.view = key;
   const title = key === 'hamsters' ? 'Hamster Reactions' : collectionNames[key];
-  document.title = $('#collection-title').textContent = title;
+  $('#collection-title').textContent = title;
+  document.title = key === 'goobers' || key === 'all' ? 'Goofy Goobers & Hamster Reactions · Reaction Picker' : title + ' · Reaction Picker';
   if (key === 'goobers') {
     $('.byline').textContent = 'Supplied & community art';
+  } else if (key === 'chickens') {
+    $('.byline').textContent = 'Private Discord emotes';
+  } else if (key !== 'hamsters' && key !== 'all') {
+    $('.byline').textContent = groups[key][0].browserPack ? 'Saved in this browser' : 'Local collection';
   } else {
     const artist = document.createElement('a');
     artist.textContent = '@almarts27';
@@ -485,9 +629,9 @@ function showBrand(key) {
   if (rows.length) {
     $('link[rel="icon"]').href = $('#mascot img').src;
     const pool = groups[key];
-    const empty = pool.find(item => item.row.id === 'little-frown') ||
-      pool.find(item => item.sections.includes('Sad')) || pool[0];
-    $('#empty-pic').src = imageUrl(empty.row);
+    const empty = pool.find(row => row.id === 'little-frown') ||
+      pool.find(row => row.category === 'Sad') || pool[0];
+    $('#empty-pic').src = imageUrl(empty);
   }
 }
 function setMenu(open) {
@@ -499,11 +643,12 @@ function applyCollection() {
   if (dialog.open) dialog.close();
   setMenu(false);
   collection = fromHash();
-  if (collection === 'hamsters' && category === 'Examples') category = '';
+  if (sampleQuery() !== null) query.value = sampleQuery();
+  if (category && !search.find({collection, category}).rows.length) category = '';
   savedOnly = false;
   render();
 }
-if (both) {
+if (multiple) {
   switcher.hidden = false;
   for (const key of choices) {
     const link = document.createElement('a');
@@ -545,23 +690,29 @@ if (both) {
 }
 
 const activeAsset = row => version === 'original' && !row.scene && row.original ? row.original : row;
-function filename(row) {
-  const name = activeAsset(row).file.split('/').pop();
-  return activeAsset(row) === row.original && name === row.file.split('/').pop()
+function filename(row, asset) {
+  const name = asset.file.split('/').pop();
+  if (row.collection === 'chickens' && /^[a-z0-9_]+(?:~\d+)?$/i.test(row.title)) return row.title + '__' + name;
+  return asset === row.original && name === row.file.split('/').pop()
     ? name.replace(/\.png$/i, '-original.png') : name;
 }
+const format = asset => asset.file.split('.').pop().toUpperCase();
 function showAsset(row) {
   const asset = activeAsset(row);
-  $('#large').src = imageUrl(asset);
-  $('#large').alt = row.title + (row.scene ? (row.preserve ? ' · Original' : ' · Full scene') : ' · ' + version);
+  const preview = row.animation || asset;
+  $('#large').src = imageUrl(preview);
+  $('#large').alt = row.title + (row.animation ? ' · Animated' :
+    row.scene ? (row.preserve ? ' · Original' : ' · Full scene') : ' · ' + version);
   $('.preview').classList.toggle('scene', !!row.scene);
-  $('#scene-notice').hidden = !row.scene;
-  $('#scene-notice').textContent = row.preserve
+  $('#scene-notice').hidden = !row.scene || (row.collection && row.collection !== 'goobers' && row.collection !== 'hamsters' && !row.animation);
+  $('#scene-notice').textContent = row.animation ? 'Copy PNG uses a still frame. Download keeps the animation.' : row.preserve
     ? 'Both modes keep the original to preserve the drawing.'
     : 'Background kept in both modes.';
-  $('#meta').textContent = [row.category, asset.width && asset.height ? asset.width + ' × ' + asset.height : '', 'PNG'].filter(Boolean).join(' · ');
-  $('#download').href = imageUrl(asset);
-  $('#download').download = filename(row);
+  $('#meta').textContent = [row.category, asset.width && asset.height ? asset.width + ' × ' + asset.height : '', format(preview)].filter(Boolean).join(' · ');
+  $('#download').href = imageUrl(preview);
+  $('#download').download = filename(row, preview);
+  $('#fallback').textContent = row.animation ? 'Clipboard unavailable. Download the animation or copy the image from the gallery.' :
+    'Clipboard unavailable. Download the PNG or use your browser’s “Copy image” on the preview.';
 }
 function syncVersion() {
   document.body.classList.toggle('original-mode', version === 'original');
@@ -569,10 +720,15 @@ function syncVersion() {
     button.setAttribute('aria-pressed', String(button.dataset.version === version));
   }
   // Keep the tiles mounted so switching images preserves focus and scroll position.
-  for (const {row, node} of entries) {
+  for (const {row, node} of entries.values()) {
     if (node && !row.scene) node.querySelector('img').src = imageUrl(activeAsset(row));
   }
-  if (dialog.open && !current.row.scene) showAsset(current.row);
+  if (dialog.open) {
+    if (!current.row.scene) showAsset(current.row);
+    for (const img of $('#similar-list').querySelectorAll('img')) {
+      img.src = imageUrl(activeAsset(entries.get(img.dataset.id).row));
+    }
+  }
 }
 $('.preview .pager').before($('.toolbar .versions').cloneNode(true));
 for (const button of document.querySelectorAll('[data-version]')) {
@@ -612,15 +768,16 @@ function toggleStar(item) {
   } catch {
     tell('Favorites will last until you close this page.');
   }
-  setStar(item.node.querySelector('.star'), item);
+  if (item.node) setStar(item.node.querySelector('.star'), item);
   $('#saved-count').textContent = favorites.size;
-  if (savedOnly) {
+  if (savedOnly && (!dialog.open || previewItems === results)) {
     const nextIndex = results.indexOf(item);
     if (dialog.open) dialog.close();
     render(false);
     const next = results[Math.min(nextIndex, results.length - 1)];
     (next ? next.node.querySelector('.star') : $('#saved')).focus({preventScroll:true});
   } else if (dialog.open) {
+    if (savedOnly) refreshOnClose = true;
     setStar($('#detail-star'), item);
   }
 }
@@ -630,9 +787,15 @@ function makeTile(item) {
   const node = $('#tile').content.firstElementChild.cloneNode(true);
   node.querySelector('img').src = imageUrl(activeAsset(row));
   node.classList.toggle('scene', !!row.scene);
-  node.querySelector('.scene-badge').hidden = !row.scene;
-  if (row.preserve) node.querySelector('.scene-badge').textContent = 'Original';
-  if (row.scene) node.querySelector('.well').setAttribute('aria-description', 'Background kept in both modes.');
+  const badge = node.querySelector('.scene-badge');
+  badge.hidden = !row.scene || (!['goobers', 'hamsters'].includes(item.collection) && !row.animation);
+  if (row.animation) {
+    badge.textContent = format(row.animation);
+    node.querySelector('.well').setAttribute('aria-description', 'Copy a still PNG. Open details to play or download the animation.');
+  } else if (row.scene && !badge.hidden) {
+    if (row.preserve) badge.textContent = 'Original';
+    node.querySelector('.well').setAttribute('aria-description', 'Background kept in both modes.');
+  }
   node.querySelector('.well').setAttribute('aria-label', 'Copy ' + row.title);
   node.querySelector('.details span').textContent = row.title;
   node.querySelector('.details').setAttribute('aria-label', 'Details for ' + row.title);
@@ -658,12 +821,12 @@ function makeTile(item) {
 
 const categories = new Map();
 const iconName = name => {
-  const key = normalize(name).split(' ')[0];
+  const key = name.toLowerCase().split(' ')[0];
   const icons = {examples:'all',replies:'reply',costumes:'costume',cat:'cats',angry:'mad',sleepy:'tired',surprise:'shocked'};
   const icon = icons[key] || key;
   return document.getElementById('i-' + icon) ? icon : 'other';
 };
-for (const name of ['', ...names]) {
+for (const name of ['', ...search.categories]) {
   const button = document.createElement('button');
   button.className = 'category';
   button.innerHTML = '<svg aria-hidden="true"><use/></svg><span></span><span class="count"></span>';
@@ -671,7 +834,6 @@ for (const name of ['', ...names]) {
   button.querySelector('span').textContent = name || 'All';
   button.addEventListener('click', () => {
     category = name;
-    savedOnly = false;
     render();
   });
   categories.set(name, button);
@@ -703,35 +865,28 @@ function tagButton(tag, removable) {
 function reset() {
   category = '';
   savedOnly = false;
+  motion.value = 'all';
   picked.clear();
   query.value = '';
   render();
 }
 
 function render(scroll = true) {
-  const scope = both && savedOnly ? 'all' : collection;
+  const scope = multiple && savedOnly ? 'all' : collection;
   showBrand(scope);
-  const tags = [...picked].map(t => canonical(normalize(t)));
-  const search = normalize(query.value).replace(/\bsheet (one|two|1|2)\b/g, (_, n) => {
-    tags.push(n === '1' || n === 'one' ? 'sheet one' : 'sheet two');
-    return ' ';
-  });
-  const terms = search.split(' ').filter(Boolean);
-  const matches = groups[scope].filter(item => terms.every(t => item.words.has(canonical(t)) ||
-    (!forms.has(t) && item.text.includes(t))) && tags.every(t => item.tags.has(t)));
-  results = matches.filter(item => savedOnly ? favorites.has(item.row.id) : !category || item.sections.includes(category));
-  const counts = new Map();
-  for (const {sections} of matches) {
-    for (const name of sections) counts.set(name, 1 + (counts.get(name) || 0));
-  }
+  const filters = {collection:scope, query:query.value, tags:picked, category, motion:motion.value, ids:savedOnly ? favorites : undefined};
+  const matches = search.find(filters);
+  results = matches.rows.map(entryFor);
   for (const [name, btn] of categories) {
-    btn.setAttribute('aria-pressed', String(!savedOnly && name === category));
-    btn.hidden = name === 'Examples' && scope === 'hamsters';
-    btn.querySelector('.count').textContent = name ? counts.get(name) || 0 : matches.length;
+    btn.setAttribute('aria-pressed', String(name === category));
+    btn.hidden = name === 'Examples' && scope !== 'goobers' && scope !== 'all';
+    btn.querySelector('.count').textContent = name ? matches.counts.get(name) || 0 : matches.total;
   }
   $('#saved').setAttribute('aria-pressed', String(savedOnly));
   $('#saved-count').textContent = favorites.size;
-  $('#view').textContent = savedOnly ? (both ? 'All favorites' : 'Favorites') : category || (terms.length || tags.length ? 'Results' : 'All reactions');
+  const filtered = query.value.trim() || picked.size || motion.value !== 'all';
+  $('#view').textContent = savedOnly ? (multiple && !filtered && !category ? 'All favorites' : 'Favorites') :
+    category || (filtered ? 'Results' : 'All reactions');
   $('#total').textContent = results.length;
   $('#clear').hidden = !query.value;
   $('kbd').hidden = !!query.value;
@@ -751,20 +906,82 @@ function render(scroll = true) {
     $('#empty h2').textContent = !rows.length ? 'Collection unavailable' : noSaved ? 'No favorites yet' : 'No matches';
     $('#empty p').textContent = !rows.length ? 'Open the gallery with its catalog and PNG folders.' :
       noSaved ? 'Tap the star on a reaction to save it here.' : 'Try a broader mood or remove a filter.';
-    $('#empty button').hidden = !rows.length;
+    $('#search-all').hidden = !multiple || scope === 'all' || !search.find({...filters,collection:'all'}).rows.length;
+    $('#reset').hidden = !rows.length;
   }
   if (scroll) window.scrollTo(0, 0);
 }
 
-function inspect(item, fallback = false) {
+let previewItems = [], originalPreview = null, refreshOnClose = false;
+const alias = $('#alias');
+function showAliases() {
+  const list = search.aliases(current.row.id);
+  $('#aliases').replaceChildren(...list.map(text => {
+    const button = document.createElement('button');
+    button.className = 'tag';
+    button.type = 'button';
+    button.textContent = text;
+    button.insertAdjacentHTML('beforeend', '<svg aria-hidden="true"><use href="#i-x"/></svg>');
+    button.setAttribute('aria-label', 'Remove alias ' + text);
+    button.title = 'Remove alias';
+    button.onclick = () => editAlias(search.removeAlias(current.row.id, text));
+    return button;
+  }));
+}
+
+function editAlias({ok, message}) {
+  $('#alias-status').textContent = message;
+  if (ok) {
+    // Keep the preview queue intact if an edited alias affects the current search.
+    if (query.value.trim()) refreshOnClose = true;
+    alias.value = '';
+    showAliases();
+  }
+  alias.focus({preventScroll:true});
+}
+$('#alias-form').onsubmit = event => {
+  event.preventDefault();
+  editAlias(search.addAlias(current.row.id, alias.value));
+};
+
+function showSimilar(item) {
+  const suggestions = search.similar(item.row.id, {motion:motion.value, limit:6}).map(entryFor);
+  $('#similar').hidden = !suggestions.length && previewItems === results;
+  $('#back-to-original').hidden = previewItems === results;
+  $('#similar-list').replaceChildren(...suggestions.map(candidate => {
+    const {row} = candidate;
+    const button = document.createElement('button');
+    button.setAttribute('aria-label', 'Preview ' + row.title);
+    button.title = row.title + ' · ' + collectionNames[candidate.collection];
+    const img = new Image();
+    img.alt = '';
+    img.draggable = false;
+    img.dataset.id = row.id;
+    img.src = imageUrl(activeAsset(row));
+    button.append(img);
+    button.onclick = () => {
+      inspect(candidate, false, suggestions);
+      $('#copy').focus({preventScroll:true});
+    };
+    return button;
+  }));
+}
+$('#back-to-original').onclick = () => {
+  inspect(originalPreview);
+  $('#copy').focus({preventScroll:true});
+};
+
+function inspect(item, fallback = false, queue = results) {
   const {row} = item;
+  if (queue === results) originalPreview = item;
+  previewItems = queue;
   current = item;
   showAsset(row);
   $('#detail-title').textContent = row.title;
-  $('#position').textContent = (results.indexOf(item) + 1) + ' / ' + results.length;
-  $('#prev').disabled = $('#next').disabled = results.length < 2;
+  $('#position').textContent = (queue === results ? '' : 'Similar · ') + (queue.indexOf(item) + 1) + ' / ' + queue.length;
+  $('#prev').disabled = $('#next').disabled = queue.length < 2;
   $('#fallback').hidden = !fallback;
-  $('#series').hidden = !both;
+  $('#series').hidden = !multiple;
   $('#series').textContent = collectionNames[item.collection];
   const linked = /^https?:\/\//i.test(row.source || '');
   $('#source').hidden = !linked;
@@ -774,14 +991,19 @@ function inspect(item, fallback = false) {
   $('#credit').textContent = row.credit || '';
   $('#credit').hidden = !row.credit;
   setStar($('#detail-star'), item);
+  alias.value = '';
+  $('#alias-status').textContent = '';
+  showAliases();
+  showSimilar(item);
   $('#detail-tags').replaceChildren(...[...new Set(row.tags)].map(tag => tagButton(tag, false)));
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
 }
 
 function move(delta) {
-  const index = (results.indexOf(current) + delta + results.length) % results.length;
-  inspect(results[index]);
+  if (previewItems.length < 2) return;
+  const index = (previewItems.indexOf(current) + delta + previewItems.length) % previewItems.length;
+  inspect(previewItems[index], false, previewItems);
 }
 
 async function copy(item) {
@@ -790,22 +1012,24 @@ async function copy(item) {
   try {
     // Enqueue the write within the click gesture, while the PNG is loading.
     if (!navigator.clipboard?.write || !window.ClipboardItem ||
-        (location.protocol === 'file:' && !asset.data)) throw new Error('Clipboard unavailable');
+        (location.protocol === 'file:' && !asset.data && !asset.url)) throw new Error('Clipboard unavailable');
     const blob = fetch(imageUrl(asset)).then(response => {
       if (!response.ok) throw new Error('PNG unavailable');
       return response.blob();
     });
     await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+    used(row.id);
     tell('Copied “' + row.title + '”');
   } catch {
-    if (results.includes(item)) inspect(item, true);
+    if (dialog.open && current === item) $('#fallback').hidden = false;
+    else if (!dialog.open && results.includes(item)) inspect(item, true);
   }
 }
 
 $('#saved').onclick = () => {
   savedOnly = !savedOnly;
   category = '';
-  if (both && savedOnly) {
+  if (multiple && savedOnly) {
     query.value = '';
     picked.clear();
   }
@@ -815,7 +1039,9 @@ $('#background').onclick = () => {
   const dark = document.body.classList.toggle('dark');
   $('#background').setAttribute('aria-pressed', String(dark));
 };
-$('#empty button').onclick = reset;
+motion.onchange = () => render();
+$('#search-all').onclick = () => { location.hash = 'all'; };
+$('#reset').onclick = reset;
 $('#clear').onclick = () => { query.value = ''; render(); query.focus(); };
 query.addEventListener('input', () => render());
 query.addEventListener('keydown', event => {
@@ -830,12 +1056,14 @@ query.addEventListener('keydown', event => {
   }
 });
 document.addEventListener('keydown', event => {
+  if ($('#library').open) return;
   if (event.altKey || event.metaKey || event.ctrlKey || event.isComposing) return;
   if (!menu.hidden && event.key === 'Escape') {
     event.preventDefault();
     setMenu(false);
     switcher.focus();
   } else if (dialog.open) {
+    if (event.target === alias) return;
     if (event.key === 'ArrowLeft') move(-1);
     if (event.key === 'ArrowRight') move(1);
   } else if (event.key === '/' && event.target !== query) {
@@ -848,22 +1076,36 @@ document.addEventListener('keydown', event => {
       query.value = '';
       picked.clear();
       render();
-    } else if (category || savedOnly) reset();
+    } else if (category || savedOnly || motion.value !== 'all') reset();
     else query.blur();
   }
 });
 $('#copy').onclick = () => copy(current);
+$('#download').onclick = () => used(current.row.id);
 $('#detail-star').onclick = () => toggleStar(current);
 $('#prev').onclick = () => move(-1);
 $('#next').onclick = () => move(1);
 $('#close').onclick = () => dialog.close();
+dialog.addEventListener('close', () => {
+  if (refreshOnClose) {
+    refreshOnClose = false;
+    render(false);
+  }
+});
+let dragged = null;
 document.addEventListener('dragstart', event => {
   if (!event.target.matches('.well img') || !event.dataTransfer) return;
   const tile = event.target.closest('.tile');
   const item = tile ? results.find(entry => entry.node === tile) : current;
   if (!item) return;
-  // Chromium also accepts a named PNG for drags to a desktop folder.
-  event.dataTransfer.setData('DownloadURL', 'image/png:' + filename(item.row) + ':' + event.target.src);
+  // The grid carries PNG stills. Dragging from an animated preview keeps the animation.
+  const asset = !tile && item.row.animation || activeAsset(item.row);
+  event.dataTransfer.setData('DownloadURL', 'image/' + format(asset).toLowerCase() + ':' + filename(item.row, asset) + ':' + event.target.src);
+  dragged = item.row.id;
+});
+document.addEventListener('dragend', event => {
+  if (dragged && event.dataTransfer && event.dataTransfer.dropEffect !== 'none') used(dragged);
+  dragged = null;
 });
 dialog.addEventListener('click', event => {
   if (event.target !== dialog) return;
@@ -873,6 +1115,8 @@ dialog.addEventListener('click', event => {
 });
 syncVersion();
 render(false);
+}
+startGallery();
 </script>
 </body>
 </html>

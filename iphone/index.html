@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fffdf9">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file: data:; base-uri 'none'; form-action 'none'">
+  <title>Reactions</title>
+  <link rel="stylesheet" href="picker.css">
+  <link rel="icon" href="data:,">
+  <script defer src="catalog.js"></script>
+  <script defer src="reaction-search.js"></script>
+  <script defer src="picker.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div id="portraits" aria-hidden="true"></div>
+      <h1>Reactions</h1>
+      <button id="sync">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 0 0-14-3L4 10m0-6v6h6M4 14a8 8 0 0 0 14 3l2-3m0 6v-6h-6"/></svg>
+        Sync
+      </button>
+    </div>
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input type="search" id="query" placeholder="Search moods, names or tags" aria-label="Search reactions" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+    </label>
+    <nav aria-label="Filter reactions">
+      <label class="collection">
+        <span id="label">All</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        <select id="collection" aria-label="Collection"><option value="all">All collections</option></select>
+      </label>
+      <button id="favorites" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.5 7 1-5 5 .9 7-6-3.4-6 3.4.9-7-5-5 7-1Z"/></svg>
+        Favorites
+      </button>
+      <button id="recent" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>
+        Recent
+      </button>
+      <button id="motion" aria-label="Animated only" aria-pressed="false">GIFs</button>
+    </nav>
+  </header>
+  <main>
+    <div class="summary"><span id="count" aria-live="polite">Opening library…</span><span id="hint">Tap to copy</span></div>
+    <div id="results"></div>
+    <p id="empty" hidden></p>
+    <button id="more" hidden>Show more</button>
+  </main>
+  <dialog id="sheet" aria-labelledby="heading">
+    <button id="close" aria-label="Close">×</button>
+    <h2 id="heading"></h2>
+    <img id="preview" alt="" hidden>
+    <p id="description"></p>
+    <div id="actions"></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

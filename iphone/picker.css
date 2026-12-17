@@ -1,0 +1,80 @@
+:root {
+  --paper: #fffdf9;
+  --ink: #242638;
+  --muted: #666775;
+  --pink: #af2453;
+  --line: #e8e4e1;
+  --blush: #ffe2ec;
+  --gutter: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.4 -apple-system, "Segoe UI", system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0 auto; max-width: 760px; padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
+button, select, input { color: inherit; background: transparent; font: inherit; padding: 0; border: 0; touch-action: manipulation }
+button, select { cursor: pointer }
+button, .collection { font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px }
+button:focus-visible, .search:focus-within, .collection:focus-within { outline: 3px solid var(--pink); outline-offset: 1px }
+input { outline: none; appearance: none; min-width: 0; width: 100%; height: 44px }
+svg { width: 19px; height: 19px; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; fill: none; flex: none }
+h1, h2, p { margin: 0 }
+h1, h2 { font: bold 26px/1.15 "Trebuchet MS", -apple-system, system-ui, sans-serif; letter-spacing: -.045em }
+header { background: var(--paper); position: sticky; top: 0; z-index: 1; padding: calc(env(safe-area-inset-top) + 5px) var(--gutter) 0; border-bottom: 1px solid var(--line) }
+.brand, .search, nav, .summary { display: flex; align-items: center }
+.brand { gap: 9px; margin-bottom: 5px }
+#portraits { display: flex; padding-left: 8px }
+#portraits img { width: 36px; height: 36px; object-fit: contain; margin-left: -8px; transform: rotate(-10deg); background: var(--blush); border-radius: 50%; border: 1px solid white; padding: 2px }
+#portraits img + img { transform: translateY(2px) }
+#portraits img + img + img { transform: rotate(10deg) }
+#sync { color: var(--pink); margin-left: auto; font-size: 14px }
+.search { border-radius: 14px; padding: 0 12px; gap: 10px; background: white; border: 1px solid #dcd7d3 }
+.search svg, input::placeholder { color: var(--muted) }
+nav { font-size: 14px; gap: 3px; justify-content: space-between; padding: 3px 0 }
+nav button, .collection { position: relative; padding-inline: 7px; color: var(--muted); isolation: isolate }
+nav button::before, .collection::before { content: ""; position: absolute; inset: 6px 0; border-radius: 10px; z-index: -1 }
+nav button[aria-pressed=true], .collection { color: var(--pink) }
+nav button[aria-pressed=true]::before, .collection::before { background: var(--blush) }
+#favorites[aria-pressed=true] svg { fill: var(--pink) }
+.collection { gap: 3px; padding-inline: 11px 7px; min-width: 0 }
+#label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.collection select { position: absolute; opacity: 0; inset: 0; width: 100%; min-width: 0; font-size: 16px }
+.collection svg { width: 15px }
+main { padding: 0 var(--gutter) 20px }
+.summary { font-size: 13px; color: var(--muted); justify-content: space-between; padding-block: 11px }
+#results { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px }
+.tile { border-radius: 14px; border: 1px solid var(--line); background: white; position: relative; width: 100%; min-width: 0; display: block; padding: 5px 5px 7px }
+.tile:active { border-color: var(--pink); background: var(--blush) }
+.tile img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; padding: 3px }
+.title { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; display: block; padding: 4px 2px 0; font-size: 12px }
+.mark, .badge { position: absolute; top: 4px; background: var(--paper); border-radius: 6px; line-height: 1; color: var(--pink); padding: 3px }
+.mark { right: 4px; font-size: 15px }
+.badge { left: 4px; font-size: 10px; font-weight: 800; letter-spacing: .02em }
+#empty { text-align: center; padding: 32px 10px; color: var(--muted) }
+#more { color: var(--pink); width: 100%; margin: 12px auto }
+dialog { width: min(calc(100% - 32px), 370px); border: 0; border-radius: 22px; color: var(--ink); background: var(--paper); padding: 22px }
+dialog::backdrop { background: #24263880 }
+#close { position: absolute; top: 8px; right: 8px; width: 44px; font-size: 26px; font-weight: 400; border-radius: 50% }
+h2 { padding-right: 30px; font-size: 22px; overflow-wrap: anywhere }
+dialog p { color: var(--muted); font-size: 15px; margin-top: 10px }
+#preview { display: block; width: 100%; height: min(220px, 35vh); object-fit: contain; margin-top: 16px }
+#actions { display: grid; gap: 8px; margin-top: 16px }
+#actions button { background: var(--blush); color: var(--pink); border-radius: 11px }
+#actions button:first-child { background: var(--pink); color: white }
+#toast { position: fixed; bottom: calc(18px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); max-width: 92%; width: max-content; padding: 12px 18px; border-radius: 16px; color: white; background: var(--ink); font-weight: 600; font-size: 14px; text-align: center; pointer-events: none }
+@media (max-width: 405px) {
+  :root { --gutter: 12px }
+  nav button, .collection { padding-inline: 6px; gap: 4px }
+  nav svg { width: 16px }
+  #results { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+}
+@media (max-width: 370px) {
+  nav { font-size: 13px }
+  nav button svg { display: none }
+  #portraits img { width: 30px; height: 30px }
+}
+@media (max-height: 500px) {
+  header { position: static }
+}

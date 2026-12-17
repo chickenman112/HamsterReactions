@@ -1,0 +1,149 @@
+"""Exercise a disposable picker. Never read the owner's private catalog."""
+import base64
+import csv
+import http.server
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from urllib.error import HTTPError
+from urllib.request import urlopen
+
+import gallery
+
+
+def make_gallery(root):
+    """Two public examples plus a fictional animated emote."""
+    for filename in ("gallery.py", "index.html", *gallery.SCRIPTS):
+        shutil.copyfile(gallery.ROOT / filename, root / filename)
+    rows, _ = gallery.read_catalog()
+    public = [next(r for r in rows if r.get("collection", "hamsters") == key)
+              for key in ("goobers", "hamsters")]
+    (root / "catalog.js").write_text("window.REACTIONS = " + json.dumps(public) + ";", encoding="utf-8")
+    (root / gallery.VISUALS).write_text(gallery.visual_script(
+        {public[0]["id"]: [[public[1]["id"], 0.7]]}), encoding="utf-8")
+    with (root / "tags.csv").open("w", newline="", encoding="utf-8") as fp:
+        csv_file = csv.writer(fp)
+        csv_file.writerow(["id", "tags", "collection", "png", "original", "source", "credit"])
+        for row in public:
+            csv_file.writerow([row["id"], " | ".join(row["tags"]), row.get("collection", "hamsters"),
+                               row["file"], row["original"]["file"], row["source"], row.get("credit", "")])
+            for asset in gallery.versions(row):
+                dst = root / asset["file"]
+                dst.parent.mkdir(exist_ok=True, parents=True)
+                shutil.copyfile(gallery.ROOT / asset["file"], dst)
+    png = "private/discord/png/123.png"
+    gif = "private/discord/animated/123.gif"
+    (root / png).parent.mkdir(parents=True)
+    (root / gif).parent.mkdir()
+    shutil.copyfile(root / public[0]["file"], root / png)
+    (root / gif).write_bytes(base64.b64decode(
+        "R0lGODlhAQABAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQACgAAACwAAAAAAQAB"
+        "AAAIBAABBAQAIfkEAQoAAQAsAAAAAAEAAQCBAIAAAAAAAAAAAAAACAQAAQQEADs="))
+    still = dict(file=png, width=public[0]["width"], height=public[0]["height"])
+    chicken = dict(**still, id="discord-123", collection="chickens", title="Chkn_Test",
+                   category="Happy", tags=["Chkn_Test", "happy", "cheer"], scene=True,
+                   preserve=True, original=still, animation={"file": gif}, credit="Test emote")
+    catalog = root / "private/discord/catalog.json"
+    catalog.write_text(json.dumps([chicken]), encoding="utf-8")
+    return catalog, chicken
+
+
+class PrivateGalleryTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+        self.catalog, self.chicken = make_gallery(self.root)
+        patcher = patch.object(gallery, "ROOT", self.root)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def cli(self, *args, success=True):
+        result = subprocess.run([sys.executable, "-B", "gallery.py", *args], cwd=self.root,
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode == 0, success, result.stderr)
+
+    def test_only_explicit_json_handoff_adds_private_emotes(self):
+        target = self.root / "catalog.json"
+        self.cli("--check", "--include-private")
+        self.cli("--json", target, "--include-private")
+        self.assertEqual(json.loads(target.read_text(encoding="utf-8"))[-1], self.chicken)
+        self.cli("--json", target)
+        self.assertEqual(len(json.loads(target.read_text(encoding="utf-8"))), 2)
+        self.cli("--portable", "no.html", "--include-private", success=False)
+        self.cli("--portable", "public.html")
+        self.cli("--refresh")
+        for name in ("public.html", "outputs/Reaction-Gallery.html", "catalog.js", "index.html"):
+            self.assertNotIn(b"Chkn_Test", (self.root / name).read_bytes())
+        self.catalog.unlink()
+        self.cli("--json", target, "--include-private")
+        self.assertEqual(len(json.loads(target.read_text(encoding="utf-8"))), 2)
+
+    def test_invalid_private_references_fail_closed(self):
+        for bad in ([dict(self.chicken, animation={"file": "private/discord/raw.gif"})],
+                    [self.chicken, self.chicken], [dict(self.chicken, data="file:///raw")]):
+            self.catalog.write_text(json.dumps(bad), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                gallery.read_private([])
+        self.cli("--check")
+
+    def test_neighbors_are_scoped_and_portable_search_is_self_contained(self):
+        public, files = gallery.read_catalog()
+        left, right = (row["id"] for row in public)
+        hidden = self.chicken["id"]
+        private = self.catalog.with_name("visual-matches.json")
+        private.write_text(json.dumps({
+            left: [[hidden, 0.95], ["missing", 1]],
+            hidden: [[left, 0.95]],
+        }), encoding="utf-8")
+        target = self.root / "catalog.json"
+        self.cli("--json", target, "--include-private")
+        rows = json.loads(target.read_text(encoding="utf-8"))
+        self.assertEqual(rows[0]["visual"], [[hidden, 0.95], [right, 0.7]])
+        self.assertEqual(rows[-1]["visual"], [[left, 0.95]])
+        self.cli("--json", target)
+        self.assertEqual(json.loads(target.read_text(encoding="utf-8"))[0]["visual"], [[right, 0.7]])
+        self.assertNotIn(hidden, target.read_text(encoding="utf-8"))
+        self.cli("--portable", "public.html")
+        html = (self.root / "public.html").read_text(encoding="utf-8")
+        self.assertNotIn('<script src=', html)
+        self.assertNotIn(hidden, html)
+        self.assertIn("const ReactionSearch =", html)
+        self.assertIn("window.REACTION_VISUALS =", html)
+        self.cli("--collection", "goobers", "--portable", "goobers.html")
+        self.assertIn("window.REACTION_VISUALS = {};", (self.root / "goobers.html").read_text(encoding="utf-8"))
+
+    def test_local_picker_includes_only_selected_media(self):
+        public, files = gallery.read_catalog()
+        private, extra = gallery.read_private(public)
+        (self.catalog.parent / "raw.gif").write_bytes(b"unlisted")
+        handler = gallery.gallery_handler(files | extra, private, public)
+        with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            base = f"http://127.0.0.1:{server.server_port}/"
+            try:
+                with urlopen(base + "catalog.js") as response:
+                    self.assertIn(b"Chkn_Test", response.read())
+                    self.assertEqual(response.headers["Cross-Origin-Resource-Policy"], "same-origin")
+                for name in (*gallery.SCRIPTS, gallery.VISUALS):
+                    with urlopen(base + name) as response:
+                        self.assertEqual(response.headers.get_content_type(), "text/javascript")
+                for name in (self.chicken["file"], self.chicken["animation"]["file"]):
+                    with urlopen(base + name) as response:
+                        self.assertEqual(response.read(), (self.root / name).read_bytes())
+                for name in ("private/discord/catalog.json", "private/discord/raw.gif"):
+                    with self.assertRaises(HTTPError) as error:
+                        urlopen(base + name)
+                    self.assertEqual(error.exception.code, 404)
+            finally:
+                server.shutdown()
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,78 @@
+Reactions for iPhone
+
+Set up once
+
+1. Install Scriptable from the App Store.
+   https://apps.apple.com/us/app/scriptable/id1405459188
+
+2. Transfer the ZIP privately to Files > On My iPhone. Tap it to unzip.
+   Keep the picker folder and its contents together on the phone.
+   Private and Custom ZIPs contain personal images. Keep them private.
+
+3. Open Reactions.scriptable with Scriptable and add the script as Reactions.
+   If Files previews it, use Share > Scriptable. You can also copy the full
+   text of Reactions.js into a new Scriptable script named Reactions.
+
+4. In Scriptable settings, add a File Bookmark named Reactions pointing to
+   the unzipped picker folder. Run Reactions once in Scriptable to check.
+   Without the bookmark, select that folder each time you open the picker.
+
+5. In Apple Shortcuts, create a shortcut named Reactions. Add the Open URLs
+   action and enter this URL
+
+   scriptable:///run/Reactions
+
+   If the action requires a variable, put a URL action containing that address
+   before Open URLs. Run the shortcut once and allow it to open Scriptable.
+
+6. In Settings > Accessibility > Touch > Back Tap, choose Double Tap or
+   Triple Tap, then select Reactions under Shortcuts.
+
+Pick a reaction
+
+Back Tap opens the picker in Scriptable. Search for crying thumbs up or ok,
+or leave search blank to see favorites and recent picks first. Tap a picture,
+switch back to the chat and paste. Nothing is sent automatically.
+
+If your pack has animations, choose GIFs or Animated and tap a result.
+Copy still PNG copies one frame. To keep motion, choose Share GIF or
+Share WebP and tap Done in Scriptable to open the iOS share sheet. Choose
+an app or Save to Files. If an app flattens the animation, try attaching
+the saved file. Each receiving app handles images differently.
+
+Bring your gallery preferences to iPhone
+
+In the gallery where you saved your favorites, open My library and choose
+Save for iPhone. This exports your picks for Goofy Goobers and Hamsters.
+Transfer reaction-preferences.json privately to Files. In the picker,
+choose Sync > Import from Files, tap Done and select the file. This replaces
+favorites and aliases and adds recent picks after your phone's own picks.
+Repeat when your preferences change. No account or notebook is required.
+
+The preferences file contains no images. Collections added in the browser
+stay in that browser. To use your own images on the phone, import them
+with the desktop importer in the project README and run this command in
+the project folder
+
+   python iphone_pack.py --include-packs
+
+Transfer outputs/iPhone-Reactions-Custom.zip privately and use its picker
+folder on this phone.
+
+Optional notebook refresh
+
+If you have a notebook that supports the Reactions favorites API, choose
+Sync > Refresh favorites from notebook and tap Done. Enter its HTTPS address,
+sign in if needed and tap Done once Reactions opens. This updates only your
+stars. Repeat to refresh them. The picker never contacts a notebook on launch.
+
+Storage and updates
+
+The picker works without a network connection. It keeps a local copy of
+settings, favorites, imported aliases and up to 36 recent picks in Scriptable.
+Signing out of the notebook does not clear offline copies. Use a personal
+device. For new images, unzip the updated pack, replace the bookmark target
+and update the Reactions script. IDs link saved stars to the refreshed art.
+
+Apple's Back Tap guide
+https://support.apple.com/guide/shortcuts/run-shortcuts-tapping-iphone-apd897693606/ios
