@@ -91,14 +91,34 @@ kbd { border:1px solid var(--line); background:#faf9f6; border-radius:6px; font:
 #saved[aria-pressed="true"] #saved-count { background:white }
 .star[aria-pressed="true"] svg, #saved[aria-pressed="true"] svg { fill:currentColor; color:var(--pink) }
 main.shell { display:grid; grid-template-columns:clamp(166px,14.4vw,212px) minmax(0,1fr); gap:clamp(22px,3vw,54px); padding-block:26px 48px; align-items:start }
-.sidebar { --credit-height:44px; position:sticky; top:calc(var(--top) + 4px); max-height:calc(100dvh - var(--top) - 26px); overflow:auto; padding:4px; margin:-4px; scrollbar-width:thin }
-.site-credit { display:flex; align-items:center; gap:6px; padding:12px 0 0 12px; height:var(--credit-height); font-size:12px; color:var(--muted); white-space:nowrap }
+.sidebar { position:sticky; top:calc(var(--top) + 4px); z-index:3; display:flex; flex-direction:column; max-height:calc(100dvh - var(--top) - 26px); padding:4px; margin:-4px }
+.site-credit { display:flex; flex:none; align-items:center; gap:6px; padding:12px 0 0 12px; font-size:12px; color:var(--muted); white-space:nowrap }
 .site-credit a { display:inline-flex; align-items:center; gap:4px; min-height:32px; text-decoration:none }
 .site-credit a:is(:hover,:focus-visible) { text-decoration:underline }
 .site-credit svg { width:18px; height:18px; stroke:black; stroke-width:1 }
-nav h2 { font:700 12px/1.5 "Segoe UI",system-ui,sans-serif; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; margin:9px 12px 15px }
-#categories { display:flex; flex-direction:column; gap:3px }
-.category { display:flex; flex-shrink:0; justify-content:flex-start; gap:11px; padding:0 12px; height:clamp(33px,calc((100dvh - var(--top) - 87px - var(--credit-height)) / var(--rows, 14) - 3px),43px); font-size:15px; line-height:1.15; border-radius:12px; text-align:left; color:#414353 }
+nav { display:flex; flex-direction:column; min-height:0 }
+.browse-heading { position:relative; flex:none; display:flex; align-items:center; justify-content:space-between; margin:0 4px 6px 12px; color:var(--muted) }
+nav h2 { font:700 12px/1.5 "Segoe UI",system-ui,sans-serif; letter-spacing:.1em; text-transform:uppercase }
+#how-to { gap:4px; height:36px; padding:0 8px; font-size:13px; border-radius:10px }
+#how-to svg { width:16px; height:16px }
+#how-to:is(:hover,[aria-expanded="true"]) { background:var(--blush); color:var(--pink) }
+#quick-guide { position:absolute; z-index:2; top:calc(100% + 6px); left:-12px; width:min(335px,calc(100vw - 32px)); max-height:calc(100dvh - var(--top) - 90px); overflow:auto; padding:16px; border-radius:18px; background:var(--paper); border:1px solid var(--line); color:var(--ink); font-size:14px; box-shadow:0 10px 40px #21172f26,0 2px 6px #21172f0d }
+#quick-guide p { display:flex; gap:10px }
+#quick-guide p + p { margin-top:12px }
+#quick-guide svg { width:18px; height:18px; margin-top:1px; color:var(--pink) }
+#guide-collections svg { background:var(--blush); border-radius:6px; stroke-width:2.2 }
+#guide-library { display:inline; color:var(--pink); text-decoration:underline; text-underline-offset:3px }
+.category-scroll { position:relative; display:grid; min-height:0; min-width:0; margin:-6px }
+#categories { display:flex; flex-direction:column; gap:3px; overflow:auto; padding:6px; scroll-padding:36px; scrollbar-width:none }
+.scroll-arrow { position:absolute; z-index:1; inset-inline:0; height:34px; color:var(--muted); background:linear-gradient(var(--toward), var(--paper) 58%, transparent) }
+.scroll-arrow svg { transform:rotate(90deg); stroke-width:2.4 }
+.scroll-arrow:hover { color:var(--pink) }
+#earlier { top:0; --toward:to bottom }
+#later { bottom:0; --toward:to top }
+@media (prefers-reduced-motion:no-preference) {
+  #categories { scroll-behavior:smooth }
+}
+.category { display:flex; flex-shrink:0; justify-content:flex-start; gap:11px; padding:0 12px; height:42px; font-size:15px; line-height:1.15; border-radius:12px; text-align:left; color:#414353 }
 .category .count { margin-left:auto; font-weight:500; color:var(--muted) }
 .category svg { width:19px; height:19px }
 .category:hover { background:#f4f0ef }
@@ -232,9 +252,17 @@ html:has(dialog[open]) { overflow:hidden }
   .sidebar { display:contents }
   .site-credit { order:1; justify-content:center; padding:20px 0 0; height:auto }
   .site-credit a { min-height:44px }
-  nav { margin:0 -4px 12px; padding:4px }
+  html { scroll-padding-top:calc(var(--top) + 64px) }
+  nav { position:sticky; top:var(--top); z-index:3; flex-direction:row; align-items:center; gap:8px; margin:-8px 0 4px; padding:8px 0; background:var(--paper) }
+  .browse-heading { margin:0 }
+  #quick-guide { left:0 }
   nav h2 { display:none }
-  #categories { flex-direction:row; overflow:auto; gap:5px; scrollbar-width:thin; padding:5px 4px; margin:-5px -4px }
+  .category-scroll { flex:1 }
+  #categories { flex-direction:row; gap:5px }
+  .scroll-arrow { inset:auto; width:34px; height:100% }
+  .scroll-arrow svg { transform:none }
+  #earlier { left:0; --toward:to right }
+  #later { right:0; --toward:to left }
   .category { background:#f4f1ee; font-size:14px; height:36px; gap:6px; padding-inline:12px }
   .category .count { display:none }
   #saved .label { display:none }
@@ -389,6 +417,8 @@ html:has(dialog[open]) { overflow:hidden }
 <svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
   <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.5 3 6.3 6.9 1-5 4.9 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-5-4.9 6.9-1Z"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3.1 3.1 0 1 1 5 2.5c-1 .7-2 .8-2 2.4m0 3h.01"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5V4a1 1 0 0 0-1-1H6a3 3 0 0 0-3 3v9a1 1 0 0 0 1 1h1"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><path stroke-width="3.5" d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
@@ -445,7 +475,7 @@ html:has(dialog[open]) { overflow:hidden }
         <svg aria-hidden="true"><use href="#i-star"/></svg><span class="label">Favorites</span><span id="saved-count">0</span>
       </button>
       <button id="library-button" aria-label="My library" title="My library · Browse packs, add images or save for iPhone" aria-haspopup="dialog">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="label">My library</span>
+        <svg aria-hidden="true"><use href="#i-plus"/></svg><span class="label">My library</span>
       </button>
     </div>
   </div>
@@ -453,8 +483,23 @@ html:has(dialog[open]) { overflow:hidden }
 <main class="shell">
   <div class="sidebar">
     <nav aria-label="Filter by category">
-      <h2>Browse</h2>
-      <div id="categories"></div>
+      <div class="browse-heading">
+        <h2>Browse</h2>
+        <button id="how-to" aria-expanded="false" aria-controls="quick-guide">
+          <svg aria-hidden="true"><use href="#i-help"/></svg>How to
+        </button>
+        <div id="quick-guide" hidden>
+          <p id="guide-collections"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg><span>Pick <b>Hamsters</b> or <b>Goofy Goobers</b> with the title arrow.</span></p>
+          <p><svg aria-hidden="true"><use href="#i-plus"/></svg><span>Add packs in <button id="guide-library" aria-haspopup="dialog">My library</button>.</span></p>
+          <p><svg aria-hidden="true"><use href="#i-search"/></svg><span>Mix moods and tags in any order. Try “crying thumbs up”.</span></p>
+          <p><svg aria-hidden="true"><use href="#i-contrast"/></svg><span>Switch between <b>Transparent</b> and <b>Original</b>. Try <b>Dark preview</b>.</span></p>
+        </div>
+      </div>
+      <div class="category-scroll">
+        <button id="earlier" class="scroll-arrow" aria-label="Previous categories" aria-controls="categories" hidden><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+        <div id="categories"></div>
+        <button id="later" class="scroll-arrow" aria-label="More categories" aria-controls="categories" hidden><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+      </div>
     </nav>
     <footer class="site-credit">
       <a href="https://six061.com/" target="_blank" rel="noopener noreferrer">
@@ -470,7 +515,7 @@ html:has(dialog[open]) { overflow:hidden }
         Site by Alex Lu
       </a>
       <span aria-hidden="true">·</span>
-      <a href="https://github.com/chickenman112" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://github.com/chickenman112/HamsterReactions" target="_blank" rel="noopener noreferrer">GitHub</a>
     </footer>
   </div>
   <section aria-labelledby="view">

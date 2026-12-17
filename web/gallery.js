@@ -174,11 +174,25 @@ async function startGallery() {
       const offset = event.key === 'ArrowDown' ? 1 : -1;
       links[(links.indexOf(event.target) + offset + links.length) % links.length].focus();
     };
-    for (const type of ['pointerdown','focusin']) {
-      document.addEventListener(type, event => {
-        if (!menu.hidden && !menu.contains(event.target) && !switcher.contains(event.target)) setMenu(false);
-      });
-    }
+  }
+
+  const howTo = $('#how-to'), guide = $('#quick-guide');
+  $('#guide-collections').hidden = !groups.hamsters || !groups.goobers;
+  function showGuide(open) {
+    guide.hidden = !open;
+    howTo.setAttribute('aria-expanded', String(open));
+  }
+  howTo.onclick = () => showGuide(guide.hidden);
+  $('#guide-library').onclick = () => {
+    showGuide(false);
+    howTo.focus({preventScroll:true});
+    $('#library-button').click();
+  };
+  for (const type of ['pointerdown','focusin']) {
+    document.addEventListener(type, event => {
+      if (!menu.hidden && !menu.contains(event.target) && !switcher.contains(event.target)) setMenu(false);
+      if (!guide.hidden && !guide.contains(event.target) && !howTo.contains(event.target)) showGuide(false);
+    });
   }
 
   const activeAsset = row => version === 'original' && !row.scene && row.original ? row.original : row;
@@ -338,7 +352,7 @@ async function startGallery() {
     return node;
   }
 
-  const categories = new Map();
+  const categories = new Map(), list = $('#categories');
   const iconName = name => {
     const key = name.toLowerCase().split(' ')[0];
     const icons = {examples:'all',replies:'reply',costumes:'costume',cat:'cats',angry:'mad',sleepy:'tired',surprise:'shocked'};
@@ -356,9 +370,48 @@ async function startGallery() {
       render();
     });
     categories.set(name, button);
-    $('#categories').append(button);
+    list.append(button);
   }
-  $('#categories').style.setProperty('--rows', categories.size);
+
+  const earlier = $('#earlier'), later = $('#later');
+  const horizontal = matchMedia('(max-width:960px)');
+  function updateArrows() {
+    const start = horizontal.matches ? list.scrollLeft : list.scrollTop;
+    const end = horizontal.matches ? list.scrollWidth - list.clientWidth : list.scrollHeight - list.clientHeight;
+    earlier.hidden = start <= 1;
+    later.hidden = start >= end - 1;
+  }
+  function pageCategories(direction) {
+    const distance = direction * .75;
+    if (horizontal.matches) list.scrollBy({left:distance * list.clientWidth});
+    else list.scrollBy({top:distance * list.clientHeight});
+  }
+  // Keep the selection clear of the edge arrows without moving the whole page.
+  function revealCategory(button = categories.get(category)) {
+    const bounds = list.getBoundingClientRect(), item = button.getBoundingClientRect();
+    const offset = (start, end) => Math.min(0, item[start] - bounds[start] - 36) +
+      Math.max(0, item[end] - bounds[end] + 36);
+    if (horizontal.matches) list.scrollBy({left:offset('left', 'right')});
+    else list.scrollBy({top:offset('top', 'bottom')});
+  }
+  earlier.onclick = () => pageCategories(-1);
+  later.onclick = () => pageCategories(1);
+  list.addEventListener('keydown', event => {
+    const keys = horizontal.matches ? ['ArrowLeft', 'ArrowRight'] : ['ArrowUp', 'ArrowDown'];
+    if (!keys.includes(event.key) || event.altKey || event.ctrlKey || event.metaKey) return;
+    const buttons = [...categories.values()].filter(button => !button.hidden);
+    const next = buttons[buttons.indexOf(event.target) + (event.key === keys[0] ? -1 : 1)];
+    event.preventDefault();
+    if (next) {
+      next.focus({preventScroll:true});
+      revealCategory(next);
+    }
+  });
+  list.addEventListener('scroll', updateArrows);
+  new ResizeObserver(() => {
+    updateArrows();
+    revealCategory();
+  }).observe(list);
 
   function tagButton(tag, removable) {
     const button = document.createElement('button');
@@ -396,11 +449,14 @@ async function startGallery() {
     const filters = {collection:scope, query:query.value, tags:picked, category, motion:motion.value, ids:savedOnly ? favorites : undefined};
     const matches = search.find(filters);
     results = matches.rows.map(entryFor);
+    const changedCategory = categories.get(category).getAttribute('aria-pressed') !== 'true';
     for (const [name, btn] of categories) {
       btn.setAttribute('aria-pressed', String(name === category));
       btn.hidden = name === 'Examples' && scope !== 'goobers' && scope !== 'all';
       btn.querySelector('.count').textContent = name ? matches.counts.get(name) || 0 : matches.total;
     }
+    if (changedCategory) revealCategory();
+    updateArrows();
     $('#saved').setAttribute('aria-pressed', String(savedOnly));
     $('#saved-count').textContent = favorites.size;
     const filtered = query.value.trim() || picked.size || motion.value !== 'all';
@@ -601,7 +657,11 @@ async function startGallery() {
   document.addEventListener('keydown', event => {
     if ($('#library').open) return;
     if (event.altKey || event.metaKey || event.ctrlKey || event.isComposing) return;
-    if (!menu.hidden && event.key === 'Escape') {
+    if (!guide.hidden && event.key === 'Escape') {
+      event.preventDefault();
+      showGuide(false);
+      howTo.focus({preventScroll:true});
+    } else if (!menu.hidden && event.key === 'Escape') {
       event.preventDefault();
       setMenu(false);
       switcher.focus();
