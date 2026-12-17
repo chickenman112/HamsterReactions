@@ -3,12 +3,14 @@ import base64
 import csv
 import http.server
 import json
+import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import threading
 import unittest
+from functools import cache
 from pathlib import Path
 from unittest.mock import patch
 from urllib.error import HTTPError
@@ -17,13 +19,21 @@ from urllib.request import urlopen
 import gallery
 
 
+@cache
+def public_examples():
+    # Validate the source gallery once. Each test edits only its own serialized copies.
+    rows, _ = gallery.read_catalog()
+    return [next(row for row in rows if row.get("collection", "hamsters") == key)
+            for key in ("goobers", "hamsters")]
+
+
 def make_gallery(root):
     """Two public examples plus a fictional animated emote."""
-    for filename in ("gallery.py", "index.html", *gallery.SCRIPTS):
-        shutil.copyfile(gallery.ROOT / filename, root / filename)
-    rows, _ = gallery.read_catalog()
-    public = [next(r for r in rows if r.get("collection", "hamsters") == key)
-              for key in ("goobers", "hamsters")]
+    for filename in ("gallery.py", "index.html", gallery.STYLE, *gallery.SCRIPTS):
+        destination = root / filename
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(gallery.ROOT / filename, destination)
+    public = public_examples()
     (root / "catalog.js").write_text("window.REACTIONS = " + json.dumps(public) + ";", encoding="utf-8")
     (root / gallery.VISUALS).write_text(gallery.visual_script(
         {public[0]["id"]: [[public[1]["id"], 0.7]]}), encoding="utf-8")
@@ -64,10 +74,26 @@ class PrivateGalleryTests(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    def cli(self, *args, success=True):
-        result = subprocess.run([sys.executable, "-B", "gallery.py", *args], cwd=self.root,
-                                capture_output=True, text=True)
+    def cli(self, *args, success=True, seed=1):
+        result = subprocess.run([sys.executable, "-X", "utf8", "-B", "gallery.py", *args], cwd=self.root,
+                                capture_output=True, encoding="utf-8", env={**os.environ, "PYTHONHASHSEED": str(seed)})
         self.assertEqual(result.returncode == 0, success, result.stderr)
+
+    def test_site_includes_only_public_assets_and_refuses_reused_folders(self):
+        cover = self.root / "docs/cover.png"
+        cover.parent.mkdir()
+        shutil.copyfile(self.root / public_examples()[0]["file"], cover)
+        (self.root / "web/unlisted.js").write_text("local data")
+        site = self.root / "build/site"
+        self.cli("--site", site, "--include-private", success=False)
+        self.cli("--site", site, "--include-packs", success=False)
+        self.cli("--site", site)
+        names = {p.relative_to(site).as_posix() for p in site.rglob("*") if p.is_file()}
+        _, files = gallery.read_catalog()
+        self.assertEqual(names, files | {*gallery.WEB_FILES, "docs/cover.png", ".nojekyll"})
+        (site / "stale.txt").touch()
+        self.cli("--site", site, success=False)
+        self.assertTrue((site / "stale.txt").is_file())
 
     def test_only_explicit_json_handoff_adds_private_emotes(self):
         target = self.root / "catalog.json"
@@ -93,6 +119,30 @@ class PrivateGalleryTests(unittest.TestCase):
                 gallery.read_private([])
         self.cli("--check")
 
+    def test_json_creates_directories_and_failed_writes_preserve_previous_export(self):
+        target = self.root / "outputs/new-folder/name.json"
+        self.cli("--json", target)
+        previous = target.read_bytes()
+        self.assertEqual(len(json.loads(previous)), 2)
+        for binary in (False, True):
+            with self.subTest(binary=binary), self.assertRaisesRegex(OSError, "interrupted"):
+                with gallery.atomic_output(target, binary=binary) as fp:
+                    fp.write(b"partial" if binary else "partial")
+                    raise OSError("interrupted")
+            self.assertEqual(target.read_bytes(), previous)
+            self.assertEqual(list(target.parent.iterdir()), [target])
+
+    def test_portable_visual_index_is_reproducible_between_processes(self):
+        rows, _ = gallery.read_catalog()
+        left, right = (row["id"] for row in rows)
+        graph = {left: [[right, 0.7]], right: [[left, 0.7]]}
+        (self.root / gallery.VISUALS).write_text(gallery.visual_script(graph), encoding="utf-8")
+        target = self.root / "portable.html"
+        self.cli("--portable", target, seed=0)
+        previous = target.read_bytes()
+        self.cli("--portable", target, seed=1)
+        self.assertEqual(target.read_bytes(), previous)
+
     def test_neighbors_are_scoped_and_portable_search_is_self_contained(self):
         public, files = gallery.read_catalog()
         left, right = (row["id"] for row in public)
@@ -113,6 +163,12 @@ class PrivateGalleryTests(unittest.TestCase):
         self.cli("--portable", "public.html")
         html = (self.root / "public.html").read_text(encoding="utf-8")
         self.assertNotIn('<script src=', html)
+        self.assertNotIn('rel="stylesheet"', html)
+        self.assertIn((self.root / gallery.STYLE).read_text(encoding="utf-8"), html)
+        for row in public:
+            for asset in gallery.versions(row):
+                data = base64.b64encode((self.root / asset["file"]).read_bytes()).decode("ascii")
+                self.assertIn("data:image/png;base64," + data, html)
         self.assertNotIn(hidden, html)
         self.assertIn("const ReactionSearch =", html)
         self.assertIn("window.REACTION_VISUALS =", html)
@@ -134,6 +190,9 @@ class PrivateGalleryTests(unittest.TestCase):
                 for name in (*gallery.SCRIPTS, gallery.VISUALS):
                     with urlopen(base + name) as response:
                         self.assertEqual(response.headers.get_content_type(), "text/javascript")
+                with urlopen(base + gallery.STYLE) as response:
+                    self.assertEqual(response.headers.get_content_type(), "text/css")
+                    self.assertEqual(response.read(), (self.root / gallery.STYLE).read_bytes())
                 for name in (self.chicken["file"], self.chicken["animation"]["file"]):
                     with urlopen(base + name) as response:
                         self.assertEqual(response.read(), (self.root / name).read_bytes())

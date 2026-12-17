@@ -45,17 +45,32 @@ The website, downloadable gallery and phone pack use [reaction-search.js](../rea
 
 After changing built-in art, run `python visual_matches.py` with Pillow installed to refresh [visual-matches.js](../visual-matches.js). Matching uses PNG silhouettes, edges and colors. Search also uses shared tags and moods. The gallery needs no image-processing dependencies at runtime.
 
-## Check the gallery
+## Build and test
 
-Run `python -m unittest` with Pillow installed to include the importer tests. Build the public downloads with `python gallery.py --refresh` and `python iphone_pack.py`. Only the two built-in collections belong in the public site and those downloads.
-
-The optional browser checks use Node.js with Playwright, Chromium and WebKit. Install the test dependencies in your checkout with `npm install --no-save --no-package-lock playwright` and `npx playwright install chromium webkit`. The tests run in disposable profiles.
+The gallery uses plain HTML, CSS and JavaScript in [index.html](../index.html) and [web/](../web/). Run these commands from the repository root with Python 3.10+ and Pillow installed. Only Goofy Goobers and Hamsters belong in the public builds.
 
 ```sh
-node test_browser_packs.mjs
-node test_gallery_browser.mjs
+python -m unittest
+python gallery.py --site work/site
+python gallery.py --refresh
+python iphone_pack.py
+```
+
+For GitHub Pages or another static host, publish only the contents of `work/site`, including `.nojekyll`. The builder checks the catalog and copies just the web files, cover and listed PNGs. Choose a new destination each time so files from earlier builds cannot slip in.
+
+The two release attachments are `outputs/Reaction-Gallery.html` and `outputs/iPhone-Reactions.zip`. Keep the rest of `outputs/` local. Never upload a whole checkout or output directory.
+
+### Browser tests
+
+Use Node.js and npm to run the [tests](../tests/) in disposable Chromium and WebKit profiles. The first two commands install the pinned test tools and their browsers.
+
+```sh
+npm ci
+npx playwright install chromium webkit
+npm test
+npm run test:gallery -- outputs/Reaction-Gallery.html
 python -m zipfile -e outputs/iPhone-Reactions.zip work/iphone-check
-node test_iphone.mjs work/iphone-check
+npm run test:iphone -- work/iphone-check
 ```
 
 The phone check runs the extracted picker in WebKit with simulated Scriptable and notebook actions. Check Back Tap, clipboard behavior and motion in a destination app on a real iPhone.

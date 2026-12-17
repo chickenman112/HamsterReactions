@@ -2,17 +2,15 @@
 // offline. Only the Scriptable APIs and signed-in notebook are simulated.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runInNewContext } from 'node:vm';
+import { webkit } from 'playwright';
 
-const require = createRequire(import.meta.url);
-const { webkit } = require(require.resolve('playwright', { paths: ['.', '../ChickenNotion'] }));
-const root = resolve(process.argv[2] || 'work/iphone-check');
+const root = process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL('../work/iphone-check', import.meta.url));
 const folder = join(root, 'picker');
 const script = JSON.parse(readFileSync(join(root, 'Reactions.scriptable'), 'utf8')).script;
-assert.equal(script, readFileSync('iphone/Reactions.js', 'utf8'), 'Rebuild the pack after editing');
+assert.equal(script, readFileSync(new URL('../iphone/Reactions.js', import.meta.url), 'utf8'), 'Rebuild the pack after editing');
 const browser = await webkit.launch();
 const errors = [];
 const copies = [], shares = [], alerts = [];
@@ -38,7 +36,7 @@ const files = {
 class WebView {
   async loadFile(path) {
     const page = this.page = await browser.newPage({
-      viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, offline: true,
+      viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, offline: true, locale: 'en-US',
     });
     page.setDefaultTimeout(4500);
     page.on('pageerror', error => errors.push(error.message));

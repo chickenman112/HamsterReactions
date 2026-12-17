@@ -89,6 +89,28 @@ class ImportTests(unittest.TestCase):
         for name, data in files.items():
             self.assertEqual((self.folder / name).read_bytes(), data)
 
+    def test_long_generated_labels_fit_without_truncating_explicit_metadata(self):
+        folder = "FavoriteCats" * 7
+        stem = "happyCat" * 18
+        filename = f"{folder}/{stem}.png"
+        with zipfile.ZipFile(self.archive, "w") as archive:
+            archive.writestr(filename, picture())
+            archive.writestr("happyCat" * 14 + "__12345.gif", picture("GIF"))
+        automatic = import_pack.import_pack(self.archive, "Cats", dry_run=True)
+        self.assertEqual(len(automatic[0]["category"]), 60)
+        self.assertLessEqual(len(automatic[0]["title"]), 120)
+        self.assertTrue(all(len(tag) <= 120 for row in automatic for tag in row["tags"]))
+        self.assertIn("12345", automatic[1]["tags"])
+        with zipfile.ZipFile(self.archive, "a") as archive:
+            archive.writestr("metadata.csv", f"file,title,category,tags\n{filename},Hi,Pets,joy\n")
+        custom = import_pack.import_pack(self.archive, "Cats")[0]
+        self.assertEqual(custom["id"], automatic[0]["id"])
+        self.assertEqual((custom["title"], custom["category"]), ("Hi", "Pets"))
+        self.assertIn("joy", custom["tags"])
+        for field, limit in (("title", 120), ("category", 60), ("tags", 120)):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                import_pack.describe(filename, {field: "a" * (limit + 1)}, False)
+
     def test_zip_animation_bytes_and_static_previews(self):
         originals = {"gif": picture("GIF", True)}
         if features.check("webp"):

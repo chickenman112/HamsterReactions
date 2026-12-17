@@ -3,9 +3,7 @@
 import argparse
 import json
 import re
-import tempfile
 import zipfile
-from pathlib import Path
 
 import gallery
 
@@ -77,20 +75,13 @@ def write_picker(archive, catalog, media):
 
 def build(include_private=False, include_packs=False):
     catalog, media = picker_catalog(include_private, include_packs)
-    suffix = "-Custom" if include_packs else "-Private" if include_private else ""
+    suffix = ("-Custom" if include_packs else "") + ("-Private" if include_private else "")
     target = gallery.ROOT / "outputs" / f"iPhone-Reactions{suffix}.zip"
     if target.resolve() != target:
         raise ValueError("The iPhone pack must stay in the project's outputs directory")
-    target.parent.mkdir(exist_ok=True)
-    # Never replace a working archive with a partially written one.
-    temp = tempfile.NamedTemporaryFile(dir=target.parent, prefix=".iphone-", suffix=".tmp", delete=False)
-    pending = Path(temp.name)
-    try:
-        with temp, zipfile.ZipFile(temp, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+    with gallery.atomic_output(target, binary=True) as fp:
+        with zipfile.ZipFile(fp, "w", compression=zipfile.ZIP_DEFLATED) as archive:
             write_picker(archive, catalog, media)
-        pending.replace(target)
-    finally:
-        pending.unlink(missing_ok=True)
     print(f"Saved {target} ({len(catalog)} reactions, {target.stat().st_size / 1048576:.1f} MiB)")
     return target
 
@@ -101,7 +92,7 @@ if __name__ == "__main__":
                         help="Make a separate private pack including the reviewed Discord emotes.")
     parser.add_argument("--include-packs", action="store_true",
                         help="Include imported collections in iPhone-Reactions-Custom.zip. "
-                             "Add --include-private to include reviewed Discord emotes too.")
+                             "With --include-private, write iPhone-Reactions-Custom-Private.zip.")
     args = parser.parse_args()
     try:
         build(args.include_private, args.include_packs)

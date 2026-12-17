@@ -15,6 +15,7 @@ import subprocess
 import tempfile
 import threading
 import webbrowser
+from contextlib import contextmanager
 from copy import deepcopy
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -23,10 +24,45 @@ ROOT = Path(__file__).resolve().parent
 BOOKMARK = ROOT / "outputs" / "Reaction-Gallery.html"
 VISUALS = "visual-matches.js"
 SEARCH = "reaction-search.js"
-BROWSER_PACKS = "browser-packs.js"
-PROFILE = "profile.js"
-SCRIPTS = (SEARCH, BROWSER_PACKS, PROFILE)
+STYLE = "web/gallery.css"
+SCRIPTS = (SEARCH, "web/browser-packs.js", "web/profile.js", "web/gallery.js")
+WEB_FILES = ("index.html", STYLE, "catalog.js", VISUALS, *SCRIPTS)
 PUBLIC = ("goobers", "hamsters")
+PUBLIC_FIELDS = {
+    "id", "title", "category", "collection", "file", "width", "height", "tags",
+    "scene", "preserve", "original", "source", "artist", "credit",
+}
+
+
+def validate_public_row(row):
+    """Only built-in reaction metadata may be embedded in public downloads."""
+    key = row["id"]
+    if (not re.fullmatch(r"[a-z0-9-]{1,100}", key)
+            or re.fullmatch(r"discord-[0-9]+", key) or key.startswith(("pack-", "local-"))):
+        raise ValueError("Invalid public reaction ID")
+    collection = row.get("collection", "hamsters")
+    if (collection not in PUBLIC or row.keys() - PUBLIC_FIELDS
+            or set(row["original"]) != {"file", "width", "height"}):
+        raise ValueError("Unexpected public media or collection")
+    tags = row["tags"]
+    if (not row["title"] or not isinstance(tags, list) or len(tags) < 3
+            or not all(isinstance(tag, str) for tag in tags)):
+        raise ValueError(f"Missing title or tags for {key}")
+    if collection == "goobers":
+        if ("goober" not in tags or "/goobers/" not in row["file"]
+                or ("examples" in tags and "reference" not in tags)):
+            raise ValueError(f"Invalid Goofy Goobers entry: {key}")
+    if collection == "goobers" and "supplied" in tags:
+        if row["source"] or not row.get("credit", "").startswith("Supplied "):
+            raise ValueError(f"Missing supplied artwork credit for {key}")
+    elif not row["source"].startswith("https://"):
+        raise ValueError(f"Missing source for {key}")
+    shared = row["original"]["file"] == row["file"]
+    if (row["scene"] is not shared or shared != ("full scene" in tags or "original only" in tags)
+            or bool(row.get("preserve")) != ("original only" in tags)):
+        raise ValueError(f"Image versions and tags disagree for {key}")
+    if {"tear", "tears", "frown", "cry", "crying"}.intersection(tags) and "sad" not in tags:
+        raise ValueError(f"Expected a sad tag for {key}")
 
 
 def read_catalog():
@@ -38,29 +74,10 @@ def read_catalog():
     files = set()
     ids = set()
     for row in rows:
-        if (not re.fullmatch(r"[a-z0-9-]{1,100}", row["id"]) or row["id"] in ids
-                or re.fullmatch(r"discord-[0-9]+", row["id"]) or row["id"].startswith("pack-")):
-            raise ValueError("Invalid public reaction ID")
-        if (row.get("collection", "hamsters") not in PUBLIC
-                or any(field in row for field in ("animation", "data", "url", "visual", "collectionName", "browserPack"))
-                or set(row["original"]) != {"file", "width", "height"}):
-            raise ValueError("Unexpected public media or collection")
-        assert row["title"]
+        validate_public_row(row)
+        if row["id"] in ids:
+            raise ValueError(f"Duplicate public reaction ID: {row['id']}")
         ids.add(row["id"])
-        assert len(row["tags"]) >= 3
-        supplied = row.get("collection") == "goobers" and "supplied" in row["tags"]
-        if supplied:
-            assert not row["source"] and row["credit"].startswith("Supplied ")
-        else:
-            assert row["source"].startswith("https://")
-        if row.get("collection") == "goobers":
-            assert "goober" in row["tags"] and "/goobers/" in row["file"]
-            assert "examples" not in row["tags"] or "reference" in row["tags"]
-        assert row["scene"] == (row["original"]["file"] == row["file"])
-        assert row["scene"] == ("full scene" in row["tags"] or "original only" in row["tags"])
-        assert bool(row.get("preserve")) == ("original only" in row["tags"])
-        if {"tear", "tears", "frown", "cry", "crying"} & set(row["tags"]):
-            assert "sad" in row["tags"], row["id"]
         for asset in versions(row):
             name = asset["file"]
             path = ROOT / name
@@ -235,7 +252,7 @@ def visual_matches(rows, include_private=False):
         for key, neighbors in json.loads(private.read_text(encoding="utf-8")).items():
             matches.setdefault(key, []).extend(neighbors)
     result = {}
-    for key in allowed:
+    for key in sorted(allowed):
         candidates = [(other, score) for other, score in matches.get(key, [])
                       if other in allowed and other != key and 0 < score <= 1]
         if candidates:
@@ -256,49 +273,84 @@ def check(rows, files):
             raise ValueError("Unknown reaction in the public similarity index")
     with (ROOT / "tags.csv").open(encoding="utf-8-sig", newline="") as fp:
         for record, row in zip(csv.DictReader(fp), rows, strict=True):
-            assert record["id"] == row["id"]
-            assert record["tags"].split(" | ") == row["tags"]
-            assert record["collection"] == row.get("collection", "hamsters")
-            assert record["png"] == row["file"] and record["original"] == row["original"]["file"]
-            assert record["source"] == row["source"] and record["credit"] == row.get("credit", "")
+            expected = {
+                "id": row["id"], "tags": " | ".join(row["tags"]),
+                "collection": row.get("collection", "hamsters"),
+                "png": row["file"], "original": row["original"]["file"],
+                "source": row["source"], "credit": row.get("credit", ""),
+            }
+            for field, value in expected.items():
+                if record[field] != value:
+                    raise ValueError(f"tags.csv differs from catalog.js for {row['id']} ({field})")
     seen = set()
     fingerprint = hashlib.sha256()
-    for name in ("gallery.py", "index.html", "catalog.js", VISUALS, *SCRIPTS):
-        fingerprint.update(hashlib.sha256((ROOT / name).read_bytes()).digest())
+    for name in ("gallery.py", *WEB_FILES):
+        path = ROOT / name
+        if path.resolve() != path:
+            raise ValueError(f"Unexpected redirected gallery file: {name}")
+        fingerprint.update(hashlib.sha256(path.read_bytes()).digest())
     for row in rows:
         for asset in versions(row):
             data = (ROOT / asset["file"]).read_bytes()
-            assert data[:8] == b"\x89PNG\r\n\x1a\n" and data[-8:-4] == b"IEND"
-            assert struct.unpack(">II", data[16:24]) == (asset["width"], asset["height"])
-            assert data[25] == (6 if asset is row and not row["scene"] else 2), asset["file"]
+            color_type = 6 if asset is row and not row["scene"] else 2
+            if (len(data) < 33 or not data.startswith(b"\x89PNG\r\n\x1a\n") or data[-8:-4] != b"IEND"
+                    or struct.unpack(">II", data[16:24]) != (asset["width"], asset["height"])
+                    or data[25] != color_type):
+                raise ValueError(f"Invalid PNG or mismatched dimensions: {asset['file']}")
             digest = hashlib.sha256(data).digest()
-            assert digest not in seen, asset["file"]
+            if digest in seen:
+                raise ValueError(f"Duplicate image: {asset['file']}")
             seen.add(digest)
             fingerprint.update(digest)
     disk = {p.relative_to(ROOT).as_posix() for d in ("originals","transparent","scenes")
             for p in (ROOT / d).rglob("*.png")}
-    assert disk == files
+    if disk != files:
+        raise ValueError(f"Public image folders and catalog differ on {len(disk ^ files)} files")
     scenes = sum("full scene" in r["tags"] for r in rows)
     originals = sum("original only" in r["tags"] for r in rows)
     print(f"{len(rows)} reactions, {len(files)} PNGs, {scenes} full scenes, {originals} original only")
     return fingerprint.hexdigest()
 
 
+def build_site(rows, files, target):
+    """Create a fresh static site from the public catalog and its assets."""
+    if target.exists():
+        raise FileExistsError(f"Choose a new folder to avoid publishing stale files: {target}")
+    check(rows, files)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=target.parent) as temp:
+        site = Path(temp) / "site"
+        for name in sorted(files | set(WEB_FILES) | {"docs/cover.png"}):
+            source = ROOT / name
+            if source.resolve() != source:
+                raise ValueError(f"Unexpected redirected site file: {name}")
+            destination = site / name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, destination)
+        (site / ".nojekyll").touch()
+        site.rename(target)
+    print(f"Built public site in {target}")
+
+
 def write_html(rows, fp):
     before, sep, after = (ROOT / "index.html").read_text(encoding="utf-8").partition(
         '<script src="catalog.js"></script>')
-    assert sep
-    # A downloaded gallery must work offline with no neighboring JS files.
+    style = f'<link rel="stylesheet" href="{STYLE}">'
+    if not sep or style not in before:
+        raise ValueError("The gallery template needs its stylesheet and catalog")
+    css = (ROOT / STYLE).read_text(encoding="utf-8")
+    before = before.replace(style, f"<style>\n{css}</style>")
+    # Keep the downloaded gallery independent of all neighboring files.
     for filename in (VISUALS, *SCRIPTS):
         script = (visual_script(visual_matches(rows)) if filename == VISUALS
                   else (ROOT / filename).read_text(encoding="utf-8"))
         tag = f'<script src="{filename}"></script>'
-        assert tag in after
+        if tag not in after:
+            raise ValueError(f"Missing script in gallery template: {filename}")
         after = after.replace(tag, "<script>" + script + "</script>")
     fp.write(before + "<script>window.REACTIONS = [\n")
     for i, source in enumerate(rows):
-        if source.get("collection", "hamsters") not in PUBLIC:
-            raise ValueError("Portable galleries are public only")
+        validate_public_row(source)
         row = deepcopy(source)
         for asset in versions(row):
             png = (ROOT / asset["file"]).read_bytes()
@@ -309,18 +361,24 @@ def write_html(rows, fp):
     fp.write("];</script>" + after)
 
 
-def export(rows, target):
-    # Keep the previous gallery usable even if the new export is interrupted.
+@contextmanager
+def atomic_output(target, *, binary=False):
+    """Write beside the destination and replace it only after a successful close."""
     target.parent.mkdir(exist_ok=True, parents=True)
-    temp = tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=target.parent,
-                                       prefix=".gallery-", suffix=".tmp", delete=False)
+    temp = tempfile.NamedTemporaryFile(mode="w+b" if binary else "w", encoding=None if binary else "utf-8",
+                                      dir=target.parent, prefix=".gallery-", suffix=".tmp", delete=False)
     pending = Path(temp.name)
     try:
         with temp:
-            write_html(rows, temp)
+            yield temp
         pending.replace(target)
     finally:
         pending.unlink(missing_ok=True)
+
+
+def export(rows, target):
+    with atomic_output(target) as fp:
+        write_html(rows, fp)
     print(f"Saved {target.name} ({target.stat().st_size / 1048576:.1f} MiB)")
 
 
@@ -376,7 +434,7 @@ fi
 
 
 def gallery_handler(files, private, public=()):
-    allowed = files | {"catalog.js", "index.html", "tags.csv", VISUALS, *SCRIPTS}
+    allowed = files | {"tags.csv", *WEB_FILES}
     # Do not write private rows into catalog.js or embed them in index.html.
     extra = {}
     if private:
@@ -457,6 +515,8 @@ if __name__ == "__main__":
     actions.add_argument("--install-hooks", action="store_true",
                          help="enable automatic offline exports in this Git checkout")
     actions.add_argument("--portable", type=Path, metavar="PICKER.html")
+    actions.add_argument("--site", type=Path, metavar="NEW_FOLDER",
+                         help="build a public static site in a new folder")
     actions.add_argument("--json", type=Path, metavar="CATALOG.json")
     parser.add_argument("--include-private", action="store_true",
                         help="include the optional local Discord catalog in --check or --json")
@@ -494,6 +554,8 @@ if __name__ == "__main__":
         refresh(rows, files)
         if args.install_hooks:
             install_hooks()
+    elif args.site:
+        build_site(rows, files, args.site)
     elif args.portable:
         export(rows, args.portable)
     elif args.json:
@@ -501,7 +563,8 @@ if __name__ == "__main__":
         for row in rows:
             if row["id"] in neighbors:
                 row["visual"] = neighbors[row["id"]]
-        args.json.write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
+        with atomic_output(args.json) as fp:
+            json.dump(rows, fp, ensure_ascii=False, indent=2)
     else:
         try:
             refresh(rows, files)

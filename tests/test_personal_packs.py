@@ -13,7 +13,7 @@ from urllib.error import HTTPError
 from urllib.request import urlopen
 
 import gallery
-from test_gallery import make_gallery
+from .test_gallery import make_gallery
 
 
 def make_pack(root):
@@ -47,8 +47,8 @@ class PersonalPacksTests(unittest.TestCase):
         self.addCleanup(patcher.stop)
 
     def cli(self, *args, success=True):
-        result = subprocess.run([sys.executable, "-B", "gallery.py", *args], cwd=self.root,
-                                capture_output=True, text=True)
+        result = subprocess.run([sys.executable, "-X", "utf8", "-B", "gallery.py", *args],
+                                cwd=self.root, capture_output=True, encoding="utf-8")
         self.assertEqual(result.returncode == 0, success, result.stderr)
 
     def test_public_gallery_never_includes_local_packs(self):
@@ -151,6 +151,19 @@ class PersonalPacksTests(unittest.TestCase):
         self.assertEqual(gallery.visual_matches(rows), {})
         with self.assertRaises(ValueError):
             gallery.check(rows, files)
+
+    def test_public_checks_survive_optimized_python(self):
+        rows, _ = gallery.read_catalog()
+        target = self.root / "public.json"
+        for change in ({"discord_id": "123"}, {"scene": True, "tags": [*rows[0]["tags"], "full scene"]}):
+            with self.subTest(change=list(change)):
+                modified = [{**rows[0], **change}, rows[1]]
+                (self.root / "catalog.js").write_text(
+                    "window.REACTIONS = " + json.dumps(modified) + ";", encoding="utf-8")
+                result = subprocess.run([sys.executable, "-B", "-O", "gallery.py", "--json", target],
+                                        cwd=self.root, capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(target.exists())
 
 
 if __name__ == "__main__":

@@ -47,4 +47,4 @@ For a whole folder, a sticker ZIP, or exported Discord emotes, use the [local im
 
 The hamster drawings are by [art by alma (@almarts27)](https://www.instagram.com/almarts27/). Find the artist’s stickers and keychains at [Alma’s shop](https://almaslittlehamster.org/). Goofy Goobers brings together work from many creators. Some sources are reposts or community edits. Artwork belongs to its creators.
 
-[Credits and sources](docs/credits.md) · [Full catalog](tags.csv) · [Gallery guide](docs/guide.md) · [Releases](https://github.com/chickenman112/HamsterReactions/releases)
+[Credits and sources](docs/credits.md) · [Full catalog](tags.csv) · [Gallery guide](docs/guide.md) · [Build and test](docs/guide.md#build-and-test) · [Releases](https://github.com/chickenman112/HamsterReactions/releases)

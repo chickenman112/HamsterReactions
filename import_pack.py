@@ -113,12 +113,17 @@ def words(name):
 def describe(filename, metadata, animated):
     path = PurePosixPath(filename)
     discord = re.fullmatch(r"(.+)__(\d+)", path.stem)
-    stem = discord[1] if discord else path.stem
-    title = label(metadata.get("title") or (stem if discord else words(stem) or stem), "title", 120)
-    category = label(metadata.get("category") or words(path.parent.name) or "Reactions", "category", 60)
-    tags = [stem, words(stem), "animated" if animated else "still"]
+    stem = " ".join((discord[1] if discord else path.stem).split())
+    spaced = words(stem)
+    # Expanding camel case can itself exceed a field limit. Shorten only
+    # generated text, so mistakes in metadata.csv still get reported.
+    default_title = stem if discord else spaced or stem
+    default_category = words(path.parent.name) or "Reactions"
+    title = label(metadata.get("title") or default_title[:120], "title", 120)
+    category = label(metadata.get("category") or default_category[:60], "category", 60)
+    tags = [stem[:120], spaced[:120], "animated" if animated else "still"]
     if discord:
-        tags.extend(["discord", discord[2]])
+        tags.extend(["discord", discord[2][:120]])
     tags.extend(metadata.get("tags", "").split("|"))
     tags = list(dict.fromkeys(label(tag, "tag", 120) for tag in tags if tag.strip()))
     if len(tags) > 64:

@@ -4,7 +4,7 @@
 
 Choose **+ My library**, type a name and select your images. **Add collection** opens them in the gallery. Use the title menu to switch collections, or **All together** to search across them.
 
-The browser accepts PNG, JPEG, GIF and WebP. Pick up to 500 images at a time, up to 16 MiB each and 128 MiB in total. Images stay in this browser’s site storage. Removing a collection from **My library** removes that browser copy. Keep your originals.
+The browser accepts PNG, JPEG, GIF and WebP. Pick up to 500 images at a time, up to 16 MiB each and 128 MiB in total. Images stay in this browser’s site storage. Removing a collection from **My library** clears its browser copy, favorites, nicknames and recent picks. Keep your originals.
 
 ## From a folder or ZIP
 
@@ -41,4 +41,6 @@ python gallery.py --json outputs/sleepy-cats.json --collection sleepy-cats --inc
 python iphone_pack.py --include-packs
 ```
 
-Keep the exported JSON and `outputs/iPhone-Reactions-Custom.zip` private. Follow the [phone setup](../iphone/Setup.txt) with the custom ZIP. The default HTML and phone builds always contain only the two built-in public collections.
+Keep the exported JSON and `outputs/iPhone-Reactions-Custom.zip` private. Original image files can retain embedded metadata. Follow the [phone setup](../iphone/Setup.txt) with the custom ZIP.
+
+The optional local Discord catalog has its own flag, `--include-private`. Using it alone creates `iPhone-Reactions-Private.zip`. Combining it with `--include-packs` creates `iPhone-Reactions-Custom-Private.zip`. The default phone pack, standalone HTML and static site contain only the two built-in public collections.

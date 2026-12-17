@@ -1,11 +1,9 @@
-// Run with node test_browser_packs.mjs. All images and browser profiles are disposable.
+// All images and browser profiles are disposable.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import { chromium, webkit } from 'playwright';
 
-const require = createRequire(import.meta.url);
-const { chromium, webkit } = require(require.resolve('playwright', { paths: ['.', '../ChickenNotion'] }));
-const source = readFileSync(new URL('./browser-packs.js', import.meta.url), 'utf8');
+const source = readFileSync(new URL('../web/browser-packs.js', import.meta.url), 'utf8');
 
 // Two solid colors encoded as 9×8 fixtures, in both still and moving versions.
 const samples = {

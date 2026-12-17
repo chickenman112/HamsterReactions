@@ -8,8 +8,8 @@ import zipfile
 from pathlib import Path
 
 import gallery
-from test_gallery import make_gallery
-from test_personal_packs import make_pack
+from .test_gallery import make_gallery
+from .test_personal_packs import make_pack
 
 
 def read_catalog(data):
@@ -38,6 +38,7 @@ class IPhonePackTests(unittest.TestCase):
         self.public = self.root / "outputs/iPhone-Reactions.zip"
         self.private = self.root / "outputs/iPhone-Reactions-Private.zip"
         self.custom = self.root / "outputs/iPhone-Reactions-Custom.zip"
+        self.combined = self.root / "outputs/iPhone-Reactions-Custom-Private.zip"
         self.discord = self.root / "private/discord/catalog.json"
 
     def run_builder(self, *args, success=True):
@@ -56,9 +57,13 @@ class IPhonePackTests(unittest.TestCase):
         self.assertFalse(self.custom.exists())
         private_bytes = self.private.read_bytes()
         self.run_builder("--include-packs")
+        custom_bytes = self.custom.read_bytes()
+        self.assertFalse(self.combined.exists())
+        self.run_builder("--include-packs", "--include-private")
         source = read_catalog((self.root / "catalog.js").read_bytes())
         for path, expected in ((self.public, source), (self.private, source + [self.chicken]),
-                               (self.custom, source + [imported])):
+                               (self.custom, source + [imported]),
+                               (self.combined, source + [self.chicken, imported])):
             with self.subTest(path=path.name), zipfile.ZipFile(path) as archive:
                 self.assertIsNone(archive.testzip())
                 script = (self.root / "iphone/Reactions.js").read_bytes()
@@ -93,11 +98,7 @@ class IPhonePackTests(unittest.TestCase):
                         members.append(member)
                         self.assertEqual(archive.read(member), file.read_bytes())
                 self.assertCountEqual(archive.namelist(), members)
-        self.run_builder("--include-packs", "--include-private")
-        with zipfile.ZipFile(self.custom) as archive:
-            rows = read_catalog(archive.read("picker/catalog.js"))
-            self.assertCountEqual([row["id"] for row in rows],
-                                  [row["id"] for row in source + [self.chicken, imported]])
+        self.assertEqual(self.custom.read_bytes(), custom_bytes)
         self.assertEqual(self.public.read_bytes(), public_bytes)
         self.assertEqual(self.private.read_bytes(), private_bytes)
 
@@ -105,6 +106,7 @@ class IPhonePackTests(unittest.TestCase):
         for args in (["--include-packs"], ["--include-packs", "--include-private"]):
             self.assertIn("No imported collections", self.run_builder(*args, success=False))
             self.assertFalse(self.custom.exists())
+            self.assertFalse(self.combined.exists())
 
     def test_missing_private_input_fails_closed_and_does_not_affect_public_build(self):
         self.discord.unlink()
