@@ -22,6 +22,17 @@ for (const engine of [chromium, webkit]) {
     await page.waitForSelector('.tile');
     assert.equal(await page.inputValue('#query'), 'crying thumbs up');
     assert.equal(await page.locator('.details span').first().textContent(), 'Totally fine');
+    // Character and series tags find the original titles, even without any add-ons.
+    for (const [query, titles] of [
+      ['Twilight Sparkle', ['Lavender pony', 'Sparkle pony']],
+      ['Frylock', ['French fries']],
+      ['Aqua Teen Hunger Force', ['Chicken nugget', 'French fries', 'Little juice box']],
+      ['Che Guevara', ['Red beret']],
+      ['TBH Creature Boykisser', ['White kitten']],
+    ]) {
+      await page.fill('#query', query);
+      assert.deepEqual((await page.locator('.details span').allTextContents()).sort(), titles, query);
+    }
     await page.click('#clear');
     assert.equal(await page.textContent('#total'), '1696');
     assert.equal(await page.locator('#collections a').count(), 3);

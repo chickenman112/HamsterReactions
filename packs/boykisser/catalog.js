@@ -244,7 +244,9 @@ window.REACTION_PACK_ROWS["boykisser"] = [
    "silly cat",
    "sillycat",
    "cat",
-   "full scene"
+   "full scene",
+   "martin scorsese",
+   "absolute cinema meme"
   ],
   "file": "packs/boykisser/media/boykisser-absolute-cinema.png",
   "width": 512,

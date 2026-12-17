@@ -925,7 +925,9 @@ window.REACTION_PACK_ROWS["jacks"] = [
    "wojak",
    "wojack",
    "feels guy",
-   "feelsguy"
+   "feelsguy",
+   "jay gatsby",
+   "the great gatsby"
   ],
   "file": "packs/jacks/media/jacks-cheers.png",
   "width": 512,

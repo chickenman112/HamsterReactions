@@ -65,7 +65,9 @@ python gallery.py --json catalog.json
 
 ## Maintaining search
 
-Open [the visual review](review.html) in a local checkout to see TBH matches, other character families, uncertain cases and suggested Hamster search terms. The review uses the existing PNGs and catalog IDs. Filter by category or confidence and select **Save filtered CSV** to take a list of candidates. These notes do not change the searchable tags.
+Try searching for **Twilight Sparkle** to find *Lavender pony* and *Sparkle pony*, or **Aqua Teen Hunger Force** to find *French fries*, *Little juice box* and *Chicken nugget*. Character and series tags keep the original titles intact. Shared Goobers are searchable by character even without the corresponding pack.
+
+Open [the visual review](review.html) in a local checkout to see the evidence for selected tags and the remaining possible matches. Filter by category or confidence and select **Save filtered CSV** to export a list. Search uses the catalog tags, so adding a review note alone leaves search results unchanged.
 
 The website, downloadable gallery and phone pack use [reaction-search.js](../reaction-search.js). When you add your own collection, the [importer](import.md) supplies its name and search data. No gallery code changes are needed.
 

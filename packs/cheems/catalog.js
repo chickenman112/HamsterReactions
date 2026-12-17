@@ -392,7 +392,9 @@ window.REACTION_PACK_ROWS["cheems"] = [
    "chad",
    "flex",
    "power",
-   "💪"
+   "💪",
+   "swole doge",
+   "buff doge"
   ],
   "file": "packs/cheems/media/cheems-buff-cheems.png",
   "width": 512,
@@ -417,7 +419,9 @@ window.REACTION_PACK_ROWS["cheems"] = [
    "profit",
    "gains",
    "investing",
-   "📈"
+   "📈",
+   "meme man",
+   "stonks meme"
   ],
   "file": "packs/cheems/media/cheems-stonks.png",
   "width": 512,
@@ -2588,7 +2592,8 @@ window.REACTION_PACK_ROWS["cheems"] = [
    "doge",
    "buddies",
    "bro",
-   "🤜🤛"
+   "🤜🤛",
+   "kabosu"
   ],
   "file": "packs/cheems/media/cheems-lets-be-friends.png",
   "width": 512,
@@ -2868,7 +2873,12 @@ window.REACTION_PACK_ROWS["cheems"] = [
    "played myself",
    "green hair",
    "clowning",
-   "🤡"
+   "🤡",
+   "the joker",
+   "dc comics",
+   "dc",
+   "arthur fleck",
+   "joker 2019"
   ],
   "file": "packs/cheems/media/cheems-clown-makeup.png",
   "width": 512,

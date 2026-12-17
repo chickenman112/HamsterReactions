@@ -3482,7 +3482,9 @@ window.REACTION_PACK_ROWS["tbh"] = [
    "yippie",
    "creature",
    "transparent",
-   "cutout"
+   "cutout",
+   "stan marsh",
+   "south park"
   ],
   "file": "packs/tbh/media/tbh-bundled-up.png",
   "width": 512,

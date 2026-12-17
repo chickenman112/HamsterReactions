@@ -30,8 +30,8 @@
   code { font-size:12px; overflow-wrap:anywhere }
 </style>
 <h1>Reaction review</h1>
-<p>All 1,003 Goobers were checked against the original 228 examples. A recognizable character can still fit the collection. The notes below leave the gallery, favorites and original credits unchanged.</p>
-<p>For Hamsters, the proposed search terms describe visual references. They do not establish what an artist intended. Open a picture for the full PNG or follow its source to check the context.</p>
+<p>All 1,003 Goobers were checked against the original 228 examples. Recognizable characters stay in Goobers, even when they also appear in a pack.</p>
+<p>Search the gallery by a character or series, or use the original title. Tags describe visual references. Possible matches are here for review. Open a picture for the full PNG or follow its source for context.</p>
 <nav aria-label="Review groups"></nav>
 <div class="filters">
   <input type="search" placeholder="Search names, IDs or notes" aria-label="Search review">
@@ -58,12 +58,12 @@
 'use strict';
 const $ = selector => document.querySelector(selector);
 const images = new Map(window.REACTIONS.map(row => [row.id,row]));
-const shared = new Set(window.REACTION_PACKS.find(pack => pack.id === 'tbh').shared);
 const notes = window.REACTION_REVIEW.map(note => {
   const row = images.get(note.id);
   const reference = row.tags.includes('examples');
-  const scope = note.names ? {user:'Identified in review', strong:'Strong match', possible:'Possible match'}[note.confidence]
-    : shared.has(row.id) ? 'Shared with TBH' : note.kind === 'tbh' ? 'Alternate version' : 'Goobers';
+  const packs = window.REACTION_PACKS.filter(pack => pack.shared.includes(row.id));
+  const scope = note.names ? {user:'Tagged · Identified in review', strong:'Tagged · Strong match', possible:'Possible match'}[note.confidence]
+    : packs.length ? 'Shared with ' + packs.map(pack => pack.name).join(' + ') : note.kind === 'tbh' ? 'Alternate version' : 'Goobers';
   return {...note, row, scope, reference, family:note.family || row.category, label:note.names?.join(' · ') || note.family};
 });
 const groups = {
@@ -121,7 +121,7 @@ function render() {
   }));
 }
 $('#csv').onclick = () => {
-  const fields = [['ID','Current title','Review group','Suggested names or family','Note','Reason','Source','File'],
+  const fields = [['ID','Current title','Review group','Names or family','Note','Reason','Source','File'],
     ...filtered.map(n => [n.id,n.row.title,groups[n.kind],n.label,n.scope,n.reason,n.row.source,n.row.file])];
   const csv = fields.map(values => values.map(value => '"' + value.replaceAll('"','""') + '"').join(',')).join('\r\n');
   const link = document.createElement('a');
