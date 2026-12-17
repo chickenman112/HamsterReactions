@@ -28,9 +28,18 @@ const ReactionSearch = (() => {
   // Personal data lives outside catalog rows, thumbnails and portable exports.
   function preferences(key) {
     let saved = new Map();
-    try {
-      if (key) saved = new Map(Object.entries(JSON.parse(localStorage.getItem(key) || '{}')));
-    } catch { /* Continue in memory if storage is unavailable or corrupted. */ }
+    let previous = '{}';
+    function refresh() {
+      if (!key) return false;
+      try {
+        const text = localStorage.getItem(key) || '{}';
+        if (text === previous) return false;
+        saved = new Map(Object.entries(JSON.parse(text)));
+        previous = text;
+        return true;
+      } catch { return false; } // Preserve the session if storage is unavailable.
+    }
+    refresh();
     function read(id) {
       const data = saved.get(id);
       const aliases = Array.isArray(data?.aliases) ? data.aliases.filter(x =>
@@ -42,11 +51,15 @@ const ReactionSearch = (() => {
       if (data.aliases.length || data.uses) saved.set(id, data);
       else saved.delete(id);
       try {
-        if (key) localStorage.setItem(key, JSON.stringify(Object.fromEntries(saved)));
+        if (key) {
+          const text = JSON.stringify(Object.fromEntries(saved));
+          localStorage.setItem(key, text);
+          previous = text;
+        }
         return true;
       } catch { return false; }
     }
-    return { read, write };
+    return { read, write, refresh };
   }
 
   function indexText(item) {
@@ -151,7 +164,18 @@ const ReactionSearch = (() => {
       return { rows: results.map(hit => hit.item.row), counts, total };
     }
 
+    // A second gallery tab can edit the same profile between two uses.
+    function refreshPreferences() {
+      if (!prefs.refresh()) return false;
+      for (const [id, item] of byId) {
+        item.prefs = prefs.read(id);
+        indexText(item);
+      }
+      return true;
+    }
+
     function aliasChange(id, text, adding) {
+      refreshPreferences();
       const item = byId.get(id);
       if (!item) return { ok: false, message: 'Reaction unavailable.' };
       const alias = text.trim().replace(/\s+/g, ' ');
@@ -174,6 +198,7 @@ const ReactionSearch = (() => {
     }
 
     function use(id) {
+      refreshPreferences();
       const item = byId.get(id);
       if (!item) return;
       item.prefs.uses++;
@@ -217,7 +242,7 @@ const ReactionSearch = (() => {
     }
 
     return {
-      categories, collections, collectionNames: names, find, similar, use,
+      categories, collections, collectionNames: names, find, similar, use, refreshPreferences,
       aliases: id => [...(byId.get(id)?.prefs.aliases ?? [])],
       addAlias: (id, text) => aliasChange(id, text, true),
       removeAlias: (id, text) => aliasChange(id, text, false),
