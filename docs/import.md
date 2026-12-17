@@ -1,5 +1,7 @@
 # Add a reaction collection
 
+For an existing public pack, use **My library → Public packs**. The [public pack guide](guide.md#optional-public-packs) covers previews, pack downloads and iPhone builds. The personal importers below create separate local collections.
+
 ## In the browser
 
 Choose **+ My library**, type a name and select your images. **Add collection** opens them in the gallery. Use the title menu to switch collections, or **All together** to search across them.
@@ -42,5 +44,16 @@ python iphone_pack.py --include-packs
 ```
 
 Keep the exported JSON and `outputs/iPhone-Reactions-Custom.zip` private. Original image files can retain embedded metadata. Follow the [phone setup](../iphone/Setup.txt) with the custom ZIP.
+
+## Maintaining a public pack
+
+Use [TBH Creature](../packs/tbh/catalog.js) as the format example. Pick an unused lowercase collection ID such as `sleepy-cats`. Keep the catalog and reviewed PNGs together under `packs/sleepy-cats/`.
+
+1. Save each static PNG under `media/` with a stable name such as `sleepy-cats-yawn.png`. Use the same ID without the extension in its record. If a drawing already exists in the core gallery, reference its ID in `shared` instead of duplicating it.
+2. In `catalog.js`, assign a JSON array to `window.REACTION_PACK_ROWS["sleepy-cats"]`. Each row needs `id`, `title`, `category`, at least four distinct `tags`, a root-relative gallery `file` path, `width`, `height`, an HTTPS `source` and a `credit`. Identify the uploader or listing when the artist is unknown.
+3. Add the collection's `id`, `name`, `description`, `cover`, `shared` list and total `count` to [packs/index.js](../packs/index.js). The count includes shared drawings. Use one of the pack's own PNGs for the cover.
+4. Run `python gallery.py --check`, then build and test a fresh site following the [gallery guide](guide.md#build-and-test). Inspect the pack visually for near duplicates and lookalikes. The automatic duplicate check compares file bytes.
+
+The public site builder only includes registered packs. Importing into My library or running `import_pack.py` never registers a public pack.
 
 The optional local Discord catalog has its own flag, `--include-private`. Using it alone creates `iPhone-Reactions-Private.zip`. Combining it with `--include-packs` creates `iPhone-Reactions-Custom-Private.zip`. The default phone pack, standalone HTML and static site contain only the two built-in public collections.

@@ -124,6 +124,9 @@ try {
       await page.selectOption('#collection', slug);
       assert.equal(await page.locator('#collection option:checked').textContent(), title);
       assert.equal(await page.locator('#label').textContent(), title);
+      const size = await page.evaluate(key => window.REACTIONS
+        .filter(row => row.collection === key || row.alsoIn?.includes(key)).length, slug);
+      assert.equal(await page.innerText('#count'), size.toLocaleString('en-US') + (size === 1 ? ' reaction' : ' reactions'));
       assert.ok((await page.locator('.tile').first().getAttribute('aria-label')).endsWith(' · ' + title));
     }
     for (const width of [320, 375, 390, 430]) {
@@ -143,9 +146,18 @@ try {
       assert.equal((await page.locator('.title').first().innerText()).toLowerCase(), 'ok');
     }
     await page.fill('#query', '');
-    [firstId, secondId] = await page.locator('.tile img').evaluateAll(imgs =>
-      imgs.slice(0, 2).map(img => img.src.split('/').pop().slice(0, -4)));
-    await page.locator('.tile').first().tap();
+    // Check an optional image through the same copy, import, alias and favorites flow.
+    const addon = await page.evaluate(() => window.REACTIONS.find(row => row.publicPack));
+    if (addon) {
+      firstId = addon.id;
+      secondId = await page.evaluate(() => window.REACTIONS.find(row => !row.publicPack).id);
+      await page.selectOption('#collection', addon.collection);
+      await page.fill('#query', addon.title);
+    } else {
+      [firstId, secondId] = await page.locator('.tile img').evaluateAll(imgs =>
+        imgs.slice(0, 2).map(img => img.src.split('/').pop().slice(0, -4)));
+    }
+    await page.locator(`.tile:has(img[src="media/${firstId}.png"])`).tap();
     await page.getByText(/Copied PNG/).waitFor();
     assert.equal(copies[0], join(folder, 'media', firstId + '.png'));
     incoming = JSON.stringify({schemaVersion: 1, favorites: [secondId], recent: [secondId],

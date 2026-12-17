@@ -109,11 +109,12 @@
   }
   function more() {
     const page = document.createDocumentFragment();
+    const selected = $('collection').value;
     for (const row of results.slice(shown, shown + 36)) {
       const tile = document.createElement('button');
       tile.className = 'tile';
       tile.setAttribute('aria-label', (row.animation ? 'Preview ' : 'Copy ') + row.title +
-        ' · ' + search.collectionNames[row.collection]);
+        ' · ' + search.collectionNames[selected === 'all' ? row.collection : selected]);
       const img = new Image();
       img.alt = '';
       img.loading = 'lazy';

@@ -38,7 +38,7 @@ class ImportTests(unittest.TestCase):
         self.root = Path(temp.name).resolve()
         self.project = self.root / "gallery"
         self.project.mkdir()
-        for name in ("gallery.py", "import_pack.py"):
+        for name in ("gallery.py", "public_packs.py", "import_pack.py"):
             shutil.copyfile(gallery.ROOT / name, self.project / name)
         root = patch.object(gallery, "ROOT", self.project)
         root.start()

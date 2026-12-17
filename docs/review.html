@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reaction review · Goobers and Hamsters</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:0 auto; max-width:1400px; padding:clamp(14px,3vw,42px); background:#fffdf9; color:#242638; font:15px/1.45 "Segoe UI",system-ui,sans-serif }
+  h1,h2 { line-height:1.1; letter-spacing:-.03em; margin:0 }
+  h1 { font-size:clamp(28px,4vw,42px) }
+  h2 { font-size:18px }
+  p { max-width:80ch; margin:10px 0 }
+  a { color:#99264e; text-underline-offset:3px }
+  nav,.filters,footer { display:flex; gap:8px; flex-wrap:wrap; align-items:center }
+  nav { margin:22px 0 12px }
+  button,select,input { max-width:100%; font:inherit; background:white; border:1px solid #dfdbe0; color:inherit; border-radius:12px; padding:9px 13px }
+  button,select { cursor:pointer }
+  button[aria-pressed="true"] { background:#ffe2ec; color:#962144; border-color:#edafc4; font-weight:600 }
+  .filters { padding:8px 0 14px }
+  input { flex:1; min-width:180px }
+  #summary { margin:6px 0 14px; color:#565568 }
+  #gallery { display:grid; gap:14px; grid-template-columns:repeat(auto-fill,minmax(min(258px,100%),1fr)) }
+  article { padding:14px; background:white; border-radius:17px; border:1px solid #e9e4e4; display:flex; flex-direction:column; gap:8px; min-width:0 }
+  article > a { display:block; background:#f3f0fb; border-radius:11px }
+  img { width:100%; height:158px; display:block; object-fit:contain; padding:6px }
+  article p { font-size:14px; margin:0 }
+  strong { color:#92244f; font-size:14px }
+  small { color:#626073; font-size:13px }
+  footer { margin-top:auto; padding-top:7px; border-top:1px solid #efe9e9; justify-content:space-between; font-size:13px }
+  code { font-size:12px; overflow-wrap:anywhere }
+</style>
+<h1>Reaction review</h1>
+<p>All 1,003 Goobers were checked against the original 228 examples. A recognizable character can still fit the collection. The notes below leave the gallery, favorites and original credits unchanged.</p>
+<p>For Hamsters, the proposed search terms describe visual references. They do not establish what an artist intended. Open a picture for the full PNG or follow its source to check the context.</p>
+<nav aria-label="Review groups"></nav>
+<div class="filters">
+  <input type="search" placeholder="Search names, IDs or notes" aria-label="Search review">
+  <select id="family" aria-label="Family or category"></select>
+  <select id="scope" aria-label="Scope"></select>
+  <button id="csv">Save filtered CSV</button>
+</div>
+<p id="summary" role="status"></p>
+<main id="gallery"></main>
+<template>
+  <article>
+    <a target="_blank" rel="noopener"><img loading="lazy" alt=""></a>
+    <small></small>
+    <h2></h2>
+    <strong></strong>
+    <p></p>
+    <footer><code></code><a target="_blank" rel="noopener">Source ↗</a></footer>
+  </article>
+</template>
+<script src="../catalog.js"></script>
+<script src="../packs/index.js"></script>
+<script src="review-notes.js"></script>
+<script>
+'use strict';
+const $ = selector => document.querySelector(selector);
+const images = new Map(window.REACTIONS.map(row => [row.id,row]));
+const shared = new Set(window.REACTION_PACKS.find(pack => pack.id === 'tbh').shared);
+const notes = window.REACTION_REVIEW.map(note => {
+  const row = images.get(note.id);
+  const reference = row.tags.includes('examples');
+  const scope = note.names ? {user:'Identified in review', strong:'Strong match', possible:'Possible match'}[note.confidence]
+    : shared.has(row.id) ? 'Shared with TBH' : note.kind === 'tbh' ? 'Alternate version' : 'Goobers';
+  return {...note, row, scope, reference, family:note.family || row.category, label:note.names?.join(' · ') || note.family};
+});
+const groups = {
+  tbh:'TBH in Goobers', other:'Other character families', maybe:'Uncertain Goobers', hamster:'Hamster search terms'
+};
+let current, filtered;
+for (const [key, title] of Object.entries(groups)) {
+  const button = document.createElement('button');
+  button.dataset.key = key;
+  button.textContent = title + ' · ' + notes.filter(note => note.kind === key).length;
+  button.onclick = () => { location.hash = key; };
+  $('nav').append(button);
+}
+function choose(key) {
+  current = notes.filter(note => note.kind === key);
+  for (const button of document.querySelectorAll('nav button')) {
+    button.setAttribute('aria-pressed', button.dataset.key === key);
+  }
+  $('input').value = '';
+  for (const [field, title] of [['family',key === 'hamster' ? 'All categories' : 'All families'],['scope','All notes']]) {
+    const select = $('#' + field);
+    select.replaceChildren(new Option(title,''));
+    for (const value of [...new Set(current.map(item => item[field]))].sort()) select.add(new Option(value,value));
+    if (field === 'scope' && key !== 'hamster') select.add(new Option('Original examples only','examples'));
+    select.hidden = select.options.length <= 2;
+  }
+  render();
+}
+function render() {
+  const terms = $('input').value.toLowerCase().split(/\s+/);
+  const scope = $('#scope').value, family = $('#family').value;
+  filtered = current.filter(note => {
+    const words = [note.id, note.row.title, note.label, note.reason, note.scope].join(' ').toLowerCase();
+    return (!family || note.family === family) &&
+      (!scope || (scope === 'examples' ? note.reference : note.scope === scope)) &&
+      terms.every(term => words.includes(term));
+  });
+  $('#summary').textContent = filtered.length + ' of ' + current.length + ' notes';
+  $('#gallery').replaceChildren(...filtered.map(note => {
+    const {row} = note;
+    const card = $('template').content.firstElementChild.cloneNode(true);
+    const img = card.querySelector('img');
+    img.src = '../' + row.file;
+    img.alt = row.title;
+    card.querySelector('a').href = img.src;
+    card.querySelector('small').textContent = [note.scope, row.category, note.reference ? 'Original example' : ''].filter(Boolean).join(' · ');
+    card.querySelector('h2').textContent = row.title;
+    card.querySelector('strong').textContent = note.label;
+    card.querySelector('p').textContent = note.reason;
+    card.querySelector('code').textContent = row.id;
+    const source = card.querySelector('footer a');
+    if (row.source) source.href = row.source;
+    else source.replaceWith(row.credit || '');
+    return card;
+  }));
+}
+$('#csv').onclick = () => {
+  const fields = [['ID','Current title','Review group','Suggested names or family','Note','Reason','Source','File'],
+    ...filtered.map(n => [n.id,n.row.title,groups[n.kind],n.label,n.scope,n.reason,n.row.source,n.row.file])];
+  const csv = fields.map(values => values.map(value => '"' + value.replaceAll('"','""') + '"').join(',')).join('\r\n');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));
+  link.download = 'reaction-review.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+};
+for (const input of document.querySelectorAll('input,select')) input.oninput = render;
+function route() {
+  const group = location.hash.slice(1);
+  choose(Object.hasOwn(groups,group) ? group : 'tbh');
+}
+window.addEventListener('hashchange',route);
+route();
+</script>
+</html>

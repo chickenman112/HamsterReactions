@@ -17,6 +17,7 @@ from urllib.error import HTTPError
 from urllib.request import urlopen
 
 import gallery
+from .test_public_packs import make_packs
 
 
 @cache
@@ -29,10 +30,12 @@ def public_examples():
 
 def make_gallery(root):
     """Two public examples plus a fictional animated emote."""
-    for filename in ("gallery.py", "index.html", gallery.STYLE, *gallery.SCRIPTS):
+    for filename in ("gallery.py", "public_packs.py", "index.html", gallery.STYLE, *gallery.SCRIPTS):
         destination = root / filename
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(gallery.ROOT / filename, destination)
+    (root / "packs").mkdir()
+    (root / "packs/index.js").write_text("window.REACTION_PACKS = [];", encoding="utf-8")
     public = public_examples()
     (root / "catalog.js").write_text("window.REACTIONS = " + json.dumps(public) + ";", encoding="utf-8")
     (root / gallery.VISUALS).write_text(gallery.visual_script(
@@ -94,6 +97,63 @@ class PrivateGalleryTests(unittest.TestCase):
         (site / "stale.txt").touch()
         self.cli("--site", site, success=False)
         self.assertTrue((site / "stale.txt").is_file())
+
+    def test_optional_downloads_are_scoped_and_keep_shared_ids(self):
+        core, _ = gallery.read_catalog()
+        shared = core[0]["id"]
+        make_packs(self.root, shared)
+        target = self.root / "selection.json"
+        self.cli("--json", target)
+        self.assertEqual(len(json.loads(target.read_text(encoding="utf-8"))), 2)
+        self.cli("--json", target, "--collection", "tbh")
+        rows = json.loads(target.read_text(encoding="utf-8"))
+        self.assertEqual({r["id"] for r in rows}, {shared, "tbh-grin"})
+        self.assertTrue(all(r["collection"] == "tbh" for r in rows))
+        self.cli("--json", target, "--public-pack", "tbh", "--public-pack", "cheems")
+        rows = json.loads(target.read_text(encoding="utf-8"))
+        self.assertEqual(len(rows), 4)
+        self.assertEqual(rows[0]["alsoIn"], ["tbh"])
+        self.assertEqual(rows[0]["collection"], "goobers")
+        self.cli("--portable", "combined.html", "--public-pack", "tbh", "--public-pack", "cheems")
+        combined = (self.root / "combined.html").read_text(encoding="utf-8")
+        self.assertIn("cheems-grin", combined)
+        self.assertNotIn("Chkn_Test", combined)
+        self.assertNotIn('<script src=', combined)
+        self.cli("--json", target, "--public-pack", "chickens", success=False)
+        self.cli("--json", target, "--public-pack", "tbh", "--public-pack", "tbh", success=False)
+        self.cli("--portable", "mix.html", "--collection", "tbh", "--public-pack", "cheems", success=False)
+        self.cli("--portable", "core.html")
+        self.assertNotIn("tbh-grin", (self.root / "core.html").read_text(encoding="utf-8"))
+
+    def test_public_site_and_local_downloads_use_only_approved_files(self):
+        core, files = gallery.read_catalog()
+        packs, _ = make_packs(self.root, core[0]["id"])
+        cover = self.root / "docs/cover.png"
+        cover.parent.mkdir()
+        shutil.copyfile(self.root / core[0]["file"], cover)
+        (self.root / "packs/tbh/media/unused.png").write_bytes(b"unlisted")
+        site = self.root / "build/site"
+        self.cli("--site", site)
+        self.assertFalse((site / "packs/tbh/media/unused.png").exists())
+        data = (site / "packs/tbh/offline.html").read_bytes()
+        self.assertIn(b"tbh-grin", data)
+        self.assertNotIn(b"cheems-grin", data)
+        self.assertNotIn(b"Chkn_Test", data)
+        self.assertNotIn(b'<script src=', data)
+        with patch.object(http.server, "ThreadingHTTPServer") as listener, patch("threading.Timer"):
+            gallery.serve(core, files)
+        handler = listener.call_args.args[1]
+        with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            base = f"http://127.0.0.1:{server.server_port}/"
+            try:
+                for path in ("packs/index.js", "packs/tbh/catalog.js", packs[0]["cover"], "packs/tbh/offline.html"):
+                    with urlopen(base + path) as response:
+                        self.assertEqual(response.read(), (site / path).read_bytes())
+                with self.assertRaises(HTTPError):
+                    urlopen(base + "packs/tbh/media/unused.png")
+            finally:
+                server.shutdown()
 
     def test_only_explicit_json_handoff_adds_private_emotes(self):
         target = self.root / "catalog.json"

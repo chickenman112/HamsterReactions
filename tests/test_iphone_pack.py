@@ -10,6 +10,7 @@ from pathlib import Path
 import gallery
 from .test_gallery import make_gallery
 from .test_personal_packs import make_pack
+from .test_public_packs import make_packs
 
 
 def read_catalog(data):
@@ -107,6 +108,52 @@ class IPhonePackTests(unittest.TestCase):
             self.assertIn("No imported collections", self.run_builder(*args, success=False))
             self.assertFalse(self.custom.exists())
             self.assertFalse(self.combined.exists())
+
+    def test_public_addons_keep_shared_media_and_personal_data_separate(self):
+        core = read_catalog((self.root / "catalog.js").read_bytes())
+        shared = core[0]["id"]
+        packs, additions = make_packs(self.root, shared)
+        names = {pack["id"]: pack["name"] for pack in packs}
+        self.run_builder()
+        original = self.public.read_bytes()
+        for selection in (["tbh"], ["cheems"], ["tbh", "cheems"]):
+            with self.subTest(selection=selection):
+                args = [arg for slug in selection for arg in ("--public-pack", slug)]
+                self.run_builder(*args)
+                suffix = "+".join(sorted(selection))
+                path = self.root / f"outputs/iPhone-Reactions-Packs-{suffix}.zip"
+                with zipfile.ZipFile(path) as archive:
+                    rows = read_catalog(archive.read("picker/catalog.js"))
+                    by_id = {row["id"]: row for row in rows}
+                    self.assertEqual(len(rows), len(core) + len(selection))
+                    self.assertEqual(by_id[shared].get("alsoIn", []), ["tbh"] if "tbh" in selection else [])
+                    media = [p for p in archive.namelist() if p.startswith("picker/media/")]
+                    self.assertCountEqual(media, ["picker/" + row["file"] for row in rows])
+                    for slug in selection:
+                        src = additions[slug][0]
+                        row = by_id[src["id"]]
+                        self.assertEqual(row["collection"], slug)
+                        self.assertEqual(row["collectionName"], names[slug])
+                        self.assertTrue(row["publicPack"])
+                        for field in ("source", "credit", "tags"):
+                            self.assertEqual(row[field], src[field])
+                        self.assertEqual(archive.read("picker/" + row["file"]),
+                                         (self.root / src["file"]).read_bytes())
+                self.assertEqual(self.public.read_bytes(), original)
+        self.run_builder("--public-pack", "tbh", "--include-private")
+        path = self.root / "outputs/iPhone-Reactions-Packs-tbh-Private.zip"
+        with zipfile.ZipFile(path) as archive:
+            rows = read_catalog(archive.read("picker/catalog.js"))
+            self.assertEqual(rows[-1]["id"], self.chicken["id"])
+            self.assertNotIn("credit", rows[-1])
+
+    def test_invalid_public_selection_fails_before_writing(self):
+        shared = read_catalog((self.root / "catalog.js").read_bytes())[0]["id"]
+        make_packs(self.root, shared)
+        for args in (["tbh", "tbh"], ["unknown"], ["chickens"], ["../private"]):
+            with self.subTest(args=args):
+                self.run_builder(*(arg for slug in args for arg in ("--public-pack", slug)), success=False)
+        self.assertFalse(list(self.root.rglob("*.zip")))
 
     def test_missing_private_input_fails_closed_and_does_not_affect_public_build(self):
         self.discord.unlink()

@@ -29,6 +29,12 @@ Search **1,003 Goofy Goobers** and **693 hamster reactions** by mood, gesture, o
 - **Get the right version.** Switch between transparent and original PNGs. Open **…** for similar expressions, tags, credits, and downloads.
 - **Make it yours.** Star a favorite or give it a nickname like `me after finals`. Your most-used reactions win ties in search.
 
+### Optional public packs
+
+Goofy Goobers and Hamsters are the two default collections. Open **My library → Public packs** to preview **TBH Creature** (176 reactions) or **Cheems** (128). Choose **Add** to include a pack in search and **All together**. Removing it keeps your favorites and nicknames for next time.
+
+With both packs enabled you get 1,947 distinct reactions. The 53 TBH drawings already in Goobers appear in both collections and count once in combined results. You can also [save one pack offline or make a combined desktop or iPhone picker](docs/guide.md#optional-public-packs).
+
 ### Add your own reactions
 
 Open **+ My library**, name a collection, and select PNG, JPEG, GIF, or WebP files. Your images stay in this browser on this device. Keep the original files in case you clear site data. For animated images, copy a still PNG or download the animation from the preview.

@@ -15,6 +15,14 @@ Each pair has a PNG in `transparent/` and its opaque counterpart in `originals/`
 - Search `original only` for drawings kept intact because cutting them out could lose fine details or leave open outlines.
 - `tags.csv` includes titles, tags, both paths, series, source links and credits. `catalog.js` holds the gallery data and image dimensions. Rows without a collection field are hamsters. A true `scene` flag means there is a single shared PNG. The `preserve` field identifies original-only drawings.
 
+## Optional packs
+
+**TBH Creature** includes 123 new drawings and 53 shared Goobers. New images come from [SigStick](https://www.sigstick.com/pack/9KOBItjr9rZG2CWhX3QM-autism-creature-%E2%86%92-%40premiuss) (106), fStik (7), [Sticker Collection](https://sticker-collection.com/TbhCreatureStickers/4888661?culture=en) (7) and Emoji.gg (3). See [the TBH catalog](../packs/tbh/catalog.js) for each source and credit.
+
+**Cheems** includes 128 images from [Stickers.wiki](https://stickers.wiki/telegram/cheemsbysoyceciliasilva/) (58), [Stickers Cloud](https://stickers.cloud/en/pack/cheems-4) (39), [SigStick](https://www.sigstick.com/pack/CjqqvqrXkjJJswoj5G5E-cmon-cheems) (25) and Emoji.gg (6). See [the Cheems catalog](../packs/cheems/catalog.js).
+
+Each new reaction uses a single static PNG in both viewing modes. Transparent images preserve their source transparency. Shared drawings keep their existing variants, credits and IDs. Source pages can be community reposts. Listing a source does not establish authorship or redistribution rights.
+
 ## Goofy Goobers
 
 The four supplied images and 28 individual drawings from the supplied collage come first. The next 196 tiles follow the order of the second reference sheet. Some variants use similar poses with different crops, captions or edits. The artwork comes from many sources. “Goofy Goobers” describes the collection.

@@ -119,7 +119,8 @@ const ReactionSearch = (() => {
       const collection = row.collection || 'hamsters';
       const tags = new Set([row.category, ...row.tags].map(tagKey));
       const sections = categories.filter(name => tags.has(keys.get(name)));
-      const base = normalize([row.title, row.category, names[collection], ...row.tags].join(' '));
+      const base = normalize([row.title, row.category, names[collection],
+        ...(row.alsoIn || []).map(key => names[key]), ...row.tags].join(' '));
       const item = { row, tags, sections, base, title: normalize(row.title), prefs: prefs.read(row.id),
         mood: tagKey(row.category) };
       indexText(item);
@@ -132,6 +133,10 @@ const ReactionSearch = (() => {
     groups.all = [];
     for (let i = 0; i < length; i++) {
       for (const key of collections) if (groups[key][i]) groups.all.push(groups[key][i]);
+    }
+    // A shared drawing keeps one favorite, usage history and place in All together.
+    for (const item of groups.all) {
+      for (const key of item.row.alsoIn || []) groups[key]?.push(item);
     }
 
     function find({ collection = 'goobers', query = '', tags = [], category = '', ids, motion = 'all' } = {}) {
@@ -147,6 +152,7 @@ const ReactionSearch = (() => {
       const results = [];
       let total = 0;
       for (const item of groups[collection] || []) {
+        if (collection === 'all' && !ids && item.row.previewOnly) continue;
         if ((ids && !ids.has(item.row.id)) || !allows(item.row, motion) ||
             !selected.every(tag => item.tags.has(tag))) continue;
         // A personal name like "sheet two" is still usable. Explicit tag

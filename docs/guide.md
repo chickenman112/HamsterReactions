@@ -8,13 +8,32 @@ You can also open **index.html** directly to browse or download. Browsers can re
 
 - Press **/** to search. Try `sad`, `frown`, `single tear`, `ugly cry`, `sad sunglasses`, `no thoughts`, `thumbs up`, `forest fire` or an emoji like 😭. Terms combine to narrow the results.
 - Exact titles come first, followed by your exact aliases, tags and partial matches. Try `ok` in **All together**. When two results match equally well, the one you copy, download or drag more often comes first the next time the grid refreshes.
-- Open **… → Personal aliases** to give a reaction a phrase like `me after finals`. Press **Enter** or **Add**. Click its **×** to remove it. Aliases and use counts stay in this browser for the current gallery address. Use **My library → Save for iPhone** to export aliases for the two built-in collections.
+- Open **… → Personal aliases** to give a reaction a phrase like `me after finals`. Press **Enter** or **Add**. Click its **×** to remove it. Aliases and use counts stay in this browser for the current gallery address. Use **My library → Save for iPhone** to export aliases for the default collections and enabled public packs.
 - **Similar reactions** shows up to six choices across collections, based on appearance and mood. Select one to preview it and use **Back to original** to return. If the gallery has animations, **Any motion** lets you narrow the grid and suggestions to **Still** or **Animated**.
 - Click an image to copy it as a PNG. Paste into chat with **Ctrl+V**. You can also drag the image or press **Enter** in search to copy the first result.
 - Use **…** for a larger view, clickable tags, the source or supplied-image credit and a download. Toggle **Dark preview** to inspect an edge before copying.
 - Switch between **Transparent** and **Original** from the gallery or the preview. The choice follows you through search, copy, drag and download. A star saves the reaction for both versions. Favorites and display preferences stay in this browser on this device, scoped to the local file or server address.
 
 **Examples** shows the 228 selections from the two reference sheets. Search `sheet one` for the first 32 drawings or `sheet two` for the next 196. You can add other terms, such as `sheet one cat` or `sheet two sad`. Try `crying thumbs up`, `sparkly eyes`, `heart hands`, `smug cat` and `middle finger`. Each reaction has one primary category and multiple overlapping tags.
+
+## Optional public packs
+
+Use **My library → Public packs** or **Change collection → Browse public packs**. The default gallery loads only a small list of available packs. Opening My library loads their covers. A pack's catalog loads when you preview or enable it.
+
+- **Preview** opens the pack without adding it to All together. Append `#tbh` or `#cheems` to the gallery address to share that view. For a specific search, try `#tbh?q=headphones` or `#cheems?q=bonk`.
+- **Add** remembers your choice for this browser and gallery address. **Remove** hides the pack and keeps its saved preferences. A shared drawing retains one ID, so starring it in TBH also stars it in Goobers.
+- **Offline gallery** on each pack card downloads a self-contained HTML file for just that pack. Use the site or **Open gallery.cmd** for this link. When opening a checkout directly as `index.html`, use the build commands below instead.
+
+The standard offline downloads stay at 1,696 reactions. A standalone file contains the chosen collections and does not fetch new packs. Run the following commands from the checkout for custom downloads.
+
+```powershell
+python gallery.py --collection tbh --portable outputs/TBH-Creature.html
+python gallery.py --collection cheems --portable outputs/Cheems.html
+python gallery.py --public-pack tbh --public-pack cheems --portable outputs/Reaction-Gallery-Packs-cheems+tbh.html
+python iphone_pack.py --public-pack tbh --public-pack cheems
+```
+
+Use one `--public-pack` argument for just one addition. Keep the original two collections in the iPhone picker and choose the same packs when transferring favorites. The two-pack ZIP is `outputs/iPhone-Reactions-Packs-cheems+tbh.zip`.
 
 ## Portable galleries
 
@@ -41,13 +60,15 @@ python gallery.py --json catalog.json
 
 ## Maintaining search
 
+Open [the visual review](review.html) in a local checkout to see TBH matches, other character families, uncertain cases and suggested Hamster search terms. The review uses the existing PNGs and catalog IDs. Filter by category or confidence and select **Save filtered CSV** to take a list of candidates. These notes do not change the searchable tags.
+
 The website, downloadable gallery and phone pack use [reaction-search.js](../reaction-search.js). When you add your own collection, the [importer](import.md) supplies its name and search data. No gallery code changes are needed.
 
 After changing built-in art, run `python visual_matches.py` with Pillow installed to refresh [visual-matches.js](../visual-matches.js). Matching uses PNG silhouettes, edges and colors. Search also uses shared tags and moods. The gallery needs no image-processing dependencies at runtime.
 
 ## Build and test
 
-The gallery uses plain HTML, CSS and JavaScript in [index.html](../index.html) and [web/](../web/). Run these commands from the repository root with Python 3.10+ and Pillow installed. Only Goofy Goobers and Hamsters belong in the public builds.
+The gallery uses plain HTML, CSS and JavaScript in [index.html](../index.html) and [web/](../web/). Run these commands from the repository root with Python 3.10+ and Pillow installed. The [public pack registry](../packs/index.js) is separate from private folder and browser imports.
 
 ```sh
 python -m unittest
@@ -56,9 +77,9 @@ python gallery.py --refresh
 python iphone_pack.py
 ```
 
-For GitHub Pages or another static host, publish only the contents of `work/site`, including `.nojekyll`. The builder checks the catalog and copies just the web files, cover and listed PNGs. Choose a new destination each time so files from earlier builds cannot slip in.
+For GitHub Pages or another static host, the intended site is the contents of `work/site`, including `.nojekyll`. The builder checks the catalogs, copies only listed assets and creates each pack's `offline.html`. Choose a new destination each time so files from earlier builds cannot slip in.
 
-The two release attachments are `outputs/Reaction-Gallery.html` and `outputs/iPhone-Reactions.zip`. Keep the rest of `outputs/` local. Never upload a whole checkout or output directory.
+The default release attachments are `outputs/Reaction-Gallery.html` and `outputs/iPhone-Reactions.zip`. Keep personal and private exports local. Never upload a whole checkout or output directory.
 
 ### Browser tests
 
@@ -68,6 +89,7 @@ Use Node.js and npm to run the [tests](../tests/) in disposable Chromium and Web
 npm ci
 npx playwright install chromium webkit
 npm test
+npm run test:public -- work/site
 npm run test:gallery -- outputs/Reaction-Gallery.html
 python -m zipfile -e outputs/iPhone-Reactions.zip work/iphone-check
 npm run test:iphone -- work/iphone-check

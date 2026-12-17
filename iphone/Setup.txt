@@ -43,14 +43,24 @@ the saved file. Each receiving app handles images differently.
 Bring your gallery preferences to iPhone
 
 In the gallery where you saved your favorites, open My library and choose
-Save for iPhone. This exports your picks for Goofy Goobers and Hamsters.
+Save for iPhone. This exports your picks from the public collections.
 Transfer reaction-preferences.json privately to Files. In the picker,
 choose Sync > Import from Files, tap Done and select the file. This replaces
 favorites and aliases and adds recent picks after your phone's own picks.
 Repeat when your preferences change. No account or notebook is required.
 
-The preferences file contains no images. Collections added in the browser
-stay in that browser. To use your own images on the phone, import them
+The preferences file contains no images. A pick shows up when its image
+is in your phone's ZIP. The standard ZIP includes Goofy Goobers and Hamsters.
+To add TBH Creature and Cheems, run this command in the project folder
+
+   python iphone_pack.py --public-pack tbh --public-pack cheems
+
+Use outputs/iPhone-Reactions-Packs-cheems+tbh.zip and point the Reactions
+bookmark to its unzipped picker folder. For one extra pack, keep only its
+--public-pack option. A shared picture uses one file and one favorite.
+
+Personal collections added in the browser stay in that browser.
+To use your own images on the phone, import them
 with the desktop importer in the project README and run this command in
 the project folder
 

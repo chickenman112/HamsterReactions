@@ -8,9 +8,11 @@ import zipfile
 import gallery
 
 
-def picker_catalog(include_private=False, include_packs=False):
+def picker_catalog(include_private=False, include_packs=False, public_packs=()):
     public, files = gallery.read_catalog()
     gallery.check(public, files)
+    if public_packs:
+        public = gallery.public_selection(public, public_packs)
     private = []
     if include_private:
         private, _ = gallery.read_private(public)
@@ -35,7 +37,7 @@ def picker_catalog(include_private=False, include_packs=False):
         # Each gallery reader verifies all source paths and file signatures.
         # Preserve public credits and omit private source paths and credits.
         if index < len(public):
-            for field in ("source", "credit", "artist", "creator"):
+            for field in ("source", "credit", "artist", "creator", "collectionName", "publicPack", "alsoIn"):
                 if field in row:
                     item[field] = row[field]
         else:
@@ -73,9 +75,12 @@ def write_picker(archive, catalog, media):
         archive.write(path, "picker/" + name, compress_type=zipfile.ZIP_STORED)
 
 
-def build(include_private=False, include_packs=False):
-    catalog, media = picker_catalog(include_private, include_packs)
-    suffix = ("-Custom" if include_packs else "") + ("-Private" if include_private else "")
+def build(include_private=False, include_packs=False, public_packs=()):
+    catalog, media = picker_catalog(include_private, include_packs, public_packs)
+    # Only registered slugs reach the filename. Keep official selections separate
+    # from both the default download and builds containing personal collections.
+    suffix = "-Packs-" + "+".join(sorted(public_packs)) if public_packs else ""
+    suffix += ("-Custom" if include_packs else "") + ("-Private" if include_private else "")
     target = gallery.ROOT / "outputs" / f"iPhone-Reactions{suffix}.zip"
     if target.resolve() != target:
         raise ValueError("The iPhone pack must stay in the project's outputs directory")
@@ -88,6 +93,9 @@ def build(include_private=False, include_packs=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--public-pack", action="append", default=[], metavar="KEY",
+                        help="Add an optional public pack alongside Goobers and Hamsters. "
+                             "Repeat for more packs, e.g. --public-pack tbh --public-pack cheems.")
     parser.add_argument("--include-private", action="store_true",
                         help="Make a separate private pack including the reviewed Discord emotes.")
     parser.add_argument("--include-packs", action="store_true",
@@ -95,6 +103,6 @@ if __name__ == "__main__":
                              "With --include-private, write iPhone-Reactions-Custom-Private.zip.")
     args = parser.parse_args()
     try:
-        build(args.include_private, args.include_packs)
+        build(args.include_private, args.include_packs, args.public_pack)
     except (OSError, AssertionError, KeyError, TypeError, ValueError) as error:
         parser.error(str(error) or "Invalid gallery. Run python gallery.py --check for details.")

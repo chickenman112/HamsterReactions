@@ -302,6 +302,24 @@ html:has(dialog[open]) { overflow:hidden }
 .brand h1 span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
 .brand .logo,.collection .logo { flex:none }
 #collections { max-height:65vh; overflow:auto }
+.browse-packs { width:100%; padding:12px; justify-content:flex-start; color:var(--pink); border-top:1px solid var(--line); border-radius:0 0 12px 12px }
+#public-packs { border-bottom:1px solid var(--line); margin:16px 0 18px; padding-bottom:16px }
+#library h3 { margin:0; font-size:16px }
+#personal-title { margin-top:16px !important }
+#pack-cards { display:grid; gap:10px; margin-top:12px }
+.public-card { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px 6px; background:white; padding:13px 14px 9px; border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow) }
+.public-card > a { display:grid; grid-template-columns:44px 1fr; align-items:center; column-gap:10px; text-decoration:none }
+.public-card img { width:44px; height:44px; object-fit:contain; grid-row:span 2 }
+.public-card span { font-size:13px; color:var(--muted) }
+.public-card > span,.public-card > div { grid-column:1 / -1 }
+.public-card > div { display:flex; gap:18px }
+.public-card > div a { display:inline-flex; align-items:center; min-height:34px; font-size:14px; text-decoration:none; color:var(--pink); font-weight:600 }
+.public-card a:hover { text-decoration:underline }
+.public-card button,#pack-banner button { min-height:36px; padding-inline:13px; background:var(--blush); color:var(--pink); font-size:14px; border-radius:11px }
+.public-card button[data-added="true"] { background:#f3f0f9; color:var(--muted) }
+.public-card button:hover,#pack-banner button:hover { color:white; background:var(--pink) }
+#pack-banner { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:16px; padding:10px 14px; font-size:14px; border-radius:16px; border:1px solid var(--line); background:white }
+#pack-status:empty { display:none }
 .collection { overflow-wrap:anywhere }
 .category span:first-of-type { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 @media(max-width:1080px) {

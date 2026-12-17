@@ -6,6 +6,7 @@ import base64
 import csv
 import hashlib
 import http.server
+import io
 import json
 import mimetypes
 import re
@@ -20,13 +21,15 @@ from copy import deepcopy
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import public_packs
+
 ROOT = Path(__file__).resolve().parent
 BOOKMARK = ROOT / "outputs" / "Reaction-Gallery.html"
 VISUALS = "visual-matches.js"
 SEARCH = "reaction-search.js"
 STYLE = "web/gallery.css"
-SCRIPTS = (SEARCH, "web/browser-packs.js", "web/profile.js", "web/gallery.js")
-WEB_FILES = ("index.html", STYLE, "catalog.js", VISUALS, *SCRIPTS)
+SCRIPTS = (SEARCH, "web/browser-packs.js", "web/public-packs.js", "web/profile.js", "web/gallery.js")
+WEB_FILES = ("index.html", STYLE, "catalog.js", VISUALS, "packs/index.js", *SCRIPTS)
 PUBLIC = ("goobers", "hamsters")
 PUBLIC_FIELDS = {
     "id", "title", "category", "collection", "file", "width", "height", "tags",
@@ -95,6 +98,29 @@ def versions(row):
         yield row["original"]
 
 
+def public_selection(core_rows, slugs, *, standalone=False, packs=None):
+    """Join reviewed add-ons by ID. A single-pack export keeps its shared art."""
+    index = {item["id"]: item for item in public_packs.read_index(ROOT)}
+    if len(set(slugs)) != len(slugs) or not set(slugs) <= index.keys():
+        raise ValueError("Choose each available public pack at most once")
+    if standalone and len(slugs) != 1:
+        raise ValueError("A standalone gallery needs one public pack")
+    if packs is None:
+        packs, _ = public_packs.load(ROOT, core_rows)
+    by_id = {row["id"]: row for row in core_rows}
+    selected = {} if standalone else by_id.copy()
+    for slug in slugs:
+        info = index[slug]
+        selected.update((row["id"], row) for row in packs[slug])
+        for key in info["shared"]:
+            if standalone:
+                selected[key] = dict(by_id[key], collection=slug, collectionName=info["name"], publicPack=True)
+            else:
+                row = selected[key]
+                selected[key] = dict(row, alsoIn=[*row.get("alsoIn", []), slug])
+    return list(selected.values())
+
+
 def validate_pack_slug(slug):
     """Collection keys are also folder names and JS object keys."""
     if (not isinstance(slug, str) or len(slug) > 40
@@ -103,6 +129,9 @@ def validate_pack_slug(slug):
             or slug.startswith("local-")
             or re.fullmatch(r"con|prn|aux|nul|com[1-9]|lpt[1-9]", slug)):
         raise ValueError(f"Invalid or reserved pack name: {slug!r}")
+    if (ROOT / "packs/index.js").is_file() and any(
+            slug == pack["id"] for pack in public_packs.read_index(ROOT)):
+        raise ValueError(f"Reserved public pack name: {slug!r}")
     return slug
 
 
@@ -265,7 +294,7 @@ def visual_script(matches):
     return "window.REACTION_VISUALS = " + data + ";"
 
 
-def check(rows, files):
+def check(rows, files, *, check_packs=False):
     # GitHub and direct file opens can use the raw index, not just filtered exports.
     public_ids = {row["id"] for row in rows}
     for key, pairs in public_visual_index().items():
@@ -306,6 +335,10 @@ def check(rows, files):
             for p in (ROOT / d).rglob("*.png")}
     if disk != files:
         raise ValueError(f"Public image folders and catalog differ on {len(disk ^ files)} files")
+    if check_packs:
+        packs, _ = public_packs.load(ROOT, rows, core_hashes=seen)
+        for slug, additions in packs.items():
+            print(f"{slug}: {len(additions)} new public reactions")
     scenes = sum("full scene" in r["tags"] for r in rows)
     originals = sum("original only" in r["tags"] for r in rows)
     print(f"{len(rows)} reactions, {len(files)} PNGs, {scenes} full scenes, {originals} original only")
@@ -316,17 +349,21 @@ def build_site(rows, files, target):
     """Create a fresh static site from the public catalog and its assets."""
     if target.exists():
         raise FileExistsError(f"Choose a new folder to avoid publishing stale files: {target}")
-    check(rows, files)
+    check(rows, files, check_packs=True)
+    packs, pack_files = public_packs.load(ROOT, rows)
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=target.parent) as temp:
         site = Path(temp) / "site"
-        for name in sorted(files | set(WEB_FILES) | {"docs/cover.png"}):
+        for name in sorted(files | pack_files | set(WEB_FILES) | {"docs/cover.png"}):
             source = ROOT / name
             if source.resolve() != source:
                 raise ValueError(f"Unexpected redirected site file: {name}")
             destination = site / name
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, destination)
+        for slug in packs:
+            export(public_selection(rows, [slug], standalone=True, packs=packs),
+                   site / "packs" / slug / "offline.html")
         (site / ".nojekyll").touch()
         site.rename(target)
     print(f"Built public site in {target}")
@@ -340,6 +377,7 @@ def write_html(rows, fp):
         raise ValueError("The gallery template needs its stylesheet and catalog")
     css = (ROOT / STYLE).read_text(encoding="utf-8")
     before = before.replace(style, f"<style>\n{css}</style>")
+    after = after.replace('<script src="packs/index.js"></script>', '')
     # Keep the downloaded gallery independent of all neighboring files.
     for filename in (VISUALS, *SCRIPTS):
         script = (visual_script(visual_matches(rows)) if filename == VISUALS
@@ -348,9 +386,17 @@ def write_html(rows, fp):
         if tag not in after:
             raise ValueError(f"Missing script in gallery template: {filename}")
         after = after.replace(tag, "<script>" + script + "</script>")
+    # Never trust a publicPack flag supplied by an import or an arbitrary caller.
+    slugs = list(dict.fromkeys(r["collection"] for r in rows if r.get("publicPack")))
+    approved = {}
+    if slugs:
+        core, _ = read_catalog()
+        standalone = all(row.get("publicPack") for row in rows)
+        approved = {row["id"]: row for row in public_selection(core, slugs, standalone=standalone)}
     fp.write(before + "<script>window.REACTIONS = [\n")
     for i, source in enumerate(rows):
-        validate_public_row(source)
+        if approved.get(source["id"]) != source:
+            validate_public_row(source)
         row = deepcopy(source)
         for asset in versions(row):
             png = (ROOT / asset["file"]).read_bytes()
@@ -366,6 +412,7 @@ def atomic_output(target, *, binary=False):
     """Write beside the destination and replace it only after a successful close."""
     target.parent.mkdir(exist_ok=True, parents=True)
     temp = tempfile.NamedTemporaryFile(mode="w+b" if binary else "w", encoding=None if binary else "utf-8",
+                                      newline=None if binary else "\n",
                                       dir=target.parent, prefix=".gallery-", suffix=".tmp", delete=False)
     pending = Path(temp.name)
     try:
@@ -433,7 +480,7 @@ fi
     print("Enabled local gallery refresh after Git updates.")
 
 
-def gallery_handler(files, private, public=()):
+def gallery_handler(files, private, public=(), downloads=None):
     allowed = files | {"tags.csv", *WEB_FILES}
     # Do not write private rows into catalog.js or embed them in index.html.
     extra = {}
@@ -456,13 +503,23 @@ def gallery_handler(files, private, public=()):
                 self.send_error(403)
                 return
             name = urlsplit(self.path).path.removeprefix("/") or "index.html"
+            if downloads and name in downloads:
+                stream = io.StringIO()
+                write_html(downloads[name], stream)
+                data = stream.getvalue().encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+                return
             if name not in allowed:
                 self.send_error(404)
                 return
             path = ROOT / name
             suffix = extra.get(name, b"")
             private_asset = suffix or name.startswith("private/")
-            if private_asset and (path.resolve() != path or not path.is_file()):
+            if (private_asset or name.startswith("packs/")) and (path.resolve() != path or not path.is_file()):
                 self.send_error(404)
                 return
             self.send_response(200)
@@ -488,9 +545,12 @@ def gallery_handler(files, private, public=()):
 
 
 def serve(rows, files):
+    official, public_media = public_packs.load(ROOT, rows)
+    downloads = {f"packs/{slug}/offline.html": public_selection(rows, [slug], standalone=True, packs=official)
+                 for slug in official}
     private, media = read_private(rows)
-    packs, pack_media = read_packs(rows + private)
-    Handler = gallery_handler(files | media | pack_media, private + packs, rows)
+    packs, pack_media = read_packs(rows + private + [r for group in official.values() for r in group])
+    Handler = gallery_handler(files | media | pack_media | public_media, private + packs, rows, downloads)
     # A stable local origin keeps the same favorites across launches.
     try:
         listener = http.server.ThreadingHTTPServer(("127.0.0.1", 41827), Handler)
@@ -523,7 +583,9 @@ if __name__ == "__main__":
     parser.add_argument("--include-packs", action="store_true",
                         help="include installed local packs in --check or --json")
     parser.add_argument("--collection", default="all", metavar="KEY",
-                        help="all, hamsters, goobers, or an explicitly included local collection for --json")
+                        help="all, hamsters, goobers, a public pack, or a local collection for --json")
+    parser.add_argument("--public-pack", action="append", default=[], metavar="KEY",
+                        help="add a reviewed pack to the core --portable or --json export (repeatable)")
     args = parser.parse_args()
     if args.include_private and not (args.check or args.json):
         parser.error("--include-private requires --check or --json")
@@ -531,9 +593,18 @@ if __name__ == "__main__":
         parser.error("--include-packs requires --check or --json")
     if args.collection == "chickens" and not (args.json and args.include_private):
         parser.error("Chickens requires --json with --include-private")
-    if args.collection not in ("all", "chickens", *PUBLIC) and not (args.json and args.include_packs):
+    official = {item["id"] for item in public_packs.read_index(ROOT)}
+    if args.public_pack and (args.collection != "all" or not (args.portable or args.json)):
+        parser.error("--public-pack requires a combined --portable or --json export")
+    if args.collection not in ("all", "chickens", *PUBLIC, *official) and not (args.json and args.include_packs):
         parser.error("local packs require --json with --include-packs")
     rows, files = read_catalog()
+    if args.collection in official or args.public_pack:
+        try:
+            rows = public_selection(rows, args.public_pack or [args.collection],
+                                    standalone=args.collection in official)
+        except ValueError as error:
+            parser.error(str(error))
     if args.include_private and args.json:
         rows.extend(read_private(rows)[0])
     if args.include_packs and args.json:
@@ -545,7 +616,7 @@ if __name__ == "__main__":
         if not rows:
             parser.error("no reactions found for that collection")
     if args.check:
-        check(rows, files)
+        check(rows, files, check_packs=True)
         if args.include_private:
             read_private(rows)
         if args.include_packs:
