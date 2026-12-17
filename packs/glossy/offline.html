@@ -91,10 +91,14 @@ kbd { border:1px solid var(--line); background:#faf9f6; border-radius:6px; font:
 #saved[aria-pressed="true"] #saved-count { background:white }
 .star[aria-pressed="true"] svg, #saved[aria-pressed="true"] svg { fill:currentColor; color:var(--pink) }
 main.shell { display:grid; grid-template-columns:clamp(166px,14.4vw,212px) minmax(0,1fr); gap:clamp(22px,3vw,54px); padding-block:26px 48px; align-items:start }
-nav { position:sticky; top:calc(var(--top) + 20px); max-height:calc(100dvh - var(--top) - 40px); overflow:auto; padding:4px; margin:-4px; scrollbar-width:thin }
+.sidebar { --credit-height:44px; position:sticky; top:calc(var(--top) + 20px); max-height:calc(100dvh - var(--top) - 40px); overflow:auto; padding:4px; margin:-4px; scrollbar-width:thin }
+.site-credit { display:flex; align-items:center; gap:6px; padding:12px 0 0 12px; height:var(--credit-height); font-size:12px; color:var(--muted); white-space:nowrap }
+.site-credit a { display:inline-flex; align-items:center; gap:4px; min-height:32px; text-decoration:none }
+.site-credit a:is(:hover,:focus-visible) { text-decoration:underline }
+.site-credit svg { width:18px; height:18px; stroke:black; stroke-width:1 }
 nav h2 { font:700 12px/1.5 "Segoe UI",system-ui,sans-serif; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; margin:9px 12px 15px }
 #categories { display:flex; flex-direction:column; gap:3px }
-.category { display:flex; flex-shrink:0; justify-content:flex-start; gap:11px; padding:0 12px; height:clamp(33px,calc((100dvh - var(--top) - 86px) / var(--rows, 14) - 3px),43px); font-size:15px; line-height:1.15; border-radius:12px; text-align:left; color:#414353 }
+.category { display:flex; flex-shrink:0; justify-content:flex-start; gap:11px; padding:0 12px; height:clamp(33px,calc((100dvh - var(--top) - 87px - var(--credit-height)) / var(--rows, 14) - 3px),43px); font-size:15px; line-height:1.15; border-radius:12px; text-align:left; color:#414353 }
 .category .count { margin-left:auto; font-weight:500; color:var(--muted) }
 .category svg { width:19px; height:19px }
 .category:hover { background:#f4f0ef }
@@ -222,8 +226,11 @@ html:has(dialog[open]) { overflow:hidden }
 }
 @media (max-width:960px) {
   :root { --top:82px }
-  main.shell { display:block; padding-top:12px }
-  nav { position:static; margin:0 -4px 12px; overflow:visible; max-height:none }
+  main.shell { display:flex; flex-direction:column; align-items:stretch; gap:0; padding-top:12px }
+  .sidebar { display:contents }
+  .site-credit { order:1; justify-content:center; padding:20px 0 0; height:auto }
+  .site-credit a { min-height:44px }
+  nav { margin:0 -4px 12px; padding:4px }
   nav h2 { display:none }
   #categories { flex-direction:row; overflow:auto; gap:5px; scrollbar-width:thin; padding:5px 4px; margin:-5px -4px }
   .category { background:#f4f1ee; font-size:14px; height:36px; gap:6px; padding-inline:12px }
@@ -442,10 +449,28 @@ html:has(dialog[open]) { overflow:hidden }
   </div>
 </header>
 <main class="shell">
-  <nav aria-label="Filter by category">
-    <h2>Browse</h2>
-    <div id="categories"></div>
-  </nav>
+  <div class="sidebar">
+    <nav aria-label="Filter by category">
+      <h2>Browse</h2>
+      <div id="categories"></div>
+    </nav>
+    <footer class="site-credit">
+      <a href="https://six061.com/" target="_blank" rel="noopener noreferrer">
+        <svg aria-hidden="true" viewBox="0 0 32 32" stroke="black" stroke-width="1">
+          <ellipse cx="16" cy="7" rx="2.6" ry="5" fill="#ed001a"/>
+          <circle cx="16" cy="18" r="11" fill="white"/>
+          <g fill="black" stroke="none">
+            <circle cx="10.6" cy="14" r="1.85"/>
+            <circle cx="21.4" cy="14" r="1.85"/>
+            <path d="M16 17 20.4 21.4 16 25.8 11.6 21.4Z" stroke="#ffd000" stroke-width="1.6" stroke-linejoin="miter"/>
+          </g>
+        </svg>
+        Site by Alex Lu
+      </a>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/chickenman112" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </footer>
+  </div>
   <section aria-labelledby="view">
     <div id="pack-banner" hidden>
       <span role="status"></span>
