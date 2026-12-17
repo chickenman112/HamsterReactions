@@ -57,6 +57,17 @@ const ReactionLibrary = (() => {
       form.hidden = true;
     }
     const packs = await PublicPacks.open(window.REACTIONS || []);
+    if (packs.info.size) {
+      $('library-jumps').hidden = false;
+      for (const button of $('library-jumps').children) {
+        button.onclick = () => {
+          const heading = $(button.dataset.target);
+          heading.tabIndex = -1;
+          heading.focus({preventScroll:true});
+          heading.scrollIntoView({block:'start'});
+        };
+      }
+    }
     $('library-button').onclick = () => {
       packs.showCards();
       dialog.showModal();

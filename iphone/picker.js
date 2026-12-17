@@ -25,6 +25,11 @@
       rows.find(row => row.collection === name && !row.scene);
     $('portraits').append(image((portrait || rows.find(row => row.collection === name)).file));
   }
+  if (search.collections.length === 1) {
+    const [name] = search.collections;
+    document.querySelector('.collection').hidden = true;
+    document.querySelector('h1').textContent = document.title = search.collectionNames[name];
+  }
 
   function tell(text) {
     const toast = $('toast');

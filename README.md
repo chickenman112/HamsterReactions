@@ -31,9 +31,21 @@ Search **1,003 Goofy Goobers** and **693 hamster reactions** by mood, gesture, o
 
 ### Optional public packs
 
-Goofy Goobers and Hamsters are the two default collections. Open **My library → Public packs** to preview **TBH Creature** (176 reactions) or **Cheems** (128). Choose **Add** to include a pack in search and **All together**. Removing it keeps your favorites and nicknames for next time.
+Goofy Goobers and Hamsters are the two defaults. Open **My library → Public packs** to preview any pack. Choose **Add** to include it in search and **All together**. Removing it keeps your favorites and nicknames for next time.
 
-With both packs enabled you get 1,947 distinct reactions. The 53 TBH drawings already in Goobers appear in both collections and count once in combined results. You can also [save one pack offline or make a combined desktop or iPhone picker](docs/guide.md#optional-public-packs).
+| Pack | Reactions | Already in Goobers |
+| --- | ---: | ---: |
+| TBH Creature | 176 | 53 |
+| Cheems | 128 | 0 |
+| Flork of Cows | 173 | 53 |
+| Boykisser | 131 | 4 |
+| Jack Pack | 43 | 2 |
+| Panda Head · 熊猫头 | 90 | 0 |
+| Glossy 3D Yellow Emojis | 36 | 0 |
+
+With every pack enabled you get **2,361 distinct reactions**. A shared drawing can appear in several collections while keeping one favorite, nickname and place in combined results.
+
+Each pack works on its own. Open the downloaded HTML to browse just that pack or select the same file in **My library** in the main offline gallery to add it. See [desktop and iPhone downloads](docs/guide.md#optional-public-packs).
 
 ### Add your own reactions
 

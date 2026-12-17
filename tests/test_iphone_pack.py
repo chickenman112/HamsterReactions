@@ -10,7 +10,7 @@ from pathlib import Path
 import gallery
 from .test_gallery import make_gallery
 from .test_personal_packs import make_pack
-from .test_public_packs import make_packs
+from .test_public_packs import make_packs, write_index
 
 
 def read_catalog(data):
@@ -153,6 +153,53 @@ class IPhonePackTests(unittest.TestCase):
         for args in (["tbh", "tbh"], ["unknown"], ["chickens"], ["../private"]):
             with self.subTest(args=args):
                 self.run_builder(*(arg for slug in args for arg in ("--public-pack", slug)), success=False)
+        self.assertFalse(list(self.root.rglob("*.zip")))
+
+    def test_single_collection_exports_only_the_selected_public_rows(self):
+        core = read_catalog((self.root / "catalog.js").read_bytes())
+        shared = core[0]
+        _, additions = make_packs(self.root, shared["id"])
+        self.run_builder()
+        self.run_builder("--public-pack", "tbh")
+        combined = self.root / "outputs/iPhone-Reactions-Packs-tbh.zip"
+        originals = {path: path.read_bytes() for path in (self.public, combined)}
+        for slug, expected in (("tbh", [*additions["tbh"], shared]), ("cheems", additions["cheems"]),
+                               ("goobers", [core[0]]), ("hamsters", [core[1]])):
+            with self.subTest(slug=slug):
+                self.run_builder("--collection", slug)
+                path = self.root / f"outputs/iPhone-Reactions-Only-{slug}.zip"
+                with zipfile.ZipFile(path) as archive:
+                    rows = read_catalog(archive.read("picker/catalog.js"))
+                    self.assertEqual({row["collection"] for row in rows}, {slug})
+                    self.assertCountEqual([row["id"] for row in rows], [src["id"] for src in expected])
+                    media = [p for p in archive.namelist() if p.startswith("picker/media/")]
+                    self.assertCountEqual(media, [f"picker/media/{src['id']}.png" for src in expected])
+                    for row in rows:
+                        src = next(r for r in expected if r["id"] == row["id"])
+                        self.assertEqual(archive.read("picker/" + row["file"]), (self.root / src["file"]).read_bytes())
+                        self.assertEqual(row["source"], src["source"])
+                        self.assertNotIn("alsoIn", row)
+        for path, data in originals.items():
+            self.assertEqual(path.read_bytes(), data)
+
+    def test_shared_picture_is_stored_once_across_multiple_addons(self):
+        shared = read_catalog((self.root / "catalog.js").read_bytes())[0]["id"]
+        packs, _ = make_packs(self.root, shared)
+        packs[1].update(shared=[shared], count=2)
+        write_index(self.root, packs)
+        self.run_builder("--public-pack", "tbh", "--public-pack", "cheems")
+        with zipfile.ZipFile(self.root / "outputs/iPhone-Reactions-Packs-cheems+tbh.zip") as archive:
+            rows = read_catalog(archive.read("picker/catalog.js"))
+            self.assertEqual([row["alsoIn"] for row in rows if row["id"] == shared], [["tbh", "cheems"]])
+            self.assertEqual(archive.namelist().count(f"picker/media/{shared}.png"), 1)
+
+    def test_single_collection_rejects_unknown_or_mixed_sources(self):
+        shared = read_catalog((self.root / "catalog.js").read_bytes())[0]["id"]
+        make_packs(self.root, shared)
+        for args in (["tbh", "--include-private"], ["tbh", "--include-packs"],
+                     ["tbh", "--public-pack", "cheems"], ["unknown"], ["chickens"], ["../private"], [""]):
+            with self.subTest(args=args):
+                self.run_builder("--collection", *args, success=False)
         self.assertFalse(list(self.root.rglob("*.zip")))
 
     def test_missing_private_input_fails_closed_and_does_not_affect_public_build(self):

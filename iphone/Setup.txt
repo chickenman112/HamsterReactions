@@ -59,6 +59,14 @@ Use outputs/iPhone-Reactions-Packs-cheems+tbh.zip and point the Reactions
 bookmark to its unzipped picker folder. For one extra pack, keep only its
 --public-pack option. A shared picture uses one file and one favorite.
 
+For a smaller ZIP with just one collection, run this command instead
+
+   python iphone_pack.py --collection tbh
+
+Use outputs/iPhone-Reactions-Only-tbh.zip. Replace tbh with cheems,
+hamsters, goobers or another public pack ID to choose a different collection.
+Use the same preferences file to bring over favorites and nicknames.
+
 Personal collections added in the browser stay in that browser.
 To use your own images on the phone, import them
 with the desktop importer in the project README and run this command in

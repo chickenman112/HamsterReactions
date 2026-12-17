@@ -21,7 +21,15 @@ Each pair has a PNG in `transparent/` and its opaque counterpart in `originals/`
 
 **Cheems** includes 128 images from [Stickers.wiki](https://stickers.wiki/telegram/cheemsbysoyceciliasilva/) (58), [Stickers Cloud](https://stickers.cloud/en/pack/cheems-4) (39), [SigStick](https://www.sigstick.com/pack/CjqqvqrXkjJJswoj5G5E-cmon-cheems) (25) and Emoji.gg (6). See [the Cheems catalog](../packs/cheems/catalog.js).
 
-Each new reaction uses a single static PNG in both viewing modes. Transparent images preserve their source transparency. Shared drawings keep their existing variants, credits and IDs. Source pages can be community reposts. Listing a source does not establish authorship or redistribution rights.
+| Additional pack | New PNGs | Shared | Source listings |
+| --- | ---: | ---: | --- |
+| [Flork of Cows](../packs/flork/catalog.js) | 120 | 53 | [Stickers.wiki](https://stickers.wiki/telegram/itzflork/) and [SigStick](https://www.sigstick.com/pack/n6adYQ44Xxw9okwzTLde-florkofcows) |
+| [Boykisser](../packs/boykisser/catalog.js) | 127 | 4 | [fStik](https://fstik.app/stickerSet/boykisserpicpack_by_fStikBot), [SigStick](https://www.sigstick.com/pack/B9YtyKBW53HQudpSNLjT-boy-kisser-2.0), Stickers.wiki and Emoji.gg |
+| [Jack Pack](../packs/jacks/catalog.js) | 41 | 2 | [Stickers.wiki](https://stickers.wiki/telegram/wojakface/), MemeGenScript, Emoji.gg and [Imgflip](https://imgflip.com/memetemplate/650710550/Soyjak) |
+| [Panda Head](../packs/panda/catalog.js) | 90 | 0 | [fStik](https://fstik.app/stickerSet/chinese_panda_reaction_by_fStikBot) and [SigStick](https://www.sigstick.com/pack/nKWuQOMezPd4n5j3avnq) |
+| [Glossy 3D Yellow Emojis](../packs/glossy/catalog.js) | 36 | 0 | [Yellow Boi 3D](https://stickers.wiki/telegram/yellowboi3d/), [Yellow Boi](https://stickers.wiki/telegram/yellowboi/), fStik and [CommunityOne](https://communityone.io/emoji/dramatic-3d-crying-face-1540345208447832115/) |
+
+Each new reaction uses a single static PNG in both viewing modes, including still frames from some animated sources. Transparent images preserve their source transparency. Shared drawings keep their existing variants, credits and IDs. For example, White kitten belongs to Goobers, TBH Creature and Boykisser. The [registry](../packs/index.js) lists every shared ID. Source pages can be community reposts. Listing a source does not establish authorship or redistribution rights.
 
 ## Goofy Goobers
 

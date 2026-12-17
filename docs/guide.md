@@ -24,20 +24,25 @@ Use **My library → Public packs** or **Change collection → Browse public pac
 - **Add** remembers your choice for this browser and gallery address. **Remove** hides the pack and keeps its saved preferences. A shared drawing retains one ID, so starring it in TBH also stars it in Goobers.
 - **Offline gallery** on each pack card downloads a self-contained HTML file for just that pack. Use the site or **Open gallery.cmd** for this link. When opening a checkout directly as `index.html`, use the build commands below instead.
 
-The standard offline downloads stay at 1,696 reactions. A standalone file contains the chosen collections and does not fetch new packs. Run the following commands from the checkout for custom downloads.
+The standard offline downloads stay at 1,696 reactions. Each pack works as a standalone gallery. To combine downloads, open the main offline HTML, choose **My library → Add a public pack**, then select the pack's HTML file. The picker reads the image catalog, checks its SHA-256 digest against this build and stores only the new reactions in the browser. It never runs scripts from the selected file. Choose files from the same release. If you move to another browser or clear its site data, add the files again.
+
+Pack IDs are `tbh`, `cheems`, `flork`, `boykisser`, `jacks`, `panda` and `glossy`. Try `#jacks?q=feels+guy`, `#panda?q=早上好` or `#glossy?q=sobbing`. The Jack Pack and Glossy 3D Yellow Emojis favor different expressions over variations of the same pose. Goobers keeps its crossover drawings as bonuses.
+
+Run the following commands from the checkout for custom downloads.
 
 ```powershell
 python gallery.py --collection tbh --portable outputs/TBH-Creature.html
 python gallery.py --collection cheems --portable outputs/Cheems.html
 python gallery.py --public-pack tbh --public-pack cheems --portable outputs/Reaction-Gallery-Packs-cheems+tbh.html
+python iphone_pack.py --collection tbh
 python iphone_pack.py --public-pack tbh --public-pack cheems
 ```
 
-Use one `--public-pack` argument for just one addition. Keep the original two collections in the iPhone picker and choose the same packs when transferring favorites. The two-pack ZIP is `outputs/iPhone-Reactions-Packs-cheems+tbh.zip`.
+Use `--collection` for one pack by itself. The phone example creates `outputs/iPhone-Reactions-Only-tbh.zip`. Repeat `--public-pack` to add packs to the default pair. The two-addition example creates `outputs/iPhone-Reactions-Packs-cheems+tbh.zip`. To transfer favorites to iPhone, choose a picker containing the same drawings.
 
 ## Portable galleries
 
-Bookmark **`outputs/Reaction-Gallery.html`** in your browser. This standalone file includes every PNG and works offline without the launcher. Keep its path stable so the bookmark and browser-local favorites keep working. Reload an open tab after an update.
+Bookmark **`outputs/Reaction-Gallery.html`** in your browser. This standalone file includes the default Goober and Hamster artwork and works offline without the launcher. Keep its path stable so the bookmark and browser-local favorites keep working. Reload an open tab after an update.
 
 Run `python gallery.py --install-hooks` once per checkout to create the file and enable automatic refreshes after Git commits, merges, checkouts and history rewrites. A pull that updates the checkout uses these same hooks. The installer checks for conflicting hooks and leaves custom hooks alone. The hooks live in the local Git directory. Generated files in `outputs/` stay out of Git.
 

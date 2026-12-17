@@ -7,11 +7,11 @@ const BrowserPacks = (() => {
 
   // One record per collection. An add commits every image together, and a
   // competing tab cannot accidentally replace an existing collection.
-  async function transaction(mode, operation) {
+  async function transaction(mode, operation, database = 'reaction-gallery-packs') {
     let db;
     try {
       db = await new Promise((resolve, reject) => {
-        const request = indexedDB.open('reaction-gallery-packs', 1);
+        const request = indexedDB.open(database, 1);
         request.onupgradeneeded = () => request.result.createObjectStore('packs');
         request.onerror = () => reject(request.error);
         request.onsuccess = () => resolve(request.result);
@@ -185,5 +185,12 @@ const BrowserPacks = (() => {
     return transaction('readwrite', store => store.delete(collection));
   }
 
-  return { list, add, remove };
+  // Keep verified offline downloads apart from user-selected image files.
+  const downloads = 'reaction-gallery-public-v1';
+  const offline = {
+    read: hash => transaction('readonly', store => store.get(hash), downloads),
+    save: (hash, rows) => transaction('readwrite', store => store.put(rows, hash), downloads),
+    remove: hash => transaction('readwrite', store => store.delete(hash), downloads),
+  };
+  return { list, add, remove, offline };
 })();

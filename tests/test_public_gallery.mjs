@@ -27,7 +27,7 @@ for (const engine of [chromium, webkit]) {
     const packs = await page.evaluate(() => window.REACTION_PACKS);
     const tbh = packs.find(p => p.id === 'tbh'), cheems = packs.find(p => p.id === 'cheems');
     assert.ok(tbh.shared.length && cheems.count);
-    assert.equal(requests.filter(path => /\/packs\/(tbh|cheems)\//.test(path)).length, 0);
+    assert.equal(requests.filter(path => /\/packs\/[^/]+\//.test(path)).length, 0);
     await page.click('#switch');
     await page.click('.browse-packs');
     await page.setViewportSize({width:320, height:740});
@@ -64,6 +64,44 @@ for (const engine of [chromium, webkit]) {
     await count(1696 + tbh.count - tbh.shared.length + cheems.count - cheems.shared.length);
     await page.fill('#query', 'my special yippee');
     await count(1);
+    for (const pack of packs.filter(p => p.id !== tbh.id && p.id !== cheems.id)) {
+      await page.click('#library-button');
+      await page.getByRole('button',{name:'Add ' + pack.name,exact:true}).click();
+      await view(pack.id);
+      await count(pack.count);
+      const loaded = await page.evaluate(async id => {
+        const rows = window.REACTION_PACK_ROWS[id];
+        for (const row of rows) {
+          const image = new Image();
+          image.src = row.file;
+          await image.decode();
+          if (row.width !== image.naturalWidth || row.height !== image.naturalHeight) return false;
+        }
+        return true;
+      }, pack.id);
+      assert.ok(loaded, pack.name + ' artwork should load at its recorded size');
+    }
+    await page.goto(url + '#all?q=');
+    await view('all');
+    const combined = 1696 + packs.reduce((n,p) => n + p.count - p.shared.length, 0);
+    await count(combined);
+    for (const pack of packs) {
+      assert.equal(await page.textContent('#collections [href="#' + pack.id + '"] .count'),String(pack.count));
+    }
+    if (packs.some(p => p.id === 'boykisser')) {
+      const shared = page.getByRole('button',{name:'Favorite White kitten',exact:true});
+      await page.fill('#query', 'white kitten');
+      assert.equal(await shared.count(), 1);
+      await shared.click();
+      for (const key of ['goobers','tbh','boykisser','all']) {
+        await page.goto(url + '#' + key + '?q=white+kitten');
+        await view(key);
+        assert.equal(await shared.getAttribute('aria-pressed'), 'true');
+      }
+      await shared.click();
+      await page.goto(url + '#all?q=');
+      await page.waitForFunction(n => document.querySelector('#total').textContent === String(n), combined);
+    }
     await page.click('#library-button');
     const phone = page.waitForEvent('download');
     await page.click('#phone-save');
@@ -73,7 +111,7 @@ for (const engine of [chromium, webkit]) {
     await page.getByRole('button',{name:'Remove TBH Creature'}).click();
     await page.waitForFunction(() => document.querySelector('.brand[data-view="all"]') &&
       !document.querySelector('#collections [href="#tbh"]'));
-    await count(1696 + cheems.count - cheems.shared.length);
+    await count(combined - (tbh.count - tbh.shared.length));
     assert.equal(await page.textContent('#saved-count'), '0');
     await page.click('#library-button');
     await page.getByRole('button',{name:'Add TBH Creature'}).click();
@@ -83,7 +121,7 @@ for (const engine of [chromium, webkit]) {
     await count(1);
     if (site) {
       const offline = await browser.newPage({offline:true});
-      for (const pack of [tbh, cheems]) {
+      for (const pack of packs) {
         await offline.goto(new URL('packs/' + pack.id + '/offline.html', root).href);
         await offline.waitForSelector('.tile');
         assert.equal(await offline.textContent('#total'), String(pack.count));

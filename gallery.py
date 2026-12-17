@@ -336,7 +336,9 @@ def check(rows, files, *, check_packs=False):
     if disk != files:
         raise ValueError(f"Public image folders and catalog differ on {len(disk ^ files)} files")
     if check_packs:
-        packs, _ = public_packs.load(ROOT, rows, core_hashes=seen)
+        packs, pack_files = public_packs.load(ROOT, rows, core_hashes=seen)
+        for name in sorted(pack_files):
+            fingerprint.update(hashlib.sha256((ROOT / name).read_bytes()).digest())
         for slug, additions in packs.items():
             print(f"{slug}: {len(additions)} new public reactions")
     scenes = sum("full scene" in r["tags"] for r in rows)
@@ -369,6 +371,36 @@ def build_site(rows, files, target):
     print(f"Built public site in {target}")
 
 
+def embedded_catalog(rows):
+    """Serialize the downloadable catalog consistently without buffering all the PNGs."""
+    yield "[\n"
+    for i, source in enumerate(rows):
+        row = deepcopy(source)
+        for asset in versions(row):
+            png = (ROOT / asset["file"]).read_bytes()
+            asset["data"] = "data:image/png;base64," + base64.b64encode(png).decode("ascii")
+        if i:
+            yield ",\n"
+        yield json.dumps(row, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    yield "]"
+
+
+def offline_index(core, included):
+    """Pin add-on downloads to the reviewed records and artwork of this build."""
+    available = [p for p in public_packs.read_index(ROOT) if p["id"] not in included]
+    if not available:
+        return []
+    packs, _ = public_packs.load(ROOT, core)
+    for pack in available:
+        subset = public_selection(core, [pack["id"]], standalone=True, packs=packs)
+        digest = hashlib.sha256()
+        for chunk in embedded_catalog(subset):
+            digest.update(chunk.encode("utf-8"))
+        pack["sha256"] = digest.hexdigest()
+        del pack["cover"]  # A portable picker has no neighboring media folder.
+    return available
+
+
 def write_html(rows, fp):
     before, sep, after = (ROOT / "index.html").read_text(encoding="utf-8").partition(
         '<script src="catalog.js"></script>')
@@ -377,7 +409,13 @@ def write_html(rows, fp):
         raise ValueError("The gallery template needs its stylesheet and catalog")
     css = (ROOT / STYLE).read_text(encoding="utf-8")
     before = before.replace(style, f"<style>\n{css}</style>")
-    after = after.replace('<script src="packs/index.js"></script>', '')
+    included = {r.get("collection", "hamsters") for r in rows}
+    index = ""
+    if set(PUBLIC) <= included:
+        available = offline_index(read_catalog()[0], included)
+        data = json.dumps(available, separators=(",", ":")).replace("</", "<\\/")
+        index = "<script>window.OFFLINE_PACKS = " + data + ";</script>"
+    after = after.replace('<script src="packs/index.js"></script>', index)
     # Keep the downloaded gallery independent of all neighboring files.
     for filename in (VISUALS, *SCRIPTS):
         script = (visual_script(visual_matches(rows)) if filename == VISUALS
@@ -393,18 +431,12 @@ def write_html(rows, fp):
         core, _ = read_catalog()
         standalone = all(row.get("publicPack") for row in rows)
         approved = {row["id"]: row for row in public_selection(core, slugs, standalone=standalone)}
-    fp.write(before + "<script>window.REACTIONS = [\n")
-    for i, source in enumerate(rows):
+    for source in rows:
         if approved.get(source["id"]) != source:
             validate_public_row(source)
-        row = deepcopy(source)
-        for asset in versions(row):
-            png = (ROOT / asset["file"]).read_bytes()
-            asset["data"] = "data:image/png;base64," + base64.b64encode(png).decode("ascii")
-        if i:
-            fp.write(",\n")
-        fp.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
-    fp.write("];</script>" + after)
+    fp.write(before + "<script>window.REACTIONS = ")
+    fp.writelines(embedded_catalog(rows))
+    fp.write(";</script>" + after)
 
 
 @contextmanager
@@ -430,7 +462,7 @@ def export(rows, target):
 
 
 def refresh(rows, files):
-    digest = check(rows, files)
+    digest = check(rows, files, check_packs=True)
     stamp = BOOKMARK.with_suffix(".stamp")
 
     def signature():

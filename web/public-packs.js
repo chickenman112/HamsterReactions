@@ -3,7 +3,8 @@
 const PublicPacks = (() => {
   'use strict';
   const key = 'hamster-reactions.public-packs.v1';
-  const info = new Map((window.REACTION_PACKS || []).map(pack => [pack.id, pack]));
+  const offline = Boolean(window.OFFLINE_PACKS);
+  const info = new Map((window.OFFLINE_PACKS || window.REACTION_PACKS || []).map(pack => [pack.id, pack]));
   const $ = id => document.getElementById(id);
   const current = () => location.hash.slice(1).split('?')[0].toLowerCase();
   const packRows = window.REACTION_PACK_ROWS = Object.create(null);
@@ -29,12 +30,61 @@ const PublicPacks = (() => {
     });
   }
 
+  // Read only the serialized array, never render or execute the selected HTML.
+  // Verify the exact text (including image bytes) before parsing or storing it.
+  async function importFile(file) {
+    if (file.size > 128 * 1024 * 1024) throw Error('Choose a single public pack under 128 MB.');
+    if (!globalThis.crypto?.subtle) throw Error('This browser cannot verify a public pack.');
+    const html = await file.text();
+    const marker = '<script>window.REACTIONS = ';
+    const start = html.indexOf(marker);
+    const end = html.indexOf(';<\/script>', start);
+    if (start < 0 || end < 0) throw Error('Choose a standalone reaction pack HTML file.');
+    const raw = html.slice(start + marker.length, end).replaceAll('\r\n', '\n');
+    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+    const hash = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2,'0')).join('');
+    const pack = [...info.values()].find(item => item.sha256 === hash);
+    if (!pack) throw Error('Choose a matching pack from the same gallery release. It may already be built in.');
+    const shared = new Set(pack.shared);
+    const rows = JSON.parse(raw).filter(row => !shared.has(row.id));
+    await BrowserPacks.offline.save(hash, rows);
+    return pack.id;
+  }
+
   async function open(core) {
-    const enabled = selected();
-    const previewId = () => info.has(current()) && !enabled.has(current()) ? current() : '';
+    const enabled = offline ? new Set() : selected();
+    if (offline && info.size) {
+      $('pack-intro').textContent = 'Choose a downloaded gallery HTML file to add its reactions in this browser. Shared drawings count once. Keep the file for other devices.';
+      $('offline-picker').hidden = false;
+      const input = $('offline-file');
+      input.onchange = async () => {
+        if (!input.files.length) return;
+        input.disabled = true;
+        $('pack-status').textContent = 'Checking pack…';
+        try {
+          const slug = await importFile(input.files[0]);
+          history.replaceState(null, '', '#' + slug);
+          location.reload();
+        } catch (error) {
+          $('pack-status').textContent = error.message;
+          input.value = '';
+          input.disabled = false;
+        }
+      };
+      try {
+        await Promise.all([...info.values()].map(async pack => {
+          const rows = await BrowserPacks.offline.read(pack.sha256);
+          if (rows) {
+            packRows[pack.id] = rows;
+            enabled.add(pack.id);
+          }
+        }));
+      } catch (error) { $('pack-status').textContent = error.message; }
+    }
+    const previewId = () => !offline && info.has(current()) && !enabled.has(current()) ? current() : '';
     const preview = previewId();
     const requested = [...info.values()].filter(p => enabled.has(p.id) || preview === p.id);
-    const data = await Promise.all(requested.map(load));
+    const data = offline ? requested.map(pack => packRows[pack.id]) : await Promise.all(requested.map(load));
     const catalog = new Map(core.map(row => [row.id, row]));
     const failures = [];
     requested.forEach((pack, index) => {
@@ -54,14 +104,16 @@ const PublicPacks = (() => {
       }
     });
 
-    function toggle(pack, status) {
+    async function toggle(pack, status) {
       const ids = selected();
       const adding = !enabled.has(pack.id);
       if (adding) ids.add(pack.id);
       else ids.delete(pack.id);
-      try { localStorage.setItem(key, JSON.stringify([...ids])); }
-      catch {
-        status.textContent = 'This browser could not save your selection. You can still preview packs.';
+      try {
+        if (offline) await BrowserPacks.offline.remove(pack.sha256);
+        else localStorage.setItem(key, JSON.stringify([...ids]));
+      } catch (error) {
+        status.textContent = offline ? error.message : 'This browser could not save your selection. You can still preview packs.';
         return;
       }
       // Leave stars and nicknames intact when a pack is removed.
@@ -74,6 +126,7 @@ const PublicPacks = (() => {
       if (!info.size || $('pack-cards').childElementCount) return;
       $('public-packs').hidden = false;
       for (const pack of info.values()) {
+        if (offline && !enabled.has(pack.id)) continue;
         const card = document.createElement('div');
         card.className = 'public-card';
         const link = document.createElement('a');
@@ -81,11 +134,13 @@ const PublicPacks = (() => {
         link.onclick = () => $('library').close();
         const image = new Image();
         image.alt = '';
-        image.src = pack.cover;
+        image.src = offline ? packRows[pack.id][0].data : pack.cover;
         const title = document.createElement('strong');
         title.textContent = pack.name;
         const count = document.createElement('span');
-        count.textContent = pack.count + ' reactions';
+        count.textContent = pack.count + ' reactions' +
+          (pack.shared.length ? ' · ' + pack.shared.length + ' shared' : '');
+        if (pack.shared.length) count.title = 'Shared drawings keep one favorite and count once in All together.';
         link.append(image, title, count);
         const action = document.createElement('button');
         action.type = 'button';
@@ -102,7 +157,7 @@ const PublicPacks = (() => {
         browse.setAttribute('aria-label', browse.textContent + ' ' + pack.name);
         browse.onclick = link.onclick;
         links.append(browse);
-        if (location.protocol !== 'file:') {
+        if (!offline && location.protocol !== 'file:') {
           const download = document.createElement('a');
           download.href = 'packs/' + pack.id + '/offline.html';
           download.download = pack.name.replaceAll(' ', '-') + '.html';

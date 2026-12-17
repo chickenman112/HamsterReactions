@@ -108,10 +108,10 @@ async function sync(page, button) {
   assert.equal(await page.innerText('#heading'), 'Tap Done in Scriptable');
 }
 try {
-  let firstId, secondId, count, animation;
+  let firstId, secondId, count, animation, sharedCollections;
   actions.push(async page => {
     count = await page.evaluate(() => window.REACTIONS.length);
-    assert.equal(await page.innerText('#count'), count.toLocaleString('en-US') + ' reactions');
+    assert.equal(await page.innerText('#count'), count.toLocaleString('en-US') + (count === 1 ? ' reaction' : ' reactions'));
     assert.equal(await page.locator('.tile').count(), Math.min(36, count));
     if (count > 36) {
       await page.tap('#more');
@@ -119,11 +119,21 @@ try {
     }
     const customNames = await page.evaluate(() => Object.fromEntries(window.REACTIONS
       .filter(row => row.collectionName).map(row => [row.collection, row.collectionName])));
+    const keys = await page.evaluate(() => [...new Set(window.REACTIONS.map(row => row.collection))]);
+    const single = keys.length === 1;
+    assert.equal(await page.isVisible('#collection'), !single);
+    if (single) {
+      const title = await page.locator('#collection option').last().textContent();
+      assert.equal(await page.innerText('h1'), title);
+      assert.equal(await page.title(), customNames[keys[0]] || title);
+    }
     assert.ok(await page.locator('#portraits img').count() <= 3);
     for (const [slug, title] of Object.entries(customNames)) {
-      await page.selectOption('#collection', slug);
-      assert.equal(await page.locator('#collection option:checked').textContent(), title);
-      assert.equal(await page.locator('#label').textContent(), title);
+      if (!single) {
+        await page.selectOption('#collection', slug);
+        assert.equal(await page.locator('#collection option:checked').textContent(), title);
+        assert.equal(await page.locator('#label').textContent(), title);
+      }
       const size = await page.evaluate(key => window.REACTIONS
         .filter(row => row.collection === key || row.alsoIn?.includes(key)).length, slug);
       assert.equal(await page.innerText('#count'), size.toLocaleString('en-US') + (size === 1 ? ' reaction' : ' reactions'));
@@ -131,32 +141,30 @@ try {
     }
     for (const width of [320, 375, 390, 430]) {
       await page.setViewportSize({ width, height: 844 });
-      for (const name of await page.locator('#collection option').evaluateAll(items => items.map(x => x.value))) {
-        await page.selectOption('#collection', name);
+      for (const name of single ? ['all'] : ['all', ...keys]) {
+        if (!single) await page.selectOption('#collection', name);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
           document.querySelector('nav').scrollWidth <= document.querySelector('nav').clientWidth));
         assert.ok(await page.locator('.tile').count());
       }
     }
-    await page.selectOption('#collection', 'all');
-    if (count >= 72) {
+    if (!single) await page.selectOption('#collection', 'all');
+    if (count >= 72 && keys.includes('hamsters') && keys.includes('goobers')) {
       await page.fill('#query', 'crying thumbs up');
       assert.ok(await page.locator('.tile').count());
       await page.fill('#query', 'ok');
       assert.equal((await page.locator('.title').first().innerText()).toLowerCase(), 'ok');
     }
     await page.fill('#query', '');
-    // Check an optional image through the same copy, import, alias and favorites flow.
-    const addon = await page.evaluate(() => window.REACTIONS.find(row => row.publicPack));
-    if (addon) {
-      firstId = addon.id;
-      secondId = await page.evaluate(() => window.REACTIONS.find(row => !row.publicPack).id);
-      await page.selectOption('#collection', addon.collection);
-      await page.fill('#query', addon.title);
-    } else {
-      [firstId, secondId] = await page.locator('.tile img').evaluateAll(imgs =>
-        imgs.slice(0, 2).map(img => img.src.split('/').pop().slice(0, -4)));
-    }
+    // Prefer a shared picture, including a borrowed core ID in a standalone pack.
+    const target = await page.evaluate(() => window.REACTIONS.find(row =>
+      row.alsoIn?.length || (row.publicPack && !row.id.startsWith(row.collection + '-'))) ||
+      window.REACTIONS.find(row => row.publicPack) || window.REACTIONS[0]);
+    firstId = target.id;
+    secondId = await page.evaluate(id => window.REACTIONS.find(row => row.id !== id)?.id || id, firstId);
+    sharedCollections = target.alsoIn ? [target.collection, ...target.alsoIn] : [];
+    if (!single) await page.selectOption('#collection', target.alsoIn?.[0] || target.collection);
+    await page.fill('#query', target.title);
     await page.locator(`.tile:has(img[src="media/${firstId}.png"])`).tap();
     await page.getByText(/Copied PNG/).waitFor();
     assert.equal(copies[0], join(folder, 'media', firstId + '.png'));
@@ -167,7 +175,7 @@ try {
     await page.getByText(/Synced · 1 favorite in this pack/).waitFor();
     assert.equal(await page.locator('.tile .mark').count(), 1);
     await page.tap('#recent');
-    assert.equal(await page.locator('.tile').count(), 2);
+    assert.equal(await page.locator('.tile').count(), Math.min(count, 2));
     assert.equal(await page.locator('.tile img').first().getAttribute('src'), 'media/' + firstId + '.png');
     await page.tap('#recent');
     await page.fill('#query', 'named on desktop');
@@ -177,6 +185,10 @@ try {
   }, async page => {
     await page.tap('#favorites');
     assert.equal(await page.locator('.tile img').getAttribute('src'), 'media/' + firstId + '.png');
+    for (const key of sharedCollections) {
+      await page.selectOption('#collection', key);
+      assert.equal(await page.locator('.tile img').getAttribute('src'), 'media/' + firstId + '.png');
+    }
     loginRedirect = true;
     await sync(page, 'Refresh favorites');
   }, async page => {
