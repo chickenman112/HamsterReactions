@@ -4,7 +4,7 @@ For an existing public pack, use **My library → Public packs**. The [public pa
 
 ## In the browser
 
-Choose **+ My library**, type a name and select your images. **Add collection** opens them in the gallery. Use the title menu to switch collections, or **All together** to search across them.
+Choose **My library → My images**, type a name and select your images. **Add collection** opens them in the gallery. Use the title menu to switch collections, or **All together** to search across them.
 
 The browser accepts PNG, JPEG, GIF and WebP. Pick up to 500 images at a time, up to 16 MiB each and 128 MiB in total. Images stay in this browser’s site storage. Removing a collection from **My library** clears its browser copy, favorites, nicknames and recent picks. Keep your originals.
 

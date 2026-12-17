@@ -1,6 +1,7 @@
 """Exercise a disposable picker. Never read the owner's private catalog."""
 import base64
 import csv
+import hashlib
 import http.server
 import json
 import os
@@ -31,7 +32,7 @@ def public_examples():
 
 def make_gallery(root):
     """Two public examples plus a fictional animated emote."""
-    for filename in ("gallery.py", "windows_clipboard.py", "public_packs.py", "index.html", gallery.STYLE, *gallery.SCRIPTS):
+    for filename in ("gallery.py", "windows_clipboard.py", "public_packs.py", "index.html", *gallery.STYLES, *gallery.SCRIPTS):
         destination = root / filename
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(gallery.ROOT / filename, destination)
@@ -95,7 +96,12 @@ class PrivateGalleryTests(unittest.TestCase):
         self.assertEqual(names, files | {*gallery.WEB_FILES, "docs/cover.png", ".nojekyll"})
         html = (site / "index.html").read_text(encoding="utf-8")
         self.assertNotIn('rel="stylesheet"', html)
-        self.assertIn((self.root / gallery.STYLE).read_text(encoding="utf-8"), html)
+        for style in gallery.STYLES:
+            self.assertIn((self.root / style).read_text(encoding="utf-8"), html)
+        for name in gallery.WEB_FILES:
+            if name.endswith(".js"):
+                version = hashlib.sha256((site / name).read_bytes()).hexdigest()[:12]
+                self.assertIn(f'<script src="{name}?v={version}"></script>', html)
         (site / "stale.txt").touch()
         self.cli("--site", site, success=False)
         self.assertTrue((site / "stale.txt").is_file())
@@ -303,7 +309,8 @@ class PrivateGalleryTests(unittest.TestCase):
         html = (self.root / "public.html").read_text(encoding="utf-8")
         self.assertNotIn('<script src=', html)
         self.assertNotIn('rel="stylesheet"', html)
-        self.assertIn((self.root / gallery.STYLE).read_text(encoding="utf-8"), html)
+        for style in gallery.STYLES:
+            self.assertIn((self.root / style).read_text(encoding="utf-8"), html)
         for row in public:
             for asset in gallery.versions(row):
                 data = base64.b64encode((self.root / asset["file"]).read_bytes()).decode("ascii")

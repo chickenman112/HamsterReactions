@@ -30,9 +30,13 @@ BOOKMARK = ROOT / "outputs" / "Reaction-Gallery.html"
 VISUALS = "visual-matches.js"
 SEARCH = "reaction-search.js"
 STYLE = "web/gallery.css"
+STYLES = (STYLE, "web/mascot.css", "web/motion.css", "web/category-preview.css",
+          "web/library.css", "web/suggestions.css", "web/sheet.css")
 SCRIPTS = (SEARCH, "web/browser-packs.js", "web/public-packs.js", "web/profile.js",
-           "web/animations.js", "web/animation-files.js", "web/gallery.js")
-WEB_FILES = ("index.html", STYLE, "catalog.js", VISUALS, "packs/index.js", *SCRIPTS)
+           "web/animations.js", "web/animation-files.js", "web/celebration.js",
+           "web/suggestions.js", "web/sheet.js", "web/mascot.js", "web/shortcuts.js",
+           "web/category-preview.js", "web/motion.js", "web/flair.js", "web/gallery.js")
+WEB_FILES = ("index.html", *STYLES, "catalog.js", VISUALS, "packs/index.js", *SCRIPTS)
 PUBLIC = ("goobers", "hamsters")
 PUBLIC_FIELDS = {
     "id", "title", "category", "collection", "file", "width", "height", "tags",
@@ -353,11 +357,23 @@ def check(rows, files, *, check_packs=False):
 def styled_template():
     """Keep the sidebar markup and its sticky layout in the same cache entry."""
     html = (ROOT / "index.html").read_text(encoding="utf-8")
-    style = f'<link rel="stylesheet" href="{STYLE}">'
-    if style not in html:
-        raise ValueError("The gallery template needs its stylesheet")
-    css = (ROOT / STYLE).read_text(encoding="utf-8")
-    return html.replace(style, f"<style>\n{css}</style>")
+    for filename in STYLES:
+        style = f'<link rel="stylesheet" href="{filename}">'
+        if style not in html:
+            raise ValueError(f"The gallery template needs {filename}")
+        css = (ROOT / filename).read_text(encoding="utf-8")
+        html = html.replace(style, f"<style>\n{css}</style>")
+    return html
+
+
+def site_template():
+    """Give the hosted page a fresh script URL whenever that script changes."""
+    html = styled_template()
+    for name in WEB_FILES:
+        if name.endswith(".js"):
+            version = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()[:12]
+            html = html.replace(f'src="{name}"', f'src="{name}?v={version}"')
+    return html
 
 
 def build_site(rows, files, target):
@@ -376,7 +392,7 @@ def build_site(rows, files, target):
             destination = site / name
             destination.parent.mkdir(parents=True, exist_ok=True)
             if name == "index.html":
-                destination.write_text(styled_template(), encoding="utf-8", newline="\n")
+                destination.write_text(site_template(), encoding="utf-8", newline="\n")
             else:
                 shutil.copyfile(source, destination)
         for slug in packs:
@@ -422,24 +438,25 @@ def offline_index(core, included):
 
 
 def write_html(rows, fp):
-    before, sep, after = styled_template().partition('<script src="catalog.js"></script>')
-    if not sep:
-        raise ValueError("The gallery template needs its catalog")
+    template = styled_template()
     included = {r.get("collection", "hamsters") for r in rows}
     index = ""
     if set(PUBLIC) <= included:
         available = offline_index(read_catalog()[0], included)
         data = json.dumps(available, separators=(",", ":")).replace("</", "<\\/")
         index = "<script>window.OFFLINE_PACKS = " + data + ";</script>"
-    after = after.replace('<script src="packs/index.js"></script>', index)
+    template = template.replace('<script src="packs/index.js"></script>', index)
     # Keep the downloaded gallery independent of all neighboring files.
     for filename in (VISUALS, *SCRIPTS):
         script = (visual_script(visual_matches(rows)) if filename == VISUALS
                   else (ROOT / filename).read_text(encoding="utf-8"))
         tag = f'<script src="{filename}"></script>'
-        if tag not in after:
+        if tag not in template:
             raise ValueError(f"Missing script in gallery template: {filename}")
-        after = after.replace(tag, "<script>" + script + "</script>")
+        template = template.replace(tag, "<script>" + script + "</script>")
+    before, sep, after = template.partition('<script src="catalog.js"></script>')
+    if not sep:
+        raise ValueError("The gallery template needs its catalog")
     # Never trust a publicPack flag supplied by an import or an arbitrary caller.
     slugs = list(dict.fromkeys(r["collection"] for r in rows if r.get("publicPack")))
     approved = {}

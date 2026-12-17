@@ -18,6 +18,7 @@ function syntheticPack() {
     copyFileSync(new URL('../iphone/' + file, import.meta.url), join(picker, file));
   }
   copyFileSync(new URL('../reaction-search.js', import.meta.url), join(picker, 'reaction-search.js'));
+  copyFileSync(new URL('../web/celebration.js', import.meta.url), join(picker, 'celebration.js'));
   const script = readFileSync(new URL('../iphone/Reactions.js', import.meta.url), 'utf8');
   writeFileSync(join(root, 'Reactions.scriptable'), JSON.stringify({script}));
   const images = {
@@ -212,6 +213,7 @@ try {
     await page.locator(`.tile:has(img[src="${firstFile}"], img[data-animation="${firstFile}"])`).tap();
     if (target.animation) await page.getByText('Copy Still PNG').tap();
     await page.getByText(/Copied PNG/).waitFor();
+    await page.locator('#copy-confetti').waitFor();
     assert.equal(copies[0], join(folder, 'media', firstId + '.png'));
     incoming = JSON.stringify({schemaVersion: 1, favorites: [secondId], recent: [secondId],
       aliases: { [firstId]: ['named on desktop'] }});

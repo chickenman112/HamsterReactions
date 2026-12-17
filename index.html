@@ -19,6 +19,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="web/gallery.css">
+<link rel="stylesheet" href="web/mascot.css">
+<link rel="stylesheet" href="web/motion.css">
+<link rel="stylesheet" href="web/category-preview.css">
+<link rel="stylesheet" href="web/library.css">
+<link rel="stylesheet" href="web/suggestions.css">
+<link rel="stylesheet" href="web/sheet.css">
 </head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
@@ -30,6 +36,11 @@
   <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5V4a1 1 0 0 0-1-1H6a3 3 0 0 0-3 3v9a1 1 0 0 0 1 1h1"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><path stroke-width="3.5" d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M9 4v16m7-11-3 3 3 3"/></symbol>
+  <symbol id="i-scene" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><circle cx="8" cy="9" r="1.6"/><path d="m3 17 5-4 3 2 5-6 5 7"/></symbol>
+  <symbol id="i-original" viewBox="0 0 24 24"><path d="M8 3H4v4m12-4h4v4M4 17v4h4m12-4v4h-4"/><rect x="8" y="7" width="8" height="10" rx="1.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z" fill="currentColor"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" stroke-width="2.6"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 17 19 5M7 5h12v12"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
@@ -93,14 +104,19 @@
     <nav aria-label="Filter by category">
       <div class="browse-heading">
         <h2>Browse</h2>
-        <button id="how-to" aria-expanded="false" aria-controls="quick-guide">
-          <svg aria-hidden="true"><use href="#i-help"/></svg>How to
+        <button id="how-to" aria-label="How to" title="How to" aria-expanded="false" aria-controls="quick-guide">
+          <svg aria-hidden="true"><use href="#i-help"/></svg><span>How to</span>
         </button>
+        <button id="collapse" aria-controls="categories" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar"><svg aria-hidden="true"><use href="#i-panel"/></svg></button>
         <div id="quick-guide" hidden>
-          <p id="guide-collections"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg><span>Pick <b>Hamsters</b> or <b>Goofy Goobers</b> with the title arrow.</span></p>
+          <p id="guide-collections"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg><span>Tap the title to pick <b>Hamsters</b>, <b>Goofy Goobers</b> or another collection.</span></p>
           <p><svg aria-hidden="true"><use href="#i-plus"/></svg><span>Add packs in <button id="guide-library" aria-haspopup="dialog">My library</button>.</span></p>
-          <p><svg aria-hidden="true"><use href="#i-search"/></svg><span>Mix moods and tags in any order. Try “crying thumbs up”.</span></p>
+          <p><svg aria-hidden="true"><use href="#i-search"/></svg><span>Mix moods and tags in any order. Try “heart eyes”.</span></p>
           <p><svg aria-hidden="true"><use href="#i-contrast"/></svg><span>Switch between <b>Transparent</b> and <b>Original</b>. Try <b>Dark preview</b>.</span></p>
+          <button id="guide-sparkles" role="switch" aria-checked="true" type="button">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9Zm9-3v6m-3-3h6"/></svg>
+            Sparkle trail
+          </button>
         </div>
       </div>
       <div class="category-scroll">
@@ -120,7 +136,7 @@
             <path d="M16 17 20.4 21.4 16 25.8 11.6 21.4Z" stroke="#ffd000" stroke-width="1.6" stroke-linejoin="miter"/>
           </g>
         </svg>
-        Site by Alex Lu
+        <span>Site by Alex Lu</span>
       </a>
       <span aria-hidden="true">·</span>
       <a href="https://github.com/chickenman112/HamsterReactions" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -129,7 +145,10 @@
   <section aria-labelledby="view">
     <div id="pack-banner" hidden>
       <span role="status"></span>
-      <button type="button" hidden>Add to library</button>
+      <button type="button" id="add-preview" hidden>Add to library</button>
+      <button type="button" id="fold-banner" aria-controls="pack-banner" aria-label="Collapse pack preview" aria-expanded="true" hidden>
+        <svg aria-hidden="true"><use href="#i-prev"/></svg>
+      </button>
     </div>
     <div class="toolbar">
       <div class="heading" aria-live="polite" aria-atomic="true"><h2 id="view">All reactions</h2><span id="total"></span></div>
@@ -152,7 +171,8 @@
       <img id="empty-pic" alt="">
       <h2>No matches</h2>
       <p></p>
-      <button id="search-all" class="reset" type="button" hidden>Search all collections</button>
+      <button id="search-all" class="primary" type="button" hidden>Search all collections</button>
+      <div id="alternatives" hidden></div>
       <button id="reset" class="reset" type="button">Show all reactions</button>
     </div>
     <noscript>Turn on JavaScript to search the collection. You can also browse the PNG folders directly.</noscript>
@@ -164,9 +184,9 @@
     <button class="circle" id="library-close" aria-label="Close library"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
   </div>
   <div id="library-jumps" hidden>
-    <button type="button" data-target="packs-title">Public packs</button>
-    <button type="button" data-target="personal-title">My images</button>
-    <button type="button" data-target="iphone-title">iPhone</button>
+    <button id="tab-public" type="button" aria-controls="public-packs">Public packs</button>
+    <button id="tab-personal" type="button" aria-controls="personal-packs">My images</button>
+    <button id="tab-iphone" type="button" aria-controls="iphone-packs">iPhone</button>
   </div>
   <section id="public-packs" aria-labelledby="packs-title" hidden>
     <h3 id="packs-title">Public packs</h3>
@@ -177,19 +197,21 @@
     <p id="pack-status" role="status"></p>
     <div id="pack-cards"></div>
   </section>
-  <h3 id="personal-title">Your own images</h3>
-  <p>Images stay in this browser on this device. Keep your originals if you clear site data.</p>
-  <form id="library-form">
-    <label>Collection name<input type="text" id="pack-name" maxlength="60" placeholder="Sleepy cats" required></label>
-    <label>Images · PNG, JPEG, GIF or WebP<input type="file" id="pack-files" accept="image/png,image/jpeg,image/gif,image/webp" multiple required></label>
-    <button class="primary" id="add-pack">Add collection</button>
-  </form>
-  <p role="status" id="library-status"></p>
-  <div class="library-section" id="my-packs" hidden>
-    <h3>In this browser</h3>
-    <div id="pack-list"></div>
-  </div>
-  <div class="library-section">
+  <section id="personal-packs" aria-labelledby="personal-title">
+    <h3 id="personal-title">Your own images</h3>
+    <p>Images stay in this browser on this device. Keep your originals if you clear site data.</p>
+    <form id="library-form">
+      <label>Collection name<input type="text" id="pack-name" maxlength="60" placeholder="Sleepy cats" required></label>
+      <label>Images · PNG, JPEG, GIF or WebP<input type="file" id="pack-files" accept="image/png,image/jpeg,image/gif,image/webp" multiple required></label>
+      <button class="primary" id="add-pack">Add collection</button>
+    </form>
+    <p role="status" id="library-status"></p>
+    <div class="library-section" id="my-packs" hidden>
+      <h3>In this browser</h3>
+      <div id="pack-list"></div>
+    </div>
+  </section>
+  <div class="library-section" id="iphone-packs">
     <h3 id="iphone-title">Take your picks to iPhone</h3>
     <p>Save favorites, nicknames and recent picks for public collections. Import the file under Sync in an iPhone picker with the same packs.</p>
     <div class="library-links">
@@ -266,6 +288,7 @@
     <button class="details" data-act="details"><span></span><svg aria-hidden="true"><use href="#i-more"/></svg></button>
   </article>
 </template>
+<script src="web/mascot.js"></script>
 <script src="catalog.js"></script>
 <script src="visual-matches.js"></script>
 <script src="reaction-search.js"></script>
@@ -275,6 +298,13 @@
 <script src="web/profile.js"></script>
 <script src="web/animations.js"></script>
 <script src="web/animation-files.js"></script>
+<script src="web/celebration.js"></script>
+<script src="web/suggestions.js"></script>
+<script src="web/sheet.js"></script>
+<script src="web/shortcuts.js"></script>
+<script src="web/category-preview.js"></script>
+<script src="web/motion.js"></script>
+<script src="web/flair.js"></script>
 <script src="web/gallery.js"></script>
 </body>
 </html>

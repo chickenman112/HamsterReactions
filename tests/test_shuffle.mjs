@@ -87,6 +87,7 @@ for (const engine of [chromium, webkit]) {
     assert.ok(await page.isVisible('#pack-banner'));
     await reshuffle();
     await page.click('#library-button');
+    await page.click('#tab-personal');
     await page.fill('#pack-name', 'Duo');
     await page.setInputFiles('#pack-files', ['attack', 'balloon'].map(name =>
       fileURLToPath(new URL('../transparent/goobers/love/goober-heart-' + name + '.png', import.meta.url))));

@@ -1,0 +1,52 @@
+/* The transient cards paint above the grid without intercepting any actions. */
+.departing-cards, .favorite-flight {
+  position:fixed;
+  inset:0;
+  margin:0;
+  padding:0;
+  border:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:transparent;
+  pointer-events:none;
+  z-index:2;
+}
+.departing-cards canvas { position:absolute; border-radius:16px; box-shadow:0 6px 12px #39233e24 }
+#grid.dealing { overflow:clip; overflow-clip-margin:8px }
+.favorite-flight { z-index:12 }
+.favorite-flight > div {
+  position:absolute;
+  left:-30px;
+  top:-30px;
+  padding:2px;
+  background:white;
+  border-radius:18px;
+  box-shadow:0 8px 18px #37253f44, 0 1px 3px #422d3622;
+}
+.favorite-flight canvas { display:block }
+.favorite-flight > div::after {
+  content:"";
+  position:absolute;
+  right:-7px;
+  top:-8px;
+  width:24px;
+  height:24px;
+  background:#ffbb24;
+  clip-path:polygon(50% 0,65% 31%,100% 37%,74% 61%,80% 97%,50% 80%,19% 97%,26% 61%,0 37%,35% 31%);
+}
+@media (prefers-reduced-motion:no-preference) {
+  #grid .tile .well {
+    transition:transform .34s cubic-bezier(.2,1.95,.33,1), box-shadow .16s, border-color .16s;
+  }
+  #grid .tile .well:active {
+    transition:transform .09s ease-out;
+    transform:translateY(2px) scale(.955);
+    box-shadow:inset 0 3px 10px #3f293317;
+  }
+  #grid .tile .well.dragging-reaction, .preview .well.dragging-reaction {
+    transform:translateY(-5px) rotate(-3deg) scale(1.03);
+    box-shadow:0 10px 18px #38263830;
+  }
+  .dragging-reaction img { opacity:.65 }
+}

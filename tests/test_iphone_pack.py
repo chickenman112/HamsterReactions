@@ -75,7 +75,8 @@ class IPhonePackTests(unittest.TestCase):
                 self.assertEqual(package["script"].encode(), script)
                 self.assertEqual(archive.read("picker/reaction-search.js"), (self.root / gallery.SEARCH).read_bytes())
                 members = ["Reactions.scriptable", "Reactions.js", "Setup.txt", "picker/index.html",
-                           "picker/picker.js", "picker/picker.css", "picker/reaction-search.js", "picker/catalog.js"]
+                           "picker/picker.js", "picker/picker.css", "picker/reaction-search.js", "picker/catalog.js",
+                           "picker/celebration.js"]
                 rows = read_catalog(archive.read("picker/catalog.js"))
                 for item, original in zip(rows, expected, strict=True):
                     for field in ("id", "title", "category", "tags"):

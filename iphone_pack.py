@@ -77,6 +77,7 @@ def write_picker(archive, catalog, media):
     for name in ("index.html", "picker.css", "picker.js"):
         archive.write(phone / name, "picker/" + name)
     archive.write(gallery.ROOT / gallery.SEARCH, "picker/" + gallery.SEARCH)
+    archive.write(gallery.ROOT / "web/celebration.js", "picker/celebration.js")
     data = json.dumps(catalog, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     archive.writestr("picker/catalog.js", f"window.REACTIONS = {data};\n")
     for name, path in media.items():

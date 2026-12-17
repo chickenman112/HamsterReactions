@@ -108,7 +108,7 @@
   }
   $('sync').onclick = () => {
     const status = updated ? 'Last saved ' + new Date(updated).toLocaleString() + '. ' : '';
-    show('Sync with your gallery', status + 'Open My library in the gallery and choose Save for iPhone. Import reaction-preferences.json here to replace favorites and aliases and add recent picks.', [
+    show('Sync with your gallery', status + 'Open My library in the gallery, select the iPhone tab and choose Save for iPhone. Import reaction-preferences.json here to replace favorites and aliases and add recent picks.', [
       ['Import from Files', () => queue('import', 'choose reaction-preferences.json')],
       ['Refresh favorites from notebook', () => queue('refresh', 'open your notebook')]
     ]);
@@ -122,6 +122,7 @@
     search.use(id);
     recent = [id, ...recent.filter(key => key !== id)].slice(0, 36);
     tell('Copied PNG · Return to chat and paste');
+    ReactionCelebration.fire();
   }
   function copy(row) {
     input.blur();

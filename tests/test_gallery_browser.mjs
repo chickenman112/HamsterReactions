@@ -40,6 +40,7 @@ for (const engine of [chromium, webkit]) {
     await page.evaluate(() => localStorage.setItem('hamster-reactions.favorites.v1', '["unseen"]'));
     await page.locator('.tile .star').first().click();
     await page.click('#library-button');
+    await page.click('#tab-personal');
     await page.fill('#pack-name', name);
     await page.setInputFiles('#pack-files', {
       name: 'kitten_wave.png', mimeType: 'image/png',
@@ -65,6 +66,7 @@ for (const engine of [chromium, webkit]) {
     await page.click('#saved');
     assert.equal(await page.textContent('#total'), '2');
     await page.click('#library-button');
+    await page.click('#tab-personal');
     await page.click('.pack-row a');
     assert.equal(await page.getAttribute('#saved', 'aria-pressed'), 'false');
     assert.equal(await page.textContent('#total'), '1');
@@ -87,6 +89,7 @@ for (const engine of [chromium, webkit]) {
     assert.equal(await page.textContent('#total'), '1');
     await page.click('#library-button');
     const event = page.waitForEvent('download');
+    await page.click('#tab-iphone');
     await page.click('#phone-save');
     const file = await event;
     assert.equal(file.suggestedFilename(), 'reaction-preferences.json');
@@ -95,6 +98,7 @@ for (const engine of [chromium, webkit]) {
     assert.doesNotMatch(json, /local-xxx|private phrase|kitten_wave|unseen/);
     await file.delete();
     page.once('dialog', prompt => prompt.accept());
+    await page.click('#tab-personal');
     await page.click('.pack-row button');
     await page.waitForSelector('.brand[data-view="all"]', {timeout:60000});
     if (other) {

@@ -25,9 +25,9 @@ Search **1,003 Goofy Goobers** and **693 hamster reactions** by mood, gesture, o
   <a href="https://chickenman112.github.io/HamsterReactions/#all?q=tiny+fury">Tiny fury</a>
 </p>
 
-- **Find it fast.** Press <kbd>/</kbd> to search and <kbd>Enter</kbd> to copy the first match. Use the arrow beside the title to switch collections or [browse both](https://chickenman112.github.io/HamsterReactions/#all).
+- **Find it fast.** Press <kbd>/</kbd> to search. Pick a suggested tag or thumbnail, or press <kbd>Enter</kbd> to copy the first match. Click the title to switch collections or [browse both](https://chickenman112.github.io/HamsterReactions/#all).
 - **Shuffle the grid.** Refresh for a fresh mix or click **Shuffle** to rearrange the current results without losing your filters.
-- **Get the right version.** Switch between transparent and original images. Open **…** for similar expressions, tags, credits, and downloads.
+- **Get the right version.** Switch between transparent and original images. Click a reaction’s name for similar expressions, tags, credits, and downloads. On a phone, swipe across the preview to browse.
 - **Make it yours.** Star a favorite or give it a nickname like `me after finals`. Your most-used reactions win ties in search.
 
 ### Optional public packs
@@ -52,11 +52,11 @@ In **Cats**, try `mr fresh`, `rigby`, `swag cat` or `crying thumbs up`. In **Cur
 
 Choose **Animated** for the 31 cat GIFs, including [OIIA](https://chickenman112.github.io/HamsterReactions/#cursedcats?q=oiia) and [Maxwell](https://chickenman112.github.io/HamsterReactions/#cursedcats?q=maxwell). **Original** restores the background on cutouts. Full scenes keep their surroundings in both modes.
 
-Each pack works on its own. Open the downloaded HTML to browse just that pack or select the same file in **My library** in the main offline gallery to add it. See [desktop and iPhone downloads](docs/guide.md#optional-public-packs).
+Each pack works on its own. Open the downloaded HTML to browse just that pack or select the same file in **My library → Public packs** in the main offline gallery to add it. See [desktop and iPhone downloads](docs/guide.md#optional-public-packs).
 
 ### Add your own reactions
 
-Open **+ My library**, name a collection, and select PNG, JPEG, GIF, or WebP files. Your images stay in this browser on this device. Keep the original files in case you clear site data.
+Open **My library → My images**, name a collection, and select PNG, JPEG, GIF, or WebP files. Your images stay in this browser on this device. Keep the original files in case you clear site data.
 
 GIFs and animated WebPs play in the grid. Drag one into Discord, or open **…** to share the original file with Messages, download it, or choose **Copy Still PNG**. [Animated copy and paste](docs/guide.md#send-an-animation) depends on your browser and the receiving app.
 
@@ -67,7 +67,7 @@ For a whole folder, a sticker ZIP, or exported Discord emotes, use the [local im
 | Where | How |
 | --- | --- |
 | Desktop | Save the [single HTML file](https://github.com/chickenman112/HamsterReactions/releases/latest/download/Reaction-Gallery.html) and open it in your browser. All the artwork is inside, about 312 MiB. |
-| iPhone | Unzip the [iPhone pack](https://github.com/chickenman112/HamsterReactions/releases/latest/download/iPhone-Reactions.zip) in Files and follow the [Back Tap setup](iphone/Setup.txt) for Scriptable and Shortcuts. Use **My library → Save for iPhone** to bring over favorites, nicknames, and recent picks. |
+| iPhone | Unzip the [iPhone pack](https://github.com/chickenman112/HamsterReactions/releases/latest/download/iPhone-Reactions.zip) in Files and follow the [Back Tap setup](iphone/Setup.txt) for Scriptable and Shortcuts. Use **My library → iPhone → Save for iPhone** to bring over favorites, nicknames, and recent picks. |
 | Local checkout | Run `python gallery.py` with Python 3.10+ or double-click **Open gallery.cmd** on Windows. The launcher serves the gallery on your computer. |
 
 ### Artwork and credits

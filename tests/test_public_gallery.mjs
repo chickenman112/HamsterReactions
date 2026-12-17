@@ -185,10 +185,12 @@ for (const engine of [chromium, webkit]) {
     }
     await page.click('#library-button');
     const phone = page.waitForEvent('download');
+    await page.click('#tab-iphone');
     await page.click('#phone-save');
     const prefs = JSON.parse(readFileSync(await (await phone).path(), 'utf8'));
     assert.equal(prefs.favorites.length, 1);
     assert.deepEqual(prefs.aliases[prefs.favorites[0]], ['my special yippee']);
+    await page.click('#tab-public');
     await page.getByRole('button',{name:'Remove TBH Creature'}).click();
     await page.waitForFunction(() => document.querySelector('.brand[data-view="all"]') &&
       !document.querySelector('#collections [href="#tbh"]'));

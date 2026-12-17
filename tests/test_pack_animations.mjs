@@ -86,17 +86,21 @@ async function exercise(browser, imported) {
 
   const tile = title => '#grid .well[aria-label="Copy GIF of ' + title + '"]';
   async function playing(selector, expected) {
-    await page.waitForFunction(async ([selector, expected]) => {
+    // Wait for a decoded image, then check the bytes. A pending fetch promise
+    // can otherwise let the test proceed before the pack has even loaded.
+    await page.waitForFunction(selector => {
       const img = document.querySelector(selector);
-      return img?.naturalWidth && img.src.startsWith('blob:') &&
-        await window.asBase64(await (await fetch(img.src)).blob()) === expected;
-    }, [selector, expected]);
+      return img?.naturalWidth && img.src.startsWith('blob:');
+    }, selector);
+    assert.equal(await page.locator(selector).evaluate(async img =>
+      window.asBase64(await (await fetch(img.src)).blob())), expected);
   }
   async function copy(selector, type, bytes) {
     await page.evaluate(() => { window.written = null; });
     await page.click(selector);
     await page.waitForFunction(() => window.written);
     assert.deepEqual(await page.evaluate(() => window.written), [type, bytes]);
+    await page.locator('#copy-confetti').waitFor();
   }
   async function launcher(title, id, version) {
     const pending = page.waitForRequest(origin + '/copy-animation');

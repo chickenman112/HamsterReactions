@@ -49,8 +49,9 @@ only moving reactions. Tap one to preview and choose how to use it.
 
 Bring your gallery preferences to iPhone
 
-In the gallery where you saved your favorites, open My library and choose
-Save for iPhone. This exports your picks from the public collections.
+In the gallery where you saved your favorites, open My library, select the
+iPhone tab and choose Save for iPhone. This exports your picks from the
+public collections.
 Transfer reaction-preferences.json privately to Files. In the picker,
 choose Sync > Import from Files, tap Done and select the file. This replaces
 favorites and aliases and adds recent picks after your phone's own picks.

@@ -1,0 +1,209 @@
+/* Flatten the two groups on desktop so the original two-column dialog remains intact. */
+.sheet-head, .sheet-dock { display:contents }
+
+/* Leave the native image menu available inside the full preview. */
+@media (any-pointer:coarse) {
+  #grid .well, #grid .well img { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none }
+}
+#quick-actions {
+  position:fixed;
+  inset:auto 0 max(12px,env(safe-area-inset-bottom));
+  width:min(400px,calc(100% - 24px));
+  max-height:calc(100dvh - 36px - env(safe-area-inset-bottom));
+  margin:0 auto;
+  padding:12px;
+  border:0;
+  border-radius:24px;
+  overscroll-behavior:contain;
+}
+#quick-actions::backdrop { background:#20162761; backdrop-filter:blur(4px) }
+.quick-head { display:flex; align-items:center; gap:12px; padding:2px 0 12px 2px }
+.quick-head img { flex:none; width:60px; height:60px; border-radius:15px; object-fit:contain }
+#quick-title {
+  font-size:20px;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+}
+.quick-head .circle { width:42px; height:42px; margin-left:auto; border:1px solid var(--line) }
+#quick-actions > button {
+  display:flex;
+  justify-content:flex-start;
+  width:100%;
+  min-height:48px;
+  gap:12px;
+  padding:9px 14px;
+  border-radius:13px;
+  text-align:left;
+  font-size:16px;
+}
+#quick-actions > button:active { background:var(--blush) }
+#quick-actions .quick-copy { background:var(--pink); color:white; margin-bottom:3px }
+#quick-actions .quick-copy:active { filter:brightness(.9) }
+.quick-star.saved svg { color:var(--pink); fill:currentColor }
+.quick-preview svg:last-child { margin-left:auto; color:var(--muted); width:16px }
+
+#detail.bottom-sheet {
+  --gutter:clamp(12px,4vw,22px);
+  --left:max(var(--gutter),env(safe-area-inset-left));
+  --right:max(var(--gutter),env(safe-area-inset-right));
+  position:fixed;
+  inset:auto 0 0;
+  width:min(100%,560px);
+  margin:0 auto;
+  max-height:calc(100dvh - max(14px,env(safe-area-inset-top)));
+  padding:0;
+  border:0;
+  border-radius:26px 26px 0 0;
+  overscroll-behavior:contain;
+  scroll-padding-top:86px;
+  box-shadow:0 -12px 48px #1611282b;
+}
+/* WebKit scrolls the artwork out of view when the autofocused Copy button
+   itself is inside the area reserved for the dock. */
+#detail.bottom-sheet:not(:has(.sheet-dock :focus)) { scroll-padding-bottom:82px }
+#detail.bottom-sheet:not(:has(.sheet-dock :focus)):has(#copy-still:not([hidden])) { scroll-padding-bottom:132px }
+.bottom-sheet .dialog-content {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:0;
+  padding:0 var(--right) 0 var(--left);
+}
+.bottom-sheet .dialog-content > .preview + div { display:contents }
+.bottom-sheet :is(.sheet-head,.sheet-dock) {
+  display:block;
+  position:sticky;
+  z-index:3;
+  background:var(--paper);
+  margin:0 calc(-1 * var(--right)) 0 calc(-1 * var(--left));
+  padding:12px var(--right) 12px var(--left);
+}
+.bottom-sheet .sheet-head {
+  top:0;
+  order:-1;
+  padding-top:19px;
+  touch-action:pinch-zoom;
+}
+.bottom-sheet .sheet-head::before {
+  content:"";
+  position:absolute;
+  top:8px;
+  left:calc(50% - 20px);
+  width:40px;
+  height:4px;
+  border-radius:4px;
+  background:#d9d3d6;
+}
+.bottom-sheet #detail-title {
+  font-size:clamp(20px,5.8vw,25px);
+  padding-right:50px;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+}
+.bottom-sheet #meta { margin:3px 44px 0 0; font-size:13px }
+.bottom-sheet .circle { width:42px; height:42px; box-shadow:var(--shadow) }
+.bottom-sheet #close { position:absolute; right:var(--right); top:19px }
+.bottom-sheet .preview { position:relative; align-self:stretch; margin-bottom:14px }
+.bottom-sheet .preview .well {
+  height:clamp(144px,33dvh,330px);
+  aspect-ratio:auto;
+  touch-action:pan-y;
+}
+.bottom-sheet .preview .well.zoomed { touch-action:none }
+.preview .zoom { display:none }
+.bottom-sheet .preview .zoom {
+  position:absolute;
+  bottom:8px;
+  left:8px;
+  display:flex;
+  min-width:42px;
+  height:42px;
+  border:1px solid #37283e14;
+  border-radius:24px;
+  background:#ffffffed;
+  color:var(--ink);
+  box-shadow:var(--shadow);
+}
+.zoom span:empty { display:none }
+.bottom-sheet .preview .zoomed .zoom {
+  padding:0 12px;
+  background:var(--pink);
+  color:white;
+  font-size:14px;
+  font-variant-numeric:tabular-nums;
+}
+.zoomed .zoom svg path:last-child { display:none }
+.bottom-sheet .preview .well img { position:absolute; inset:0; padding-top:12px }
+.bottom-sheet .preview .pager { margin-top:8px }
+.bottom-sheet #position { min-width:5.5em; text-align:center }
+.bottom-sheet #scene-notice { margin:0 0 14px }
+.bottom-sheet .attribution { margin-bottom:18px }
+.bottom-sheet .sheet-dock {
+  bottom:0;
+  order:1;
+  padding-bottom:calc(12px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line);
+  box-shadow:0 -6px 20px #3a183009;
+}
+.bottom-sheet .sheet-dock .toast { position:absolute; bottom:calc(100% + 8px); max-width:92% }
+.bottom-sheet #fallback { margin:8px 0 0; font-size:13px }
+.bottom-sheet .actions {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin:0;
+}
+#detail.bottom-sheet .actions > * {
+  font-size:14px;
+  padding:8px 5px;
+  min-height:46px;
+  gap:5px;
+  transition:transform .14s,background-color .14s;
+}
+.bottom-sheet .actions:has(#share:not([hidden])):has(#copy-still[hidden]) { grid-template-columns:1.15fr .8fr 1.1fr }
+.bottom-sheet .actions:has(#share[hidden]) #copy-still { grid-column:1/-1 }
+
+@media (max-width:365px) {
+  #detail.bottom-sheet .actions > * { font-size:13px; gap:3px }
+  .bottom-sheet .actions svg { width:16px; height:16px }
+}
+@media (max-height:500px) and (orientation:landscape) {
+  #detail.bottom-sheet { width:min(100%,800px); max-height:100dvh }
+  .bottom-sheet .sheet-head { padding-block:14px 6px }
+  .bottom-sheet .sheet-head::before { top:5px }
+  .bottom-sheet #detail-title { font-size:19px; -webkit-line-clamp:1 }
+  .bottom-sheet #close { top:12px }
+  .bottom-sheet .preview {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    column-gap:16px;
+    align-items:center;
+  }
+  .bottom-sheet .preview .well { grid-row:span 2; height:clamp(110px,41dvh,210px) }
+  .bottom-sheet .preview .star { right:calc(50% + 16px) }
+  .bottom-sheet .preview .versions { margin-top:0; align-self:end }
+  .bottom-sheet .preview .pager { align-self:start }
+  .bottom-sheet .sheet-dock { padding-block:8px calc(8px + env(safe-area-inset-bottom)) }
+}
+@media (max-height:500px) and (min-width:620px) {
+  .bottom-sheet .actions:has(#copy-still:not([hidden])) { grid-template-columns:repeat(auto-fit,minmax(22%,1fr)) }
+  .bottom-sheet .actions:has(#share[hidden]) #copy-still { grid-column:auto }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #quick-actions[open] { animation:sheet-rise .24s cubic-bezier(.22,.86,.29,1) }
+  #quick-actions[open]::backdrop { animation:sheet-dim .18s ease-out }
+  .bottom-sheet .actions > :active { transform:scale(.96) }
+  #detail.bottom-sheet[open] { animation:sheet-rise .34s cubic-bezier(.22,.86,.29,1) }
+  #detail.bottom-sheet[open]::backdrop { animation:sheet-dim .23s ease-out }
+  @keyframes sheet-rise {
+    from { transform:translateY(58px); opacity:.4 }
+    72% { transform:translateY(-3px) }
+    to { transform:none; opacity:1 }
+  }
+  @keyframes sheet-dim { from { opacity:0 } }
+}
