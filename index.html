@@ -194,7 +194,7 @@ nav h2 { font:700 12px/1.5 "Segoe UI",system-ui,sans-serif; letter-spacing:.1em;
 .tag svg { width:15px; height:15px }
 .reset { color:var(--pink); padding:5px 8px; font-size:14px; text-decoration:underline; text-underline-offset:3px }
 #grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:16px 14px }
-.tile { position:relative; min-width:0; --tint:#f8ebef }
+.tile { position:relative; min-width:0; --tint:#f8ebef; --caption-height:29px }
 .tile:nth-child(6n+2) { --tint:#f0eef9 }
 .tile:nth-child(6n+3) { --tint:#eaf4f1 }
 .tile:nth-child(6n+4) { --tint:#fbefde }
@@ -220,9 +220,22 @@ body.original-mode .well img, body .scene .well img { padding:0; object-position
   .tile .well:hover .scene-badge, .tile .well:focus-visible .scene-badge { display:none }
 }
 .details { display:flex; width:100%; gap:5px; justify-content:space-between; padding:7px 4px 2px; text-align:left; font-weight:600; font-size:14px }
+/* Preserve the same row height before the 20px "more" icon loads. */
+.tile .details { min-height:var(--caption-height) }
 .details span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .details svg { color:var(--muted) }
 .details:hover,.details:hover svg { color:var(--pink) }
+/* Reserve the well's aspect ratio plus one caption while the browser skips
+   offscreen contents. Allow the focus outline and hover shadow to spill out. */
+@supports (content-visibility:auto) and (overflow-clip-margin:16px) {
+  .tile {
+    content-visibility:auto;
+    contain-intrinsic-block-size:auto var(--caption-height);
+    overflow-clip-margin:16px;
+    padding-top:calc(100% / 1.13);
+  }
+  .tile .well { position:absolute; inset:0 0 auto }
+}
 .details[data-title]:is(:hover,:focus-visible)::after {
   content:attr(data-title); position:absolute; inset:auto 0 0; padding:7px 9px;
   text-wrap:pretty; overflow-wrap:anywhere; color:var(--accent);
@@ -391,6 +404,7 @@ html:has(dialog[open]) { overflow:hidden }
 }
 @media (max-width:520px) {
   #grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .tile { --caption-height:32px }
   .details { font-size:13px; padding:6px 2px }
   .toolbar { gap:6px }
   #background { font-size:12px; padding:6px 8px }
@@ -1369,7 +1383,7 @@ html:has(dialog[open]) { overflow:hidden }
     <div id="filters" hidden></div>
     <div id="grid"></div>
     <div id="empty" hidden>
-      <img id="empty-pic" alt="">
+      <img id="empty-pic" loading="lazy" alt="">
       <h2>No matches</h2>
       <p></p>
       <button id="search-all" class="primary" type="button" hidden>Search all collections</button>
@@ -1482,30 +1496,20 @@ html:has(dialog[open]) { overflow:hidden }
   <article class="tile">
     <button class="well" data-act="copy">
       <img alt="" loading="lazy" decoding="async" draggable="true">
-      <span class="scene-badge" hidden>Full scene</span>
-      <span aria-hidden="true" class="copy-hint"><svg><use href="#i-copy"/></svg>Copy</span>
     </button>
-    <button class="circle star" data-act="star"><svg aria-hidden="true"><use href="#i-star"/></svg></button>
-    <button class="details" data-act="details"><span></span><svg aria-hidden="true"><use href="#i-more"/></svg></button>
+    <button class="circle star" data-act="star"></button>
+    <button class="details" data-act="details"><span></span></button>
   </article>
 </template>
-<script src="web/mascot.js?v=08cd495ff218"></script>
-<script src="catalog.js?v=57d2bae4b23d"></script>
-<script src="visual-matches.js?v=464ecb7d82db"></script>
-<script src="reaction-search.js?v=b56c71691f8e"></script>
-<script src="packs/index.js?v=ba18082f3d5f"></script>
-<script src="web/browser-packs.js?v=ff22bde80faf"></script>
-<script src="web/public-packs.js?v=03352851fb96"></script>
-<script src="web/profile.js?v=d4db804f24ec"></script>
-<script src="web/animations.js?v=9527769ce3c6"></script>
-<script src="web/animation-files.js?v=d2e8d95ea407"></script>
-<script src="web/celebration.js?v=421055849823"></script>
-<script src="web/suggestions.js?v=c1d921a499a0"></script>
-<script src="web/sheet.js?v=f184a61a6fd2"></script>
-<script src="web/shortcuts.js?v=24a63ced2dba"></script>
-<script src="web/category-preview.js?v=e0b73f4df5c1"></script>
-<script src="web/motion.js?v=0d730464287a"></script>
-<script src="web/flair.js?v=66453fe6f120"></script>
-<script src="web/gallery.js?v=0b1ed401e198"></script>
+<template id="tile-icons">
+  <span aria-hidden="true" class="copy-hint"><svg><use href="#i-copy"/></svg>Copy</span>
+  <svg aria-hidden="true"><use href="#i-star"/></svg>
+  <svg aria-hidden="true"><use href="#i-more"/></svg>
+</template>
+<script src="web/mascot.js?v=9f1600dd368f"></script>
+<script src="catalog.js?v=252ac5d9d22f"></script>
+<script src="visual-matches.js?v=f6f75db92770"></script>
+<script src="packs/index.js?v=c8bde539b9e8"></script>
+<script src="web/app.js?v=37caa4fdcaab"></script>
 </body>
 </html>
