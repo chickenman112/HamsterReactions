@@ -3,9 +3,9 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://chickenman112.github.io/HamsterReactions/">Open the gallery</a></strong> ·
-  <a href="https://github.com/chickenman112/HamsterReactions/releases/latest/download/Reaction-Gallery.html">Download offline</a> ·
-  <a href="https://github.com/chickenman112/HamsterReactions/releases/latest/download/iPhone-Reactions.zip">Get the iPhone pack</a>
+  <strong><a href="https://chickenman112.github.io/HamsterReactions/">Open gallery</a></strong> ·
+  <a href="https://github.com/chickenman112/HamsterReactions/releases/latest/download/Reaction-Gallery.html">Offline HTML</a> ·
+  <a href="https://github.com/chickenman112/HamsterReactions/releases/latest/download/iPhone-Reactions.zip">iPhone pack</a>
 </p>
 
 Search **1,003 Goofy Goobers** and **693 hamster reactions** by mood, gesture, or phrase. Click a picture to copy the PNG, then paste it into chat. No account required.
@@ -13,19 +13,16 @@ Search **1,003 Goofy Goobers** and **693 hamster reactions** by mood, gesture, o
 ### Try a search
 
 <p align="center">
-  <a href="https://chickenman112.github.io/HamsterReactions/#all?q=crying+thumbs+up"><img src="transparent/goobers/awkward/goober-totally-fine.png" height="86" alt="Crying thumbs up"></a>
-  &nbsp;&nbsp;&nbsp;
-  <a href="https://chickenman112.github.io/HamsterReactions/#all?q=heart+hands"><img src="transparent/love/heart-hands.png" height="86" alt="Heart hands"></a>
-  &nbsp;&nbsp;&nbsp;
-  <a href="https://chickenman112.github.io/HamsterReactions/#all?q=tiny+fury"><img src="transparent/goobers/mad/goober-tiny-fury.png" height="86" alt="Tiny fury"></a>
-  &nbsp;&nbsp;&nbsp;
-  <a href="https://chickenman112.github.io/HamsterReactions/#all?q=no+thoughts"><img src="transparent/confused/no-thoughts.png" height="86" alt="No thoughts"></a>
+  <a href="https://chickenman112.github.io/HamsterReactions/#all?q=crying+thumbs+up"><img src="transparent/goobers/awkward/goober-totally-fine.png" height="78" alt="Crying thumbs up"></a>
+  &nbsp;&nbsp;
+  <a href="https://chickenman112.github.io/HamsterReactions/#all?q=heart+hands"><img src="transparent/love/heart-hands.png" height="78" alt="Heart hands"></a>
+  &nbsp;&nbsp;
+  <a href="https://chickenman112.github.io/HamsterReactions/#all?q=tiny+fury"><img src="transparent/goobers/mad/goober-tiny-fury.png" height="78" alt="Tiny fury"></a>
 </p>
 <p align="center">
   <a href="https://chickenman112.github.io/HamsterReactions/#all?q=crying+thumbs+up">Crying thumbs up</a> ·
   <a href="https://chickenman112.github.io/HamsterReactions/#all?q=heart+hands">Heart hands</a> ·
-  <a href="https://chickenman112.github.io/HamsterReactions/#all?q=tiny+fury">Tiny fury</a> ·
-  <a href="https://chickenman112.github.io/HamsterReactions/#all?q=no+thoughts">No thoughts</a>
+  <a href="https://chickenman112.github.io/HamsterReactions/#all?q=tiny+fury">Tiny fury</a>
 </p>
 
 - **Find it fast.** Press <kbd>/</kbd> to search and <kbd>Enter</kbd> to copy the first match. Use the arrow beside the title to switch collections or [browse both](https://chickenman112.github.io/HamsterReactions/#all).
