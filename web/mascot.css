@@ -41,7 +41,7 @@
 @media (prefers-reduced-motion:no-preference) {
   #mascot .hammy { animation:hammy-nod .37s ease-out }
   #mascot .hammy-gaze { transition:transform .1s ease-out }
-  #mascot .hammy-eyes { transform-origin:32px 31px; animation:hammy-blink 5.2s infinite }
+  #mascot .hammy-eyes { transform-origin:132px 43px; animation:hammy-blink 5.2s infinite }
   .wheel-treads { transform-origin:65px 49px; animation:hammy-spin 1.8s linear infinite }
   .wheel-runner { transform-origin:32px 62px; animation:hammy-run .26s ease-in-out infinite alternate }
   .wheel-foot { animation:hammy-step .26s ease-in-out infinite alternate }
