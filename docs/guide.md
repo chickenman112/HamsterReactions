@@ -49,7 +49,15 @@ Use **My library → Public packs** or **Change collection → Browse public pac
 
 The standard offline downloads stay at 1,696 reactions. Each pack works as a standalone gallery. To combine downloads, open the main offline HTML, choose **My library → Add a public pack**, then select the pack's HTML file. The picker reads the image catalog, checks its SHA-256 digest against this build and stores only the new reactions in the browser. It never runs scripts from the selected file. Choose files from the same release. If you move to another browser or clear its site data, add the files again.
 
-Pack IDs are `tbh`, `cheems`, `flork`, `boykisser`, `jacks`, `panda` and `glossy`. Try `#jacks?q=feels+guy`, `#panda?q=早上好` or `#glossy?q=sobbing`. The Jack Pack and Glossy 3D Yellow Emojis favor different expressions over variations of the same pose. Goobers keeps its crossover drawings as bonuses.
+Use the pack ID in a gallery link or an export command.
+
+| Collection | Pack IDs |
+| --- | --- |
+| Cats and Cursed Cats | `cats`, `cursedcats` |
+| TBH Creature, Cheems, Flork of Cows and Boykisser | `tbh`, `cheems`, `flork`, `boykisser` |
+| Jack Pack, Panda Head and Glossy 3D Yellow Emojis | `jacks`, `panda`, `glossy` |
+
+Try `#cats?q=mr+fresh`, `#cats?q=rigby`, `#cursedcats?q=gnarp`, `#jacks?q=feels+guy`, `#panda?q=早上好` or `#glossy?q=sobbing`. Add both cat packs to search them together in **All together**.
 
 Run the following commands from the checkout for custom downloads.
 

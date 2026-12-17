@@ -42,8 +42,12 @@ Goofy Goobers and Hamsters are the two defaults. Open **My library → Public pa
 | Jack Pack | 43 | 2 |
 | Panda Head · 熊猫头 | 90 | 0 |
 | Glossy 3D Yellow Emojis | 36 | 0 |
+| Cats | 41 | 0 |
+| Cursed Cats | 27 | 0 |
 
-With every pack enabled you get **2,361 distinct reactions**. A shared drawing can appear in several collections while keeping one favorite, nickname and place in combined results.
+With every pack enabled you get **2,429 distinct reactions**. A shared drawing can appear in several collections while keeping one favorite, nickname and place in combined results.
+
+In **Cats**, try `mr fresh`, `rigby`, `swag cat` or `crying thumbs up`. In **Cursed Cats**, try `gnarp gnarp`, `gorp`, `meowl` or `folk valley`. The [cat meme guide](docs/credits.md#cat-reactions) links the names to the original formats.
 
 Each pack works on its own. Open the downloaded HTML to browse just that pack or select the same file in **My library** in the main offline gallery to add it. See [desktop and iPhone downloads](docs/guide.md#optional-public-packs).
 

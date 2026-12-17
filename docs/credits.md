@@ -28,8 +28,30 @@ Each pair has a PNG in `transparent/` and its opaque counterpart in `originals/`
 | [Jack Pack](../packs/jacks/catalog.js) | 41 | 2 | [Stickers.wiki](https://stickers.wiki/telegram/wojakface/), MemeGenScript, Emoji.gg and [Imgflip](https://imgflip.com/memetemplate/650710550/Soyjak) |
 | [Panda Head](../packs/panda/catalog.js) | 90 | 0 | [fStik](https://fstik.app/stickerSet/chinese_panda_reaction_by_fStikBot) and [SigStick](https://www.sigstick.com/pack/nKWuQOMezPd4n5j3avnq) |
 | [Glossy 3D Yellow Emojis](../packs/glossy/catalog.js) | 36 | 0 | [Yellow Boi 3D](https://stickers.wiki/telegram/yellowboi3d/), [Yellow Boi](https://stickers.wiki/telegram/yellowboi/), fStik and [CommunityOne](https://communityone.io/emoji/dramatic-3d-crying-face-1540345208447832115/) |
+| [Cats](../packs/cats/catalog.js) | 41 | 0 | Feeder camera clips, reaction photos, GIF stills and a supplied Staring Cat image |
+| [Cursed Cats](../packs/cursedcats/catalog.js) | 27 | 0 | Alien cats, remixes and still frames from viral clips |
 
 Each new reaction uses a single static PNG in both viewing modes, including still frames from some animated sources. Transparent images preserve their source transparency. Shared drawings keep their existing variants, credits and IDs. For example, White kitten belongs to Goobers, TBH Creature and Boykisser. The [registry](../packs/index.js) lists every shared ID. Source pages can be community reposts. Listing a source does not establish authorship or redistribution rights.
+
+### Cat reactions
+
+The [Cats catalog](../packs/cats/catalog.js) and [Cursed Cats catalog](../packs/cursedcats/catalog.js) credit each image. The examples below trace the memes behind the picks. Some photos date back several years. Individual poses from a popular clip or account have their own entries when they work as different replies.
+
+| Search | What to look for |
+| --- | --- |
+| Mr. Fresh | The [side-eye above the kibble](https://knowyourmeme.com/memes/mr-fresh-side-eye-cat), plus a squint and a head-on stare. [Mr. Shock and the other feeder visitors](https://knowyourmeme.com/memes/cat-feeder-camera-cats) have separate names. |
+| Gusic, Swag Cat, Staring Cat | The supplied low-angle close-up. [Swag Cat template](https://knowyourmeme.com/photos/1741230-staring-cat-gusic) and [@swgcat history](https://knowyourmeme.com/memes/staring-cat-gusic). |
+| Rigby | [The tongue-out stare from @iamrigbycat](https://knowyourmeme.com/memes/rigby-the-cat). Try `rigby` with `wink` or `paw`. |
+| Gnarp Gnarp, Glorp, Gorp | [The green alien cat](https://knowyourmeme.com/photos/2568114-alienposting-zeep-glorp) and [other alien edits](https://knowyourmeme.com/memes/alienposting-zeep-glorp). Gorp is an alternate search spelling. |
+| Happy Happy Happy, Banana Cat | [The jumping kitten](https://knowyourmeme.com/memes/happy-happy-happy-cat) and [the crying banana](https://knowyourmeme.com/memes/sad-banana-cat). |
+| Meowl, OIIA | [The cat-owl hybrid](https://knowyourmeme.com/memes/meowl) and [Ethel, the spinning cat](https://knowyourmeme.com/memes/oo-ee-a-e-a-cat-remixes). |
+| Thinking Cat | [Paw on chin, TikTok and Instagram examples](https://trending.knowyourmeme.com/editorials/guides/what-is-the-cat-thinking-meme-the-simple-reaction-image-of-a-pondering-cat-explained). |
+| Orange Cat Laughing | [The pinned ears and open mouth from the TikTok edits](https://knowyourmeme.com/memes/cat-laughing). |
+| Scientists reveal the hi | [The orange cat greeting](https://knowyourmeme.com/memes/scientists-reveal-the-hi). |
+| Folk Valley | [The gray buzz-cut stare](https://trending.knowyourmeme.com/editorials/guides/what-is-the-folk-valley-cat-meme-the-absurd-tiktok-memes-about-folk-valley-explained). |
+| Drooling Cat | [Single cat on Instagram](https://www.instagram.com/p/DWCPmeREXYw/), [the crowd](https://www.instagram.com/p/DZDQ98Opftq/) and [the TikTok counting edit](https://www.tiktok.com/@martin_raventiktok/video/7649633058563394849). |
+| Cucurella | [The curly wig during the World Cup](https://www.tiktok.com/@cucurellacat/video/7665298249086962976). |
+| Black Cat Clapping, Wizard Cat | Stills from existing AI memes of [the smiling cat applauding](https://knowyourmeme.com/memes/black-cat-clapping) and [the wizard at the keyboard](https://songseek.com/sound/wizard-cat-typing-meme). |
 
 ## Goofy Goobers
 
