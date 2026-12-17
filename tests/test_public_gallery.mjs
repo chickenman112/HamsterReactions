@@ -29,6 +29,18 @@ for (const engine of [chromium, webkit]) {
     assert.ok(await portfolio.locator('svg').isVisible(), 'Missing Chickenman logo');
     assert.equal(await portfolio.getAttribute('href'), 'https://six061.com/');
     assert.equal(await credit.getByRole('link', {name:'GitHub'}).getAttribute('href'), 'https://github.com/chickenman112');
+    await page.setViewportSize({width:1440, height:900});
+    const creditGap = () => portfolio.evaluate(link => {
+      const last = document.querySelector('#categories').lastElementChild;
+      return link.getBoundingClientRect().top - last.getBoundingClientRect().bottom;
+    });
+    const gap = await creditGap();
+    assert.ok(gap >= 0, 'Site credit overlaps the last category');
+    await page.evaluate(() => window.scrollTo(0, 380));
+    await page.waitForFunction(() => window.scrollY === 380);
+    assert.equal(await creditGap(), gap, 'Site credit moved separately from categories');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.setViewportSize({width:390, height:844});
     const packs = await page.evaluate(() => window.REACTION_PACKS);
     const tbh = packs.find(p => p.id === 'tbh'), cheems = packs.find(p => p.id === 'cheems');
     assert.ok(tbh.shared.length && cheems.count);

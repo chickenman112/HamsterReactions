@@ -347,6 +347,16 @@ def check(rows, files, *, check_packs=False):
     return fingerprint.hexdigest()
 
 
+def styled_template():
+    """Keep the sidebar markup and its sticky layout in the same cache entry."""
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    style = f'<link rel="stylesheet" href="{STYLE}">'
+    if style not in html:
+        raise ValueError("The gallery template needs its stylesheet")
+    css = (ROOT / STYLE).read_text(encoding="utf-8")
+    return html.replace(style, f"<style>\n{css}</style>")
+
+
 def build_site(rows, files, target):
     """Create a fresh static site from the public catalog and its assets."""
     if target.exists():
@@ -362,7 +372,10 @@ def build_site(rows, files, target):
                 raise ValueError(f"Unexpected redirected site file: {name}")
             destination = site / name
             destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(source, destination)
+            if name == "index.html":
+                destination.write_text(styled_template(), encoding="utf-8", newline="\n")
+            else:
+                shutil.copyfile(source, destination)
         for slug in packs:
             export(public_selection(rows, [slug], standalone=True, packs=packs),
                    site / "packs" / slug / "offline.html")
@@ -402,13 +415,9 @@ def offline_index(core, included):
 
 
 def write_html(rows, fp):
-    before, sep, after = (ROOT / "index.html").read_text(encoding="utf-8").partition(
-        '<script src="catalog.js"></script>')
-    style = f'<link rel="stylesheet" href="{STYLE}">'
-    if not sep or style not in before:
-        raise ValueError("The gallery template needs its stylesheet and catalog")
-    css = (ROOT / STYLE).read_text(encoding="utf-8")
-    before = before.replace(style, f"<style>\n{css}</style>")
+    before, sep, after = styled_template().partition('<script src="catalog.js"></script>')
+    if not sep:
+        raise ValueError("The gallery template needs its catalog")
     included = {r.get("collection", "hamsters") for r in rows}
     index = ""
     if set(PUBLIC) <= included:

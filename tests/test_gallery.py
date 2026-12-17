@@ -94,6 +94,9 @@ class PrivateGalleryTests(unittest.TestCase):
         names = {p.relative_to(site).as_posix() for p in site.rglob("*") if p.is_file()}
         _, files = gallery.read_catalog()
         self.assertEqual(names, files | {*gallery.WEB_FILES, "docs/cover.png", ".nojekyll"})
+        html = (site / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn('rel="stylesheet"', html)
+        self.assertIn((self.root / gallery.STYLE).read_text(encoding="utf-8"), html)
         (site / "stale.txt").touch()
         self.cli("--site", site, success=False)
         self.assertTrue((site / "stale.txt").is_file())
