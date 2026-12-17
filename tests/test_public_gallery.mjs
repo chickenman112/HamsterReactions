@@ -120,8 +120,10 @@ for (const engine of [chromium, webkit]) {
     await page.waitForFunction(() => document.querySelector('.brand[data-view="tbh"]') &&
       document.querySelector('#pack-banner').hidden && document.querySelector('.tile'));
     await count(tbh.count);
-    await page.locator('.tile .star').first().click();
-    await page.locator('.tile .details').first().click();
+    // Shared Goobers remain available after removal, regardless of the shuffled order.
+    const exclusive = page.locator('.tile').filter({has:page.locator('img[src^="packs/tbh/"]')}).first();
+    await exclusive.locator('.star').click();
+    await exclusive.locator('.details').click();
     assert.ok((await page.getAttribute('#source', 'href')).startsWith('https://'));
     assert.ok((await page.textContent('#credit')).trim());
     await page.fill('#alias', 'my special yippee');
@@ -198,7 +200,7 @@ for (const engine of [chromium, webkit]) {
         await offline.waitForSelector('.tile');
         assert.equal(await offline.textContent('#total'), String(pack.count));
         assert.equal(await offline.textContent('#collection-title'), pack.name);
-        assert.ok(await offline.locator('.tile img').first().evaluate(img => img.decode().then(() => img.naturalWidth > 0)));
+        assert.ok(await offline.locator('.tile img[src]').first().evaluate(img => img.decode().then(() => img.naturalWidth > 0)));
       }
     }
     assert.deepEqual(failures, []);

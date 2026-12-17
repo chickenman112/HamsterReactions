@@ -1,6 +1,7 @@
 * text=auto eol=lf
 *.cmd text eol=crlf
 *.png binary
+*.gif binary
 *.csv text eol=crlf
 catalog.js linguist-generated=true
 visual-matches.js linguist-generated=true

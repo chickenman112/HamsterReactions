@@ -10,7 +10,7 @@ from pathlib import Path
 import gallery
 from .test_gallery import make_gallery
 from .test_personal_packs import make_pack
-from .test_public_packs import make_packs, write_index
+from .test_public_packs import add_gif_pair, make_packs, write_index
 
 
 def read_catalog(data):
@@ -146,6 +146,26 @@ class IPhonePackTests(unittest.TestCase):
             rows = read_catalog(archive.read("picker/catalog.js"))
             self.assertEqual(rows[-1]["id"], self.chicken["id"])
             self.assertNotIn("credit", rows[-1])
+
+    def test_public_gif_exports_preferred_animation_and_matching_poster(self):
+        shared = read_catalog((self.root / "catalog.js").read_bytes())[0]["id"]
+        _, additions = make_packs(self.root, shared)
+        src = add_gif_pair(self.root, additions)
+        for flag, suffix in (("--public-pack", "Packs"), ("--collection", "Only")):
+            with self.subTest(flag=flag):
+                self.run_builder(flag, "tbh")
+                with zipfile.ZipFile(self.root / f"outputs/iPhone-Reactions-{suffix}-tbh.zip") as archive:
+                    rows = read_catalog(archive.read("picker/catalog.js"))
+                    item = next(r for r in rows if r["id"] == src["id"])
+                    self.assertEqual(item["animation"], {"file": "media/tbh-grin.gif"})
+                    self.assertEqual(item["file"], "media/tbh-grin.png")
+                    self.assertNotIn("original", item)
+                    for packed, source in ((item, src), (item["animation"], src["animation"])):
+                        self.assertEqual(archive.read("picker/" + packed["file"]),
+                                         (self.root / source["file"]).read_bytes())
+                    media = [name for name in archive.namelist() if name.startswith("picker/media/")]
+                    self.assertCountEqual(media, ["picker/" + r["file"] for r in rows]
+                                          + ["picker/media/tbh-grin.gif"])
 
     def test_invalid_public_selection_fails_before_writing(self):
         shared = read_catalog((self.root / "catalog.js").read_bytes())[0]["id"]

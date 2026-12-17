@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 INDEX = "packs/index.js"
 PACK_FIELDS = {"id", "name", "description", "shared", "count", "cover"}
 ROW_FIELDS = {"id", "title", "category", "tags", "file", "width", "height", "source", "credit"}
+POSTER_FIELDS = {"file", "width", "height"}
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
@@ -83,13 +84,69 @@ def _digest(root, row):
     return hashlib.sha256(data).digest()
 
 
+def _check_gif(root, name):
+    """Walk GIF blocks, counting image descriptors rather than bytes inside compressed data."""
+    error = ValueError(f"Invalid or single-frame public GIF: {name}")
+    with _file(root, name).open("rb") as stream:
+        def read(size):
+            data = stream.read(size)
+            if len(data) != size:
+                raise error
+            return data
+
+        def palette(flags):
+            if flags & 0x80:
+                read(3 * (2 << (flags & 7)))
+
+        if read(6) not in (b"GIF87a", b"GIF89a"):
+            raise error
+        width, height, flags = struct.unpack("<HHBxx", read(7))
+        if not width or not height:
+            raise error
+        palette(flags)
+        frames = 0
+        while (marker := read(1)) != b";":
+            if marker == b"!":
+                read(1)  # Extension label
+            elif marker == b",":
+                x, y, w, h, local = struct.unpack("<HHHHB", read(9))
+                if not w or not h or x + w > width or y + h > height:
+                    raise error
+                palette(local)
+                if not 2 <= read(1)[0] <= 8:  # LZW minimum code size
+                    raise error
+                frames += 1
+            else:
+                raise error
+            size = read(1)[0]
+            if marker == b"," and not size:
+                raise error
+            while size:
+                read(size)
+                size = read(1)[0]
+        if frames < 2 or stream.read(1):
+            raise error
+
+
+def _validate_poster(asset, expected):
+    if (asset["file"] != expected
+            or any(type(asset[k]) is not int or asset[k] <= 0 for k in ("width", "height"))
+            or ("animation" in asset and asset["animation"] != {"file": expected[:-4] + ".gif"})):
+        raise ValueError(f"Invalid public poster or animation for {expected}")
+
+
 def _validate(row, slug):
-    if not isinstance(row, dict) or row.keys() != ROW_FIELDS:
+    if not isinstance(row, dict) or row.keys() - {"original", "animation"} != ROW_FIELDS:
         raise ValueError(f"Unexpected public reaction fields in {slug}")
     key, tags = row["id"], row["tags"]
-    if (row["file"] != _media(slug, key)
-            or any(type(row[k]) is not int or row[k] <= 0 for k in ("width", "height"))
-            or not all(_text(row[k]) for k in ("title", "category", "credit", "source"))
+    _validate_poster(row, _media(slug, key))
+    if "original" in row:
+        original = row["original"]
+        if (not isinstance(original, dict) or original.keys() - {"animation"} != POSTER_FIELDS
+                or ("animation" in original and "animation" not in row)):
+            raise ValueError(f"Invalid public original for {key}")
+        _validate_poster(original, f"packs/{slug}/originals/{key}.png")
+    if (not all(_text(row[k]) for k in ("title", "category", "credit", "source"))
             or not isinstance(tags, list) or not all(_text(tag) for tag in tags)
             or len({tag.strip().casefold() for tag in tags}) < 4):
         raise ValueError(f"Invalid public reaction: {key}")
@@ -126,10 +183,19 @@ def load(root: Path, core_rows, *, core_hashes=None):
                 raise ValueError(f"Duplicate public reaction: {row['id']}")
             ids.add(row["id"])
             hashes.add(digest)
-            files.add(row["file"])
-            original = {key: row[key] for key in ("file", "width", "height")}
+            single = "original" not in row
+            if single:
+                row["original"] = {key: row[key] for key in ("file", "width", "height")}
+            else:
+                _digest(root, row["original"])
+            for asset in (row, row["original"]):
+                files.add(asset["file"])
+                if "animation" in asset:
+                    name = asset["animation"]["file"]
+                    _check_gif(root, name)
+                    files.add(name)
             row.update(collection=slug, collectionName=pack["name"], publicPack=True,
-                       scene=True, preserve=True, original=original)
+                       scene=single, preserve=single)
         if pack["cover"] not in files:
             raise ValueError(f"Unknown cover for {slug}")
         result[slug] = rows

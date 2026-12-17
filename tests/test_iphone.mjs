@@ -148,7 +148,10 @@ async function sync(page, button) {
   assert.equal(await page.innerText('#heading'), 'Tap Done in Scriptable');
 }
 try {
-  let firstId, secondId, count, animation, sharedCollections;
+  let firstId, firstFile, secondId, count, animation, sharedCollections;
+  // Animated tiles keep their file in data-animation while the observer
+  // pauses them offscreen or behind a sheet.
+  const tileFile = image => image.evaluate(img => img.dataset.animation || img.getAttribute('src'));
   actions.push(async page => {
     count = await page.evaluate(() => window.REACTIONS.length);
     assert.equal(await page.innerText('#count'), count.toLocaleString('en-US') + (count === 1 ? ' reaction' : ' reactions'));
@@ -201,11 +204,13 @@ try {
       row.alsoIn?.length || (row.publicPack && !row.id.startsWith(row.collection + '-'))) ||
       window.REACTIONS.find(row => row.publicPack) || window.REACTIONS[0]);
     firstId = target.id;
+    firstFile = target.animation?.file || target.file;
     secondId = await page.evaluate(id => window.REACTIONS.find(row => row.id !== id)?.id || id, firstId);
     sharedCollections = target.alsoIn ? [target.collection, ...target.alsoIn] : [];
     if (!single) await page.selectOption('#collection', target.alsoIn?.[0] || target.collection);
     await page.fill('#query', target.title);
-    await page.locator(`.tile:has(img[src="media/${firstId}.png"])`).tap();
+    await page.locator(`.tile:has(img[src="${firstFile}"], img[data-animation="${firstFile}"])`).tap();
+    if (target.animation) await page.getByText('Copy Still PNG').tap();
     await page.getByText(/Copied PNG/).waitFor();
     assert.equal(copies[0], join(folder, 'media', firstId + '.png'));
     incoming = JSON.stringify({schemaVersion: 1, favorites: [secondId], recent: [secondId],
@@ -216,18 +221,18 @@ try {
     assert.equal(await page.locator('.tile .mark').count(), 1);
     await page.tap('#recent');
     assert.equal(await page.locator('.tile').count(), Math.min(count, 2));
-    assert.equal(await page.locator('.tile img').first().getAttribute('src'), 'media/' + firstId + '.png');
+    assert.equal(await tileFile(page.locator('.tile img').first()), firstFile);
     await page.tap('#recent');
     await page.fill('#query', 'named on desktop');
-    assert.equal(await page.locator('.tile img').first().getAttribute('src'), 'media/' + firstId + '.png');
+    assert.equal(await tileFile(page.locator('.tile img').first()), firstFile);
     stars = [firstId];
     await sync(page, 'Refresh favorites');
   }, async page => {
     await page.tap('#favorites');
-    assert.equal(await page.locator('.tile img').getAttribute('src'), 'media/' + firstId + '.png');
+    assert.equal(await tileFile(page.locator('.tile img')), firstFile);
     for (const key of sharedCollections) {
       await page.selectOption('#collection', key);
-      assert.equal(await page.locator('.tile img').getAttribute('src'), 'media/' + firstId + '.png');
+      assert.equal(await tileFile(page.locator('.tile img')), firstFile);
     }
     loginRedirect = true;
     await sync(page, 'Refresh favorites');

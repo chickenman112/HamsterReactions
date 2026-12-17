@@ -21,17 +21,19 @@ Each pair has a PNG in `transparent/` and its opaque counterpart in `originals/`
 
 **Cheems** includes 128 images from [Stickers.wiki](https://stickers.wiki/telegram/cheemsbysoyceciliasilva/) (58), [Stickers Cloud](https://stickers.cloud/en/pack/cheems-4) (39), [SigStick](https://www.sigstick.com/pack/CjqqvqrXkjJJswoj5G5E-cmon-cheems) (25) and Emoji.gg (6). See [the Cheems catalog](../packs/cheems/catalog.js).
 
-| Additional pack | New PNGs | Shared | Source listings |
+| Additional pack | New reactions | Shared | Source listings |
 | --- | ---: | ---: | --- |
 | [Flork of Cows](../packs/flork/catalog.js) | 120 | 53 | [Stickers.wiki](https://stickers.wiki/telegram/itzflork/) and [SigStick](https://www.sigstick.com/pack/n6adYQ44Xxw9okwzTLde-florkofcows) |
 | [Boykisser](../packs/boykisser/catalog.js) | 127 | 4 | [fStik](https://fstik.app/stickerSet/boykisserpicpack_by_fStikBot), [SigStick](https://www.sigstick.com/pack/B9YtyKBW53HQudpSNLjT-boy-kisser-2.0), Stickers.wiki and Emoji.gg |
 | [Jack Pack](../packs/jacks/catalog.js) | 41 | 2 | [Stickers.wiki](https://stickers.wiki/telegram/wojakface/), MemeGenScript, Emoji.gg and [Imgflip](https://imgflip.com/memetemplate/650710550/Soyjak) |
 | [Panda Head](../packs/panda/catalog.js) | 90 | 0 | [fStik](https://fstik.app/stickerSet/chinese_panda_reaction_by_fStikBot) and [SigStick](https://www.sigstick.com/pack/nKWuQOMezPd4n5j3avnq) |
 | [Glossy 3D Yellow Emojis](../packs/glossy/catalog.js) | 36 | 0 | [Yellow Boi 3D](https://stickers.wiki/telegram/yellowboi3d/), [Yellow Boi](https://stickers.wiki/telegram/yellowboi/), fStik and [CommunityOne](https://communityone.io/emoji/dramatic-3d-crying-face-1540345208447832115/) |
-| [Cats](../packs/cats/catalog.js) | 41 | 0 | Feeder camera clips, reaction photos, GIF stills and a supplied Staring Cat image |
-| [Cursed Cats](../packs/cursedcats/catalog.js) | 27 | 0 | Alien cats, remixes and still frames from viral clips |
+| [Cats](../packs/cats/catalog.js) | 41 | 0 | 21 GIFs, reaction photos and a supplied Staring Cat image |
+| [Cursed Cats](../packs/cursedcats/catalog.js) | 27 | 0 | 10 GIFs, alien cats and remixes |
 
-Each new reaction uses a single static PNG in both viewing modes, including still frames from some animated sources. Transparent images preserve their source transparency. Shared drawings keep their existing variants, credits and IDs. For example, White kitten belongs to Goobers, TBH Creature and Boykisser. The [registry](../packs/index.js) lists every shared ID. Source pages can be community reposts. Listing a source does not establish authorship or redistribution rights.
+Each reaction includes a PNG. The cat packs also include looping GIFs. Some clips are resized or run at a lower frame rate for sharing. Of the 68 cats, 40 have a cutout and a background version, three came with transparency, and 25 keep the full scene. The [Orange Cat Laughing](https://mymemecards.com/meme-cards/cat-laughing/) and [Black Cat Zoning Out](https://mymemecards.com/meme-cards/black-cat-zoning-out/) stills have different crops from their GIFs.
+
+Shared drawings keep their existing variants, credits and IDs. For example, White kitten belongs to Goobers, TBH Creature and Boykisser. The [registry](../packs/index.js) lists every shared ID. Source pages can be community reposts. Listing a source does not establish authorship or redistribution rights.
 
 ### Cat reactions
 
@@ -51,7 +53,7 @@ The [Cats catalog](../packs/cats/catalog.js) and [Cursed Cats catalog](../packs/
 | Folk Valley | [The gray buzz-cut stare](https://trending.knowyourmeme.com/editorials/guides/what-is-the-folk-valley-cat-meme-the-absurd-tiktok-memes-about-folk-valley-explained). |
 | Drooling Cat | [Single cat on Instagram](https://www.instagram.com/p/DWCPmeREXYw/), [the crowd](https://www.instagram.com/p/DZDQ98Opftq/) and [the TikTok counting edit](https://www.tiktok.com/@martin_raventiktok/video/7649633058563394849). |
 | Cucurella | [The curly wig during the World Cup](https://www.tiktok.com/@cucurellacat/video/7665298249086962976). |
-| Black Cat Clapping, Wizard Cat | Stills from existing AI memes of [the smiling cat applauding](https://knowyourmeme.com/memes/black-cat-clapping) and [the wizard at the keyboard](https://songseek.com/sound/wizard-cat-typing-meme). |
+| Black Cat Clapping, Wizard Cat | GIFs from existing AI memes of [the smiling cat applauding](https://knowyourmeme.com/memes/black-cat-clapping) and [the wizard at the keyboard](https://songseek.com/sound/wizard-cat-typing-meme). |
 
 ## Goofy Goobers
 

@@ -59,7 +59,7 @@ for (const engine of [chromium, webkit]) {
     await view('tbh');
     assert.equal(await page.textContent('#total'),'2');
     assert.equal(await page.textContent('#saved-count'),'1');
-    await page.locator('.tile .star').first().click();
+    await page.locator('.tile .star[aria-pressed="false"]').click();
     await page.click('#library-button');
     await upload(exports.cheems);
     await view('cheems');

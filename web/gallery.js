@@ -23,8 +23,25 @@ async function startGallery() {
   }
   const motion = $('#motion');
   motion.hidden = !rows.some(row => row.animation);
-  const entries = new Map(rows.map(row => [row.id, {row, collection:row.collection || 'hamsters', node:null}]));
-  const originals = ReactionFiles.cache(async (row, signal) => {
+  const entries = new Map(rows.map((row, order) => [row.id, {row, order, collection:row.collection || 'hamsters', node:null}]));
+  const shuffleButton = $('#shuffle');
+  let shuffledView = null;
+  function shuffle(items, manual = false) {
+    // Shuffle only these slots so unrelated packs and hidden tiles stay put.
+    const slots = items.map(item => item.order).sort((a, b) => a - b);
+    for (let i = 0; i < items.length - 1; i++) {
+      // Fisher-Yates. On a button press always show a different first tile.
+      const start = manual && i === 0 ? 1 : i;
+      const j = start + Math.floor(Math.random() * (items.length - start));
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    items.forEach((item, i) => { item.order = slots[i]; });
+  }
+  shuffle([...entries.values()]);
+  const activeAsset = row => version === 'original' && !row.scene && row.original ? row.original : row;
+  const motionAsset = row => activeAsset(row).animation ? activeAsset(row) : row;
+  const localFile = row => location.protocol === 'file:' && !row.animation.data && !row.animation.url;
+  const fileCache = ReactionFiles.cache(async (row, signal) => {
     const asset = row.animation;
     const type = ReactionFiles.type(row);
     const response = await fetch(imageUrl(asset), {signal, mode:'same-origin'});
@@ -33,8 +50,15 @@ async function startGallery() {
     }
     return new File([await response.blob()], filename(row, asset), {type});
   });
+  // Key the cache by the active version so a drag, copy or share uses the displayed GIF.
+  const originals = {
+    get: (row, signal) => fileCache.get(motionAsset(row), signal),
+    peek: row => fileCache.peek(motionAsset(row)),
+  };
   const playback = ReactionAnimations.observe(grid, {
-    load: (row, signal) => originals.get(row, signal),
+    // Relative images work in a checkout opened directly, even when file: blocks fetch.
+    load: (row, signal) => localFile(motionAsset(row))
+      ? {url:motionAsset(row).animation.file} : originals.get(row, signal),
     poster: row => imageUrl(activeAsset(row)),
   });
   const entryFor = row => entries.get(row.id);
@@ -195,7 +219,6 @@ async function startGallery() {
     });
   }
 
-  const activeAsset = row => version === 'original' && !row.scene && row.original ? row.original : row;
   function filename(row, asset) {
     const name = asset.file.split('/').pop();
     if (row.collection === 'chickens' && /^[a-z0-9_]+(?:~\d+)?$/i.test(row.title)) return row.title + '__' + name;
@@ -209,6 +232,7 @@ async function startGallery() {
     preview?.controller.abort();
     preview = null;
     ReactionFiles.clearDrag($('#large'));
+    $('#large').onload = null;
     $('#large').removeAttribute('src');
     $('#download').removeAttribute('href');
     $('#share').hidden = true;
@@ -232,7 +256,7 @@ async function startGallery() {
   function showAsset(row) {
     clearPreview();
     const asset = activeAsset(row);
-    const displayed = row.animation || asset;
+    const displayed = motionAsset(row).animation || asset;
     const kind = row.animation && ReactionFiles.format(row);
     $('#copy span').textContent = 'Copy ' + (kind || 'PNG');
     $('#copy-still').hidden = !kind;
@@ -245,8 +269,15 @@ async function startGallery() {
     $('#scene-notice').textContent = row.animation ? ReactionFiles.guidance(row, launcherCopy(row)) : row.preserve
       ? 'Both modes keep the original to preserve the drawing.'
       : 'Background kept in both modes.';
-    $('#meta').textContent = [row.category, asset.width && asset.height ? asset.width + ' × ' + asset.height : '', kind || format(displayed)].filter(Boolean).join(' · ');
-    if (row.animation) showAnimation(row);
+    const describe = (width, height) => {
+      $('#meta').textContent = [row.category, width && height ? width + ' × ' + height : '', kind || format(displayed)].filter(Boolean).join(' · ');
+    };
+    // The downloadable animation can have a different crop or resolution from its PNG.
+    if (kind) {
+      describe();
+      $('#large').onload = event => describe(event.target.naturalWidth, event.target.naturalHeight);
+    } else describe(asset.width, asset.height);
+    if (row.animation && !localFile(motionAsset(row))) showAnimation(row);
     else $('#large').src = $('#download').href = imageUrl(displayed);
     $('#download').download = filename(row, displayed);
   }
@@ -257,7 +288,10 @@ async function startGallery() {
     }
     // Keep the tiles mounted so switching images preserves focus and scroll position.
     for (const {row, node} of entries.values()) {
-      if (node && !row.scene && !row.animation) node.querySelector('img').src = imageUrl(activeAsset(row));
+      if (!node || row.scene) continue;
+      const image = node.querySelector('img');
+      if (!row.animation) image.src = imageUrl(activeAsset(row));
+      else if (row.original?.animation) playback.refresh(image);
     }
     if (dialog.open) {
       if (!current.row.scene) showAsset(current.row);
@@ -321,7 +355,7 @@ async function startGallery() {
     const badge = node.querySelector('.scene-badge');
     badge.hidden = !row.animation && (!row.scene || !['goobers', 'hamsters'].includes(item.collection));
     if (row.animation) {
-      ReactionFiles.draggable(node.querySelector('img'), row, originals, used);
+      if (!localFile(row)) ReactionFiles.draggable(node.querySelector('img'), row, originals, used);
       badge.textContent = ReactionFiles.format(row);
       node.querySelector('.copy-hint').lastChild.textContent = 'Copy ' + ReactionFiles.format(row);
       node.querySelector('.well').setAttribute('aria-description', 'Copy the animation. Open details to share, download or copy a still PNG.');
@@ -449,6 +483,18 @@ async function startGallery() {
     const filters = {collection:scope, query:query.value, tags:picked, category, motion:motion.value, ids:savedOnly ? favorites : undefined};
     const matches = search.find(filters);
     results = matches.rows.map(entryFor);
+    // Preserve search relevance and favorites order unless explicitly shuffled.
+    const term = query.value.trim();
+    const view = JSON.stringify([scope, savedOnly, term]);
+    if (shuffledView !== view) shuffledView = null;
+    if ((!savedOnly && !term) || shuffledView) results.sort((a, b) => a.order - b.order);
+    shuffleButton.disabled = results.length < 2;
+    shuffleButton.onclick = () => {
+      shuffle(results, true);
+      shuffledView = view;
+      render();
+      tell('Shuffled ' + results.length + ' reactions');
+    };
     const changedCategory = categories.get(category).getAttribute('aria-pressed') !== 'true';
     for (const [name, btn] of categories) {
       btn.setAttribute('aria-pressed', String(name === category));
@@ -593,8 +639,9 @@ async function startGallery() {
       if (row.animation && !still) {
         let message;
         if (launcherCopy(row)) {
-          const response = await fetch('/copy-animation', {method:'POST', mode:'same-origin',
-            headers:{'X-Reaction-Clipboard':window.REACTION_CLIPBOARD, 'X-Reaction-ID':row.id}});
+          const headers = {'X-Reaction-Clipboard':window.REACTION_CLIPBOARD, 'X-Reaction-ID':row.id};
+          if (motionAsset(row) === row.original) headers['X-Reaction-Version'] = 'original';
+          const response = await fetch('/copy-animation', {method:'POST', mode:'same-origin', headers});
           if (response.status !== 204) throw Error('File copy unavailable');
           message = 'Copied ' + ReactionFiles.format(row) + ' file';
         } else message = await ReactionFiles.copy(row, originals);

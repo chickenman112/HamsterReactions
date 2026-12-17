@@ -26,7 +26,8 @@ Search **1,003 Goofy Goobers** and **693 hamster reactions** by mood, gesture, o
 </p>
 
 - **Find it fast.** Press <kbd>/</kbd> to search and <kbd>Enter</kbd> to copy the first match. Use the arrow beside the title to switch collections or [browse both](https://chickenman112.github.io/HamsterReactions/#all).
-- **Get the right version.** Switch between transparent and original PNGs. Open **…** for similar expressions, tags, credits, and downloads.
+- **Shuffle the grid.** Refresh for a fresh mix or click **Shuffle** to rearrange the current results without losing your filters.
+- **Get the right version.** Switch between transparent and original images. Open **…** for similar expressions, tags, credits, and downloads.
 - **Make it yours.** Star a favorite or give it a nickname like `me after finals`. Your most-used reactions win ties in search.
 
 ### Optional public packs
@@ -48,6 +49,8 @@ Goofy Goobers and Hamsters are the two defaults. Open **My library → Public pa
 With every pack enabled you get **2,429 distinct reactions**. A shared drawing can appear in several collections while keeping one favorite, nickname and place in combined results.
 
 In **Cats**, try `mr fresh`, `rigby`, `swag cat` or `crying thumbs up`. In **Cursed Cats**, try `gnarp gnarp`, `gorp`, `meowl` or `folk valley`. The [cat meme guide](docs/credits.md#cat-reactions) links the names to the original formats.
+
+Choose **Animated** for the 31 cat GIFs, including [OIIA](https://chickenman112.github.io/HamsterReactions/#cursedcats?q=oiia) and [Maxwell](https://chickenman112.github.io/HamsterReactions/#cursedcats?q=maxwell). **Original** restores the background on cutouts. Full scenes keep their surroundings in both modes.
 
 Each pack works on its own. Open the downloaded HTML to browse just that pack or select the same file in **My library** in the main offline gallery to add it. See [desktop and iPhone downloads](docs/guide.md#optional-public-packs).
 

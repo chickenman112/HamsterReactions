@@ -388,13 +388,17 @@ def build_site(rows, files, target):
 
 
 def embedded_catalog(rows):
-    """Serialize the downloadable catalog consistently without buffering all the PNGs."""
+    """Embed the approved posters and animations one reaction at a time."""
     yield "[\n"
     for i, source in enumerate(rows):
         row = deepcopy(source)
         for asset in versions(row):
             png = (ROOT / asset["file"]).read_bytes()
             asset["data"] = "data:image/png;base64," + base64.b64encode(png).decode("ascii")
+            if "animation" in asset:
+                animation = asset["animation"]
+                gif = (ROOT / animation["file"]).read_bytes()
+                animation["data"] = "data:image/gif;base64," + base64.b64encode(gif).decode("ascii")
         if i:
             yield ",\n"
         yield json.dumps(row, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -524,17 +528,19 @@ fi
     print("Enabled local gallery refresh after Git updates.")
 
 
-def gallery_handler(files, private, public=(), downloads=None, *, native_copy=None):
+def gallery_handler(files, private, public=(), downloads=None, *, official=(), native_copy=None):
     allowed = files | {"tags.csv", *WEB_FILES}
     # Do not write private rows into catalog.js or embed them in index.html.
     extra = {}
-    animations = {row["id"]: row["animation"]["file"] for row in private if "animation" in row}
+    # Optional packs are eligible for file copy without adding them to the default catalog.
+    animations = {(row["id"], "transparent"): row["animation"]["file"]
+                  for row in (*private, *official) if "animation" in row}
+    animations.update({(row["id"], "original"): row["original"]["animation"]["file"]
+                       for row in official if "animation" in row["original"]})
     copy_key = secrets.token_hex(24) if native_copy and animations else None
     if private:
         extra["catalog.js"] = ("\nwindow.REACTIONS = window.REACTIONS.concat(" +
                                json.dumps(private, separators=(",", ":")) + ");\n").encode("utf-8")
-        if copy_key:
-            extra["catalog.js"] += f'window.REACTION_CLIPBOARD = "{copy_key}";\n'.encode("ascii")
         neighbors = visual_matches([*public, *private],
                                    include_private=any(row["collection"] == "chickens" for row in private))
         ids = {row["id"] for row in private}
@@ -543,6 +549,9 @@ def gallery_handler(files, private, public=(), downloads=None, *, native_copy=No
         if changes:
             extra[VISUALS] = ("\nObject.assign(window.REACTION_VISUALS," +
                               json.dumps(changes, separators=(",", ":")) + ");\n").encode("utf-8")
+    if copy_key:
+        token = f'\nwindow.REACTION_CLIPBOARD = "{copy_key}";\n'.encode("ascii")
+        extra["catalog.js"] = extra.get("catalog.js", b"") + token
 
     class Handler(http.server.BaseHTTPRequestHandler):
         def local_host(self):
@@ -559,7 +568,8 @@ def gallery_handler(files, private, public=(), downloads=None, *, native_copy=No
                     or self.headers.get("X-Reaction-Clipboard") != copy_key):
                 self.send_error(403)
                 return
-            name = animations.get(self.headers.get("X-Reaction-ID"))
+            version = self.headers.get("X-Reaction-Version", "transparent")
+            name = animations.get((self.headers.get("X-Reaction-ID"), version))
             if name not in allowed:
                 self.send_error(404)
                 return
@@ -622,16 +632,17 @@ def gallery_handler(files, private, public=(), downloads=None, *, native_copy=No
 
 def serve(rows, files):
     official, public_media = public_packs.load(ROOT, rows)
+    official_rows = [r for group in official.values() for r in group]
     downloads = {f"packs/{slug}/offline.html": public_selection(rows, [slug], standalone=True, packs=official)
                  for slug in official}
     private, media = read_private(rows)
-    packs, pack_media = read_packs(rows + private + [r for group in official.values() for r in group])
+    packs, pack_media = read_packs(rows + private + official_rows)
     native_copy = None
-    if sys.platform == "win32" and any("animation" in row for row in private + packs):
+    if sys.platform == "win32" and any("animation" in row for row in private + packs + official_rows):
         from windows_clipboard import copy_animation
         native_copy = copy_animation
     Handler = gallery_handler(files | media | pack_media | public_media, private + packs, rows,
-                              downloads, native_copy=native_copy)
+                              downloads, official=official_rows, native_copy=native_copy)
     # A stable local origin keeps the same favorites across launches.
     try:
         listener = http.server.ThreadingHTTPServer(("127.0.0.1", 41827), Handler)

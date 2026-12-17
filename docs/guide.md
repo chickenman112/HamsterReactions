@@ -7,6 +7,7 @@ On Windows, double-click **Open gallery.cmd**. The launcher uses Python 3.10+ wi
 You can also open **index.html** directly to browse or download. Browsers can restrict clipboard access to neighboring files. For one-click copying use the launcher or the single-file gallery described below.
 
 - Press **/** to search. Try `sad`, `frown`, `single tear`, `ugly cry`, `sad sunglasses`, `no thoughts`, `thumbs up`, `forest fire` or an emoji like 😭. Terms combine to narrow the results.
+- Reload for a new browsing order. **Shuffle** mixes the current results and keeps your filters. Search and favorites keep their usual ranking until you shuffle them.
 - Exact titles come first, followed by your exact aliases, tags and partial matches. Try `ok` in **All together**. When two results match equally well, the one you copy, download or drag more often comes first the next time the grid refreshes.
 - Open **… → Personal aliases** to give a reaction a phrase like `me after finals`. Press **Enter** or **Add**. Click its **×** to remove it. Aliases and use counts stay in this browser for the current gallery address. Use **My library → Save for iPhone** to export aliases for the default collections and enabled public packs.
 - **Similar reactions** shows up to six choices across collections, based on appearance and mood. Select one to preview it and use **Back to original** to return. If the gallery has animations, **Any motion** lets you narrow the grid and suggestions to **Still** or **Animated**.

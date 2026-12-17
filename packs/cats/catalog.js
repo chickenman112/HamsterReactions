@@ -40,13 +40,28 @@ window.REACTION_PACK_ROWS["cats"] = [
    "街猫",
    "jiemao",
    "reaction image",
-   "photo"
+   "photo",
+   "transparent",
+   "cutout",
+   "gif",
+   "animated"
   ],
   "file": "packs/cats/media/cats-mr-fresh-side-eye.png",
   "width": 498,
   "height": 450,
   "source": "https://tenor.com/view/mr-fresh-cat-gif-12220547554416499146",
-  "credit": "Hello Street Cat (街猫) · @yagifv on Tenor · still frame"
+  "credit": "Hello Street Cat (街猫) · @yagifv on Tenor",
+  "original": {
+   "file": "packs/cats/originals/cats-mr-fresh-side-eye.png",
+   "width": 498,
+   "height": 450,
+   "animation": {
+    "file": "packs/cats/originals/cats-mr-fresh-side-eye.gif"
+   }
+  },
+  "animation": {
+   "file": "packs/cats/media/cats-mr-fresh-side-eye.gif"
+  }
  },
  {
   "id": "cats-gusic",
@@ -83,14 +98,20 @@ window.REACTION_PACK_ROWS["cats"] = [
    "no thoughts",
    "what did i just read",
    "reaction",
-   "scene",
-   "😐"
+   "😐",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cats/media/cats-gusic.png",
   "width": 720,
   "height": 719,
   "source": "https://knowyourmeme.com/photos/1741230-staring-cat-gusic",
-  "credit": "Supplied photo · Staring Cat / Gusic · @swgcat meme template"
+  "credit": "Supplied photo · Staring Cat / Gusic · @swgcat meme template",
+  "original": {
+   "file": "packs/cats/originals/cats-gusic.png",
+   "width": 720,
+   "height": 719
+  }
  },
  {
   "id": "cats-rigby-blep",
@@ -120,13 +141,20 @@ window.REACTION_PACK_ROWS["cats"] = [
    "stunned",
    "me",
    "instagram",
-   "😛"
+   "😛",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cats/media/cats-rigby-blep.png",
   "width": 487,
   "height": 498,
   "source": "https://tenor.com/view/rigby-cat-meme-rizz-cat-gif-5369480648332069278",
-  "credit": "@iamrigbycat · Plermpy on Tenor"
+  "credit": "@iamrigbycat · Plermpy on Tenor",
+  "original": {
+   "file": "packs/cats/originals/cats-rigby-blep.png",
+   "width": 487,
+   "height": 498
+  }
  },
  {
   "id": "cats-huh-ben",
@@ -157,13 +185,28 @@ window.REACTION_PACK_ROWS["cats"] = [
    "disbelief",
    "head tilt",
    "🤨",
-   "❓"
+   "❓",
+   "transparent",
+   "cutout",
+   "gif",
+   "animated"
   ],
   "file": "packs/cats/media/cats-huh-ben.png",
   "width": 257,
   "height": 373,
   "source": "https://tenor.com/view/huh-huh-cat-cat-cat-meme-meme-gif-3774182921087594450",
-  "credit": "Ben Cat · @planetvenus500 · still via Faeeeriee on Tenor"
+  "credit": "Ben Cat · @planetvenus500 · via Faeeeriee on Tenor",
+  "original": {
+   "file": "packs/cats/originals/cats-huh-ben.png",
+   "width": 257,
+   "height": 373,
+   "animation": {
+    "file": "packs/cats/originals/cats-huh-ben.gif"
+   }
+  },
+  "animation": {
+   "file": "packs/cats/media/cats-huh-ben.gif"
+  }
  },
  {
   "id": "cats-crying-thumbs-up",
@@ -174,7 +217,6 @@ window.REACTION_PACK_ROWS["cats"] = [
    "cat",
    "cat meme",
    "reaction cat",
-   "scene",
    "replies",
    "thumbs up crying cat",
    "thumbs up sad cat",
@@ -194,13 +236,20 @@ window.REACTION_PACK_ROWS["cats"] = [
    "good job",
    "okay then",
    "👍",
-   "🥲"
+   "🥲",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cats/media/cats-crying-thumbs-up.png",
   "width": 498,
   "height": 473,
   "source": "https://tenor.com/view/cat-thumbs-up-crying-okay-okay-then-gif-19288581",
-  "credit": "Crying Thumbs Up Cat · capwick on Tenor"
+  "credit": "Crying Thumbs Up Cat · capwick on Tenor",
+  "original": {
+   "file": "packs/cats/originals/cats-crying-thumbs-up.png",
+   "width": 498,
+   "height": 473
+  }
  },
  {
   "id": "cats-mei-mei-please",
@@ -229,13 +278,20 @@ window.REACTION_PACK_ROWS["cats"] = [
    "staring",
    "boba eyes",
    "puppy eyes",
-   "🥺"
+   "🥺",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cats/media/cats-mei-mei-please.png",
   "width": 323,
   "height": 498,
   "source": "https://tenor.com/view/mei-mei-cat-gif-12478559621887401631",
-  "credit": "Mei Mei · billbobaggins123 on Tenor"
+  "credit": "Mei Mei · billbobaggins123 on Tenor",
+  "original": {
+   "file": "packs/cats/originals/cats-mei-mei-please.png",
+   "width": 323,
+   "height": 498
+  }
  },
  {
   "id": "cats-rigby-volunteers",
@@ -269,13 +325,20 @@ window.REACTION_PACK_ROWS["cats"] = [
    "hand up",
    "tongue out",
    "blep",
-   "🙋"
+   "🙋",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cats/media/cats-rigby-volunteers.png",
   "width": 498,
   "height": 458,
   "source": "https://tenor.com/view/rigby-cat-raise-hand-meme-funny-gif-2136520988033248404",
-  "credit": "Rigby the Cat · Plermpy on Tenor"
+  "credit": "Rigby the Cat · Plermpy on Tenor",
+  "original": {
+   "file": "packs/cats/originals/cats-rigby-volunteers.png",
+   "width": 498,
+   "height": 458
+  }
  },
  {
   "id": "cats-orange-cat-laughing",
@@ -304,13 +367,19 @@ window.REACTION_PACK_ROWS["cats"] = [
    "orange cat",
    "catsajack",
    "😭",
-   "💀"
+   "💀",
+   "full scene",
+   "gif",
+   "animated"
   ],
   "file": "packs/cats/media/cats-orange-cat-laughing.png",
   "width": 640,
   "height": 360,
-  "source": "https://mymemecards.com/meme-cards/cat-laughing/",
-  "credit": "@catsajack · Laughing Cat still via MyMemeCards"
+  "source": "https://tenor.com/view/orange-cat-laughing-gif-13031147940704744720",
+  "credit": "@catsajack · Laughing Cat via Realbarrythebear on Tenor · PNG via MyMemeCards",
+  "animation": {
+   "file": "packs/cats/media/cats-orange-cat-laughing.gif"
+  }
  },
  {
   "id": "cats-cat-thinking",
@@ -338,13 +407,20 @@ window.REACTION_PACK_ROWS["cats"] = [
    "side profile",
    "tabby",
    "instagram",
-   "🤔"
+   "🤔",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cats/media/cats-cat-thinking.png",
   "width": 498,
   "height": 329,
   "source": "https://tenor.com/view/cat-pondering-cat-thinking-cat-kitten-thinking-gif-12709082163434453074",
-  "credit": "Douglas Sacha · Thinking Cat · herolustfj782 on Tenor"
+  "credit": "Douglas Sacha · Thinking Cat · herolustfj782 on Tenor",
+  "original": {
+   "file": "packs/cats/originals/cats-cat-thinking.png",
+   "width": 498,
+   "height": 329
+  }
  },
  {
   "id": "cats-paws-over-mouth",
@@ -355,7 +431,6 @@ window.REACTION_PACK_ROWS["cats"] = [
    "cat",
    "cat meme",
    "reaction cat",
-   "scene",
    "shocked",
    "crying cat",
    "tears",
@@ -371,13 +446,28 @@ window.REACTION_PACK_ROWS["cats"] = [
    "shook",
    "black and white cat",
    "tiktok",
-   "🫢"
+   "🫢",
+   "transparent",
+   "cutout",
+   "gif",
+   "animated"
   ],
   "file": "packs/cats/media/cats-paws-over-mouth.png",
   "width": 498,
   "height": 498,
   "source": "https://tenor.com/view/cat-crying-cat-cat-meme-cat-crying-meme-crying-cat-meme-gif-15530372636024879885",
-  "credit": "Paws over mouth · Blu_Zushi on Tenor · first frame"
+  "credit": "Paws over mouth · Blu_Zushi on Tenor",
+  "original": {
+   "file": "packs/cats/originals/cats-paws-over-mouth.png",
+   "width": 498,
+   "height": 498,
+   "animation": {
+    "file": "packs/cats/originals/cats-paws-over-mouth.gif"
+   }
+  },
+  "animation": {
+   "file": "packs/cats/media/cats-paws-over-mouth.gif"
+  }
  },
  {
   "id": "cats-happy-happy-happy",
@@ -408,13 +498,28 @@ window.REACTION_PACK_ROWS["cats"] = [
    "thrilled",
    "cant wait",
    "lets go",
-   "my happy song"
+   "my happy song",
+   "transparent",
+   "cutout",
+   "gif",
+   "animated"
   ],
   "file": "packs/cats/media/cats-happy-happy-happy.png",
   "width": 360,
   "height": 360,
   "source": "https://tenor.com/view/happy-cat-happy-happy-cat-happy-happy-happy-cat-happy-happy-happy-cat-meme-gif-10674288337814969177",
-  "credit": "Happy Happy Happy Cat · vincentlol on Tenor"
+  "credit": "Happy Happy Happy Cat · vincentlol on Tenor",
+  "original": {
+   "file": "packs/cats/originals/cats-happy-happy-happy.png",
+   "width": 360,
+   "height": 360,
+   "animation": {
+    "file": "packs/cats/originals/cats-happy-happy-happy.gif"
+   }
+  },
+  "animation": {
+   "file": "packs/cats/media/cats-happy-happy-happy.gif"
+  }
  },
  {
   "id": "cats-crying-at-my-phone",
@@ -425,7 +530,6 @@ window.REACTION_PACK_ROWS["cats"] = [
    "cat",
    "cat meme",
    "reaction cat",
-   "scene",
    "sad",
    "sad cat",
    "crying cat",
@@ -444,13 +548,20 @@ window.REACTION_PACK_ROWS["cats"] = [
    "me reading this",
    "its so over",
    "heartbroken",
-   "tears"
+   "tears",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cats/media/cats-crying-at-my-phone.png",
   "width": 498,
   "height": 489,
   "source": "https://tenor.com/view/cat-phone-sad-cry-lay-kitty-gif-15331588315243813871",
-  "credit": "Crying at my phone · tinderstix on Tenor"
+  "credit": "Crying at my phone · tinderstix on Tenor",
+  "original": {
+   "file": "packs/cats/originals/cats-crying-at-my-phone.png",
+   "width": 498,
+   "height": 489
+  }
  },
  {
   "id": "cats-scientists-reveal-the-hi",
@@ -474,7 +585,8 @@ window.REACTION_PACK_ROWS["cats"] = [
    "tiktok",
    "instagram",
    "meme",
-   "👋"
+   "👋",
+   "full scene"
   ],
   "file": "packs/cats/media/cats-scientists-reveal-the-hi.png",
   "width": 498,
@@ -516,13 +628,19 @@ window.REACTION_PACK_ROWS["cats"] = [
    "街猫",
    "jiemao",
    "reaction image",
-   "photo"
+   "photo",
+   "full scene",
+   "gif",
+   "animated"
   ],
   "file": "packs/cats/media/cats-mr-shock.png",
   "width": 498,
   "height": 485,
   "source": "https://tenor.com/en-ZA/view/mr-shock-streetcat-shock-funny-cat-gif-15467384122018473095",
-  "credit": "Hello Street Cat (街猫) · @amadus on Tenor · still frame"
+  "credit": "Hello Street Cat (街猫) · @amadus on Tenor",
+  "animation": {
+   "file": "packs/cats/media/cats-mr-shock.gif"
+  }
  },
  {
   "id": "cats-zazu-stare",
@@ -553,13 +671,20 @@ window.REACTION_PACK_ROWS["cats"] = [
    "gray tabby",
    "close up",
    "front camera",
-   "😐"
+   "😐",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cats/media/cats-zazu-stare.png",
   "width": 225,
   "height": 225,
   "source": "https://tenor.com/view/zazu-gif-11847554846709514819",
-  "credit": "Zazu · @zazubabyman · still via zazu_thecat on Tenor"
+  "credit": "Zazu · @zazubabyman · still via zazu_thecat on Tenor",
+  "original": {
+   "file": "packs/cats/originals/cats-zazu-stare.png",
+   "width": 225,
+   "height": 225
+  }
  },
  {
   "id": "cats-mei-mei-cant-hear-you",
@@ -587,7 +712,8 @@ window.REACTION_PACK_ROWS["cats"] = [
    "denial",
    "stop",
    "caption",
-   "tabby"
+   "tabby",
+   "full scene"
   ],
   "file": "packs/cats/media/cats-mei-mei-cant-hear-you.png",
   "width": 498,
@@ -604,7 +730,6 @@ window.REACTION_PACK_ROWS["cats"] = [
    "cat",
    "cat meme",
    "reaction cat",
-   "scene",
    "sad",
    "kitty",
    "white cat",
@@ -623,13 +748,28 @@ window.REACTION_PACK_ROWS["cats"] = [
    "crying cat",
    "please",
    "im gonna cry",
-   "🥺"
+   "🥺",
+   "transparent",
+   "cutout",
+   "gif",
+   "animated"
   ],
   "file": "packs/cats/media/cats-trying-not-to-cry.png",
   "width": 316,
   "height": 317,
   "source": "https://tenor.com/view/crying-crying-cat-sad-sad-cat-cute-cat-gif-16985406887357642878",
-  "credit": "Trying not to cry · EduKlong on Tenor · first frame"
+  "credit": "Trying not to cry · EduKlong on Tenor",
+  "original": {
+   "file": "packs/cats/originals/cats-trying-not-to-cry.png",
+   "width": 316,
+   "height": 317,
+   "animation": {
+    "file": "packs/cats/originals/cats-trying-not-to-cry.gif"
+   }
+  },
+  "animation": {
+   "file": "packs/cats/media/cats-trying-not-to-cry.gif"
+  }
  },
  {
   "id": "cats-mr-snack-airplane-ears",
@@ -665,13 +805,19 @@ window.REACTION_PACK_ROWS["cats"] = [
    "街猫",
    "jiemao",
    "reaction image",
-   "photo"
+   "photo",
+   "full scene",
+   "gif",
+   "animated"
   ],
   "file": "packs/cats/media/cats-mr-snack-airplane-ears.png",
   "width": 498,
   "height": 282,
   "source": "https://tenor.com/view/mr-snack-mr-snack-cat-scared-cat-terrified-hello-street-cat-gif-9954644264217919657",
-  "credit": "Hello Street Cat (街猫) · @patapons on Tenor · still frame"
+  "credit": "Hello Street Cat (街猫) · @patapons on Tenor",
+  "animation": {
+   "file": "packs/cats/media/cats-mr-snack-airplane-ears.gif"
+  }
  },
  {
   "id": "cats-black-cat-zoning-out",
@@ -703,13 +849,19 @@ window.REACTION_PACK_ROWS["cats"] = [
    "dissociating",
    "what did you say",
    "buffering",
-   "😶"
+   "😶",
+   "full scene",
+   "gif",
+   "animated"
   ],
   "file": "packs/cats/media/cats-black-cat-zoning-out.png",
   "width": 640,
   "height": 358,
-  "source": "https://mymemecards.com/meme-cards/black-cat-zoning-out/",
-  "credit": "Black Cat Zoning Out · still via MyMemeCards"
+  "source": "https://tenor.com/view/cat-zoning-out-zoning-out-gif-2349926371793320381",
+  "credit": "Black Cat Zoning Out · Neuroncanavari on Tenor · PNG via MyMemeCards",
+  "animation": {
+   "file": "packs/cats/media/cats-black-cat-zoning-out.gif"
+  }
  },
  {
   "id": "cats-rigby-face-squish",
@@ -741,13 +893,20 @@ window.REACTION_PACK_ROWS["cats"] = [
    "tongue out",
    "blep",
    "cute",
-   "affection"
+   "affection",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cats/media/cats-rigby-face-squish.png",
   "width": 201,
   "height": 251,
   "source": "https://tenor.com/view/rigby-cat-rigby-the-cat-rigby-silly-gif-2427007581727446980",
-  "credit": "Rigby the Cat · 10000_Skeletons on Tenor"
+  "credit": "Rigby the Cat · 10000_Skeletons on Tenor",
+  "original": {
+   "file": "packs/cats/originals/cats-rigby-face-squish.png",
+   "width": 201,
+   "height": 251
+  }
  },
  {
   "id": "cats-crying-into-microphone",
@@ -758,7 +917,6 @@ window.REACTION_PACK_ROWS["cats"] = [
    "cat",
    "cat meme",
    "reaction cat",
-   "scene",
    "sad",
    "cat crying into microphone",
    "crying cat",
@@ -775,13 +933,20 @@ window.REACTION_PACK_ROWS["cats"] = [
    "singing",
    "emotional",
    "teary eyed",
-   "kya bolu ab"
+   "kya bolu ab",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cats/media/cats-crying-into-microphone.png",
   "width": 498,
   "height": 498,
   "source": "https://tenor.com/view/sad-cat-cat-sad-meme-cat-microphone-gif-10162175781536764971",
-  "credit": "Crying into the microphone · ANGELRODHUE on Tenor"
+  "credit": "Crying into the microphone · ANGELRODHUE on Tenor",
+  "original": {
+   "file": "packs/cats/originals/cats-crying-into-microphone.png",
+   "width": 498,
+   "height": 498
+  }
  },
  {
   "id": "cats-hedgehog-eating-cat-food",
@@ -814,13 +979,19 @@ window.REACTION_PACK_ROWS["cats"] = [
    "街猫",
    "jiemao",
    "reaction image",
-   "photo"
+   "photo",
+   "full scene",
+   "gif",
+   "animated"
   ],
   "file": "packs/cats/media/cats-hedgehog-eating-cat-food.png",
   "width": 498,
   "height": 414,
   "source": "https://tenor.com/view/cat-feeder-meme-cat-eating-evil-gif-2974733639916131642",
-  "credit": "Hello Street Cat (街猫) · @magilouser on Tenor · still frame"
+  "credit": "Hello Street Cat (街猫) · @magilouser on Tenor",
+  "animation": {
+   "file": "packs/cats/media/cats-hedgehog-eating-cat-food.gif"
+  }
  },
  {
   "id": "cats-oupi-goupi",
@@ -852,13 +1023,20 @@ window.REACTION_PACK_ROWS["cats"] = [
    "grumpy",
    "france",
    "french cat lore",
-   "😠"
+   "😠",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cats/media/cats-oupi-goupi.png",
   "width": 640,
   "height": 360,
   "source": "https://mymemecards.com/meme-cards/oupi-goupi/",
-  "credit": "Oupi Goupi · angry kitten still via MyMemeCards"
+  "credit": "Oupi Goupi · angry kitten still via MyMemeCards",
+  "original": {
+   "file": "packs/cats/originals/cats-oupi-goupi.png",
+   "width": 640,
+   "height": 360
+  }
  },
  {
   "id": "cats-rigby-wink",
@@ -889,13 +1067,20 @@ window.REACTION_PACK_ROWS["cats"] = [
    "yellow collar",
    "silly face",
    "hehe",
-   "😜"
+   "😜",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cats/media/cats-rigby-wink.png",
   "width": 498,
   "height": 498,
   "source": "https://tenor.com/view/rigby-cat-gif-15250034743127228618",
-  "credit": "Rigby the Cat · MaxKrutt2201 on Tenor"
+  "credit": "Rigby the Cat · MaxKrutt2201 on Tenor",
+  "original": {
+   "file": "packs/cats/originals/cats-rigby-wink.png",
+   "width": 498,
+   "height": 498
+  }
  },
  {
   "id": "cats-sad-banana-cat",
@@ -906,7 +1091,6 @@ window.REACTION_PACK_ROWS["cats"] = [
    "cat",
    "cat meme",
    "reaction cat",
-   "scene",
    "sad",
    "banana cat",
    "crying banana cat",
@@ -923,13 +1107,28 @@ window.REACTION_PACK_ROWS["cats"] = [
    "happy happy happy",
    "emotional damage",
    "tiktok",
-   "😭"
+   "😭",
+   "transparent",
+   "cutout",
+   "gif",
+   "animated"
   ],
   "file": "packs/cats/media/cats-sad-banana-cat.png",
   "width": 244,
   "height": 240,
   "source": "https://tenor.com/view/banana-cat-crying-gif-13529723205116845676",
-  "credit": "Sad Banana Cat · Spanky90 on Tenor · first frame"
+  "credit": "Sad Banana Cat · Spanky90 on Tenor",
+  "original": {
+   "file": "packs/cats/originals/cats-sad-banana-cat.png",
+   "width": 244,
+   "height": 240,
+   "animation": {
+    "file": "packs/cats/originals/cats-sad-banana-cat.gif"
+   }
+  },
+  "animation": {
+   "file": "packs/cats/media/cats-sad-banana-cat.gif"
+  }
  },
  {
   "id": "cats-mr-fresh-squint",
@@ -969,13 +1168,28 @@ window.REACTION_PACK_ROWS["cats"] = [
    "街猫",
    "jiemao",
    "reaction image",
-   "photo"
+   "photo",
+   "transparent",
+   "cutout",
+   "gif",
+   "animated"
   ],
   "file": "packs/cats/media/cats-mr-fresh-squint.png",
   "width": 320,
   "height": 180,
   "source": "https://tenor.com/view/mr-fresh-sideye-cat-cat-staring-side-eye-cat-side-eye-gif-14813005665353532624",
-  "credit": "Hello Street Cat (街猫) · @elanor111 on Tenor · still frame"
+  "credit": "Hello Street Cat (街猫) · @elanor111 on Tenor",
+  "original": {
+   "file": "packs/cats/originals/cats-mr-fresh-squint.png",
+   "width": 320,
+   "height": 180,
+   "animation": {
+    "file": "packs/cats/originals/cats-mr-fresh-squint.gif"
+   }
+  },
+  "animation": {
+   "file": "packs/cats/media/cats-mr-fresh-squint.gif"
+  }
  },
  {
   "id": "cats-his-greed-sickens-me",
@@ -1008,13 +1222,20 @@ window.REACTION_PACK_ROWS["cats"] = [
    "holding an apple",
    "fruit",
    "goodnight.meowstar",
-   "🍎"
+   "🍎",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cats/media/cats-his-greed-sickens-me.png",
   "width": 406,
   "height": 498,
   "source": "https://tenor.com/view/cat-with-apple-apple-cat-silly-gif-8533451544776170423",
-  "credit": "Cat With Apples · @goodnight.meowstar · still via Jethi_ on Tenor"
+  "credit": "Cat With Apples · @goodnight.meowstar · still via Jethi_ on Tenor",
+  "original": {
+   "file": "packs/cats/originals/cats-his-greed-sickens-me.png",
+   "width": 406,
+   "height": 498
+  }
  },
  {
   "id": "cats-rigby-long-day",
@@ -1048,13 +1269,19 @@ window.REACTION_PACK_ROWS["cats"] = [
    "friday",
    "long day",
    "distorted",
-   "🍷"
+   "🍷",
+   "full scene",
+   "gif",
+   "animated"
   ],
   "file": "packs/cats/media/cats-rigby-long-day.png",
   "width": 374,
   "height": 374,
   "source": "https://tenor.com/view/rigbycat-iamrigbycat-rigby-cat-gif-6158243201574940415",
-  "credit": "Rigby the Cat · prefallencrowley on Tenor"
+  "credit": "Rigby the Cat · prefallencrowley on Tenor",
+  "animation": {
+   "file": "packs/cats/media/cats-rigby-long-day.gif"
+  }
  },
  {
   "id": "cats-just-woke-up",
@@ -1065,7 +1292,6 @@ window.REACTION_PACK_ROWS["cats"] = [
    "cat",
    "cat meme",
    "reaction cat",
-   "scene",
    "tired",
    "sleepy cat",
    "lowkey really sleepy rn",
@@ -1085,13 +1311,20 @@ window.REACTION_PACK_ROWS["cats"] = [
    "eepy",
    "exhausted",
    "sleepy",
-   "too early"
+   "too early",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cats/media/cats-just-woke-up.png",
   "width": 294,
   "height": 329,
   "source": "https://tenor.com/view/cat-gif-8449288593655786765",
-  "credit": "Just woke up · Hananaww on Tenor · first frame"
+  "credit": "Just woke up · Hananaww on Tenor · first frame",
+  "original": {
+   "file": "packs/cats/originals/cats-just-woke-up.png",
+   "width": 294,
+   "height": 329
+  }
  },
  {
   "id": "cats-feeder-mustache",
@@ -1123,13 +1356,19 @@ window.REACTION_PACK_ROWS["cats"] = [
    "街猫",
    "jiemao",
    "reaction image",
-   "photo"
+   "photo",
+   "full scene",
+   "gif",
+   "animated"
   ],
   "file": "packs/cats/media/cats-feeder-mustache.png",
   "width": 498,
   "height": 498,
   "source": "https://tenor.com/view/hello-street-cat-street-cat-cat-cat-meme-memes-gif-6255732777014713615",
-  "credit": "Hello Street Cat (街猫) · @notairbagfry on Tenor · still frame"
+  "credit": "Hello Street Cat (街猫) · @notairbagfry on Tenor",
+  "animation": {
+   "file": "packs/cats/media/cats-feeder-mustache.gif"
+  }
  },
  {
   "id": "cats-larry-stare",
@@ -1162,13 +1401,20 @@ window.REACTION_PACK_ROWS["cats"] = [
    "deadpan",
    "unsettling",
    "judging",
-   "👁️"
+   "👁️",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cats/media/cats-larry-stare.png",
   "width": 640,
   "height": 360,
   "source": "https://mymemecards.com/meme-cards/larry-the-cat/",
-  "credit": "Dexter the Oriental Shorthair · Larry the Cat still via MyMemeCards"
+  "credit": "Dexter the Oriental Shorthair · Larry the Cat still via MyMemeCards",
+  "original": {
+   "file": "packs/cats/originals/cats-larry-stare.png",
+   "width": 640,
+   "height": 360
+  }
  },
  {
   "id": "cats-rigby-strawberry",
@@ -1202,13 +1448,19 @@ window.REACTION_PACK_ROWS["cats"] = [
    "cute",
    "tongue out",
    "coquette",
-   "🍓"
+   "🍓",
+   "full scene",
+   "gif",
+   "animated"
   ],
   "file": "packs/cats/media/cats-rigby-strawberry.png",
   "width": 374,
   "height": 374,
   "source": "https://tenor.com/view/rigby-cat-rigbycat-iamrigbycat-gif-3952034678022366211",
-  "credit": "Rigby the Cat · prefallencrowley on Tenor"
+  "credit": "Rigby the Cat · prefallencrowley on Tenor",
+  "animation": {
+   "file": "packs/cats/media/cats-rigby-strawberry.gif"
+  }
  },
  {
   "id": "cats-crying-nooo",
@@ -1219,7 +1471,6 @@ window.REACTION_PACK_ROWS["cats"] = [
    "cat",
    "cat meme",
    "reaction cat",
-   "scene",
    "shocked",
    "crying cat",
    "screaming cat",
@@ -1237,13 +1488,28 @@ window.REACTION_PACK_ROWS["cats"] = [
    "close up",
    "anguish",
    "its so over",
-   "😭"
+   "😭",
+   "transparent",
+   "cutout",
+   "gif",
+   "animated"
   ],
   "file": "packs/cats/media/cats-crying-nooo.png",
   "width": 498,
   "height": 498,
   "source": "https://tenor.com/view/noo-gif-8054955225125922559",
-  "credit": "NOOO · Los777 on Tenor · first frame"
+  "credit": "NOOO · Los777 on Tenor",
+  "original": {
+   "file": "packs/cats/originals/cats-crying-nooo.png",
+   "width": 498,
+   "height": 498,
+   "animation": {
+    "file": "packs/cats/originals/cats-crying-nooo.gif"
+   }
+  },
+  "animation": {
+   "file": "packs/cats/media/cats-crying-nooo.gif"
+  }
  },
  {
   "id": "cats-mr-fresh-death-stare",
@@ -1284,13 +1550,19 @@ window.REACTION_PACK_ROWS["cats"] = [
    "街猫",
    "jiemao",
    "reaction image",
-   "photo"
+   "photo",
+   "full scene",
+   "gif",
+   "animated"
   ],
   "file": "packs/cats/media/cats-mr-fresh-death-stare.png",
   "width": 426,
   "height": 238,
   "source": "https://tenor.com/view/mr-fresh-mr-fresh-cat-paranoia-hello-street-cat-cat-eating-gif-12431421677323781872",
-  "credit": "Hello Street Cat (街猫) · @mrfreshclips on Tenor · still frame"
+  "credit": "Hello Street Cat (街猫) · @mrfreshclips on Tenor",
+  "animation": {
+   "file": "packs/cats/media/cats-mr-fresh-death-stare.gif"
+  }
  },
  {
   "id": "cats-rigby-belly-up",
@@ -1321,13 +1593,19 @@ window.REACTION_PACK_ROWS["cats"] = [
    "who me",
    "innocent",
    "flash",
-   "tongue out"
+   "tongue out",
+   "full scene",
+   "gif",
+   "animated"
   ],
   "file": "packs/cats/media/cats-rigby-belly-up.png",
   "width": 498,
   "height": 498,
   "source": "https://tenor.com/view/iamrigbycat-gif-17122096475275233787",
-  "credit": "Rigby the Cat · 54borgir on Tenor"
+  "credit": "Rigby the Cat · 54borgir on Tenor",
+  "animation": {
+   "file": "packs/cats/media/cats-rigby-belly-up.gif"
+  }
  },
  {
   "id": "cats-plushie-in-bed",
@@ -1358,7 +1636,8 @@ window.REACTION_PACK_ROWS["cats"] = [
    "tears",
    "under the covers",
    "heartbroken",
-   "goodnight"
+   "goodnight",
+   "full scene"
   ],
   "file": "packs/cats/media/cats-plushie-in-bed.png",
   "width": 498,
@@ -1394,13 +1673,20 @@ window.REACTION_PACK_ROWS["cats"] = [
    "vroom",
    "pull up",
    "ride",
-   "🚗"
+   "🚗",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cats/media/cats-mei-mei-car.png",
   "width": 498,
   "height": 372,
   "source": "https://tenor.com/view/tole-tole-mei-mei-gif-6887284595292044384",
-  "credit": "Mei Mei · samsonss on Tenor"
+  "credit": "Mei Mei · samsonss on Tenor",
+  "original": {
+   "file": "packs/cats/originals/cats-mei-mei-car.png",
+   "width": 498,
+   "height": 372
+  }
  },
  {
   "id": "cats-sobbing-in-the-corner",
@@ -1427,7 +1713,8 @@ window.REACTION_PACK_ROWS["cats"] = [
    "im fine",
    "sulking",
    "its so over",
-   "alone"
+   "alone",
+   "full scene"
   ],
   "file": "packs/cats/media/cats-sobbing-in-the-corner.png",
   "width": 498,
@@ -1461,13 +1748,28 @@ window.REACTION_PACK_ROWS["cats"] = [
    "grass",
    "ready",
    "wide stance",
-   "try me"
+   "try me",
+   "transparent",
+   "cutout",
+   "gif",
+   "animated"
   ],
   "file": "packs/cats/media/cats-mei-mei-square-up.png",
   "width": 360,
   "height": 360,
   "source": "https://tenor.com/view/mei-mei-cat-meimei-cat-mei-mei-meimei-gif-14252564075250776197",
-  "credit": "Mei Mei · mawhamawh09 on Tenor"
+  "credit": "Mei Mei · mawhamawh09 on Tenor",
+  "original": {
+   "file": "packs/cats/originals/cats-mei-mei-square-up.png",
+   "width": 360,
+   "height": 360,
+   "animation": {
+    "file": "packs/cats/originals/cats-mei-mei-square-up.gif"
+   }
+  },
+  "animation": {
+   "file": "packs/cats/media/cats-mei-mei-square-up.gif"
+  }
  },
  {
   "id": "cats-slumped-by-the-door",
@@ -1498,13 +1800,19 @@ window.REACTION_PACK_ROWS["cats"] = [
    "im done",
    "finished",
    "over it",
-   "drained"
+   "drained",
+   "full scene",
+   "gif",
+   "animated"
   ],
   "file": "packs/cats/media/cats-slumped-by-the-door.png",
   "width": 512,
   "height": 640,
   "source": "https://tenor.com/view/sad-cat-sunakook-tired-exhausted-gif-24687868",
-  "credit": "It’s so over · sunnas on Tenor · first frame"
+  "credit": "It’s so over · sunnas on Tenor",
+  "animation": {
+   "file": "packs/cats/media/cats-slumped-by-the-door.gif"
+  }
  },
  {
   "id": "cats-rigby-giggle",
@@ -1537,12 +1845,18 @@ window.REACTION_PACK_ROWS["cats"] = [
    "sofa",
    "couch",
    "blanket",
-   "blep"
+   "blep",
+   "full scene",
+   "gif",
+   "animated"
   ],
   "file": "packs/cats/media/cats-rigby-giggle.png",
   "width": 253,
   "height": 498,
   "source": "https://tenor.com/view/iamrigbycat-tiktok-rigby-rigbycat-blep-gif-9355622090351870573",
-  "credit": "Rigby the Cat · dannyes on Tenor"
+  "credit": "Rigby the Cat · dannyes on Tenor",
+  "animation": {
+   "file": "packs/cats/media/cats-rigby-giggle.gif"
+  }
  }
 ];

@@ -10,6 +10,11 @@ from unittest.mock import patch
 import public_packs
 
 
+TWO_FRAMES = base64.b64decode(
+    "R0lGODlhAQABAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQACgAAACwAAAAAAQAB"
+    "AAAIBAABBAQAIfkEAQoAAQAsAAAAAAEAAQCBAIAAAAAAAAAAAAAACAQAAQQEADs=")
+
+
 def write_catalog(root, slug, rows):
     script = f'window.REACTION_PACK_ROWS["{slug}"] = {json.dumps(rows)};\n'
     (root / "packs" / slug / "catalog.js").write_text(script, encoding="utf-8")
@@ -43,6 +48,22 @@ def make_packs(root, shared_id):
     return packs, rows
 
 
+def add_gif_pair(root, rows):
+    row = rows["tbh"][0]
+    row["animation"] = {"file": "packs/tbh/media/tbh-grin.gif"}
+    row["original"] = dict(file="packs/tbh/originals/tbh-grin.png", width=1, height=1,
+                           animation={"file": "packs/tbh/originals/tbh-grin.gif"})
+    (root / row["animation"]["file"]).write_bytes(TWO_FRAMES)
+    original = root / row["original"]["file"]
+    original.parent.mkdir()
+    original.write_bytes(base64.b64decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="))
+    # Change the first palette entry so the two animation payloads are distinct.
+    original.with_suffix(".gif").write_bytes(TWO_FRAMES[:13] + b"\x80" + TWO_FRAMES[14:])
+    write_catalog(root, "tbh", [row])
+    return row
+
+
 class PublicPacksTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -73,6 +94,68 @@ class PublicPacksTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 write_index(self.root, [dict(self.packs[0], **change), self.packs[1]])
                 public_packs.load(self.root, self.core)
+
+    def test_poster_and_animation_versions_are_explicit(self):
+        row = add_gif_pair(self.root, self.rows)
+        for poster, motion, original_motion in [
+            (True, True, True), (True, True, False), (True, False, False), (False, True, False)
+        ]:
+            with self.subTest(poster=poster, motion=motion, original_motion=original_motion):
+                candidate = dict(row, original=dict(row["original"]))
+                if not original_motion:
+                    del candidate["original"]["animation"]
+                if not poster:
+                    del candidate["original"]
+                if not motion:
+                    del candidate["animation"]
+                write_catalog(self.root, "tbh", [candidate])
+                packs, files = public_packs.load(self.root, self.core)
+                actual = packs["tbh"][0]
+                self.assertEqual(actual["scene"], not poster)
+                self.assertEqual(actual["preserve"], not poster)
+                self.assertEqual(row["animation"]["file"] in files, motion)
+                self.assertEqual(row["original"]["file"] in files, poster)
+                self.assertEqual(row["original"]["animation"]["file"] in files, original_motion)
+                self.assertEqual(actual.get("animation"), candidate.get("animation"))
+                if poster:
+                    self.assertEqual(actual["original"], candidate["original"])
+
+    def test_reject_gif_and_original_paths_or_data_not_bound_to_the_public_row(self):
+        row = add_gif_pair(self.root, self.rows)
+        original = row["original"]
+        for change in [
+            dict(animation=None), dict(original={}), dict(original=None),
+            dict(animation=dict(row["animation"], data="data:image/gif;base64,AAA")),
+            dict(animation={"file": "packs/tbh/media/other.gif"}),
+            dict(animation={"file": "private/discord/animated/123.gif"}),
+            dict(animation=original["animation"]),
+            dict(original=dict(original, width=True)), dict(original=dict(original, height=2)),
+            dict(original=dict(original, file=row["file"])),
+            dict(original=dict(original, data="data:image/png;base64,AAA")),
+            dict(original=dict(original, animation=row["animation"])),
+            dict(original=dict(original, animation={"file": "packs/tbh/originals/../../private/x.gif"})),
+        ]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                write_catalog(self.root, "tbh", [dict(row, **change)])
+                public_packs.load(self.root, self.core)
+        del row["animation"]
+        write_catalog(self.root, "tbh", [row])
+        with self.assertRaises(ValueError):
+            public_packs.load(self.root, self.core)
+
+    def test_gifs_require_real_frame_blocks_and_a_complete_container(self):
+        row = add_gif_pair(self.root, self.rows)
+        # A comment containing a second image descriptor is still only one frame.
+        end = TWO_FRAMES.index(b"\x21\xf9", TWO_FRAMES.index(b"\x21\xf9") + 1)
+        comment = b"\x21\xfe\x0a\x2c" + b"\0" * 9 + b"\0"
+        for version in (row, row["original"]):
+            path = self.root / version["animation"]["file"]
+            for invalid in [b"not a GIF", TWO_FRAMES[:end] + b";", TWO_FRAMES[:end] + comment + b";",
+                            TWO_FRAMES[:-2] + b";", TWO_FRAMES[:30], TWO_FRAMES + b"extra"]:
+                with self.subTest(path=path.name, size=len(invalid)), self.assertRaisesRegex(ValueError, "GIF"):
+                    path.write_bytes(invalid)
+                    public_packs.load(self.root, self.core)
+            path.write_bytes(TWO_FRAMES)
 
     def test_invalid_or_duplicate_collection_keys(self):
         for slug in ["../private", "chickens", "all", "goobers", "hamsters", "constructor", "local-x", "con", "tbh"]:

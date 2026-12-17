@@ -57,6 +57,8 @@ for (const engine of [chromium, webkit]) {
     const requests = [], errors = [], launcher = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.addInitScript(() => {
+      // Hold the synthetic grid in catalog order so viewport boundaries stay reproducible.
+      Math.random = () => 0;
       Object.defineProperty(navigator, 'canShare', {value: ({files}) =>
         files.length === 1 && files[0] instanceof File && files[0].type.startsWith('image/')});
       Object.defineProperty(navigator, 'share', {value: async payload => {

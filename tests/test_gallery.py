@@ -12,12 +12,13 @@ import threading
 import unittest
 from functools import cache
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 import gallery
-from .test_public_packs import make_packs
+from .test_public_packs import TWO_FRAMES, add_gif_pair, make_packs, write_catalog
 
 
 @cache
@@ -55,9 +56,7 @@ def make_gallery(root):
     (root / png).parent.mkdir(parents=True)
     (root / gif).parent.mkdir()
     shutil.copyfile(root / public[0]["file"], root / png)
-    (root / gif).write_bytes(base64.b64decode(
-        "R0lGODlhAQABAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQACgAAACwAAAAAAQAB"
-        "AAAIBAABBAQAIfkEAQoAAQAsAAAAAAEAAQCBAIAAAAAAAAAAAAAACAQAAQQEADs="))
+    (root / gif).write_bytes(TWO_FRAMES)
     still = dict(file=png, width=public[0]["width"], height=public[0]["height"])
     chicken = dict(**still, id="discord-123", collection="chickens", title="Chkn_Test",
                    category="Happy", tags=["Chkn_Test", "happy", "cheer"], scene=True,
@@ -155,6 +154,83 @@ class PrivateGalleryTests(unittest.TestCase):
                         self.assertEqual(response.read(), (site / path).read_bytes())
                 with self.assertRaises(HTTPError):
                     urlopen(base + "packs/tbh/media/unused.png")
+            finally:
+                server.shutdown()
+
+    def test_gif_pack_site_and_portable_embed_both_versions_without_extra_files(self):
+        core, _ = gallery.read_catalog()
+        _, rows = make_packs(self.root, core[0]["id"])
+        row = add_gif_pair(self.root, rows)
+        cover = self.root / "docs/cover.png"
+        cover.parent.mkdir()
+        shutil.copyfile(self.root / core[0]["file"], cover)
+        (self.root / "packs/tbh/media/extra.gif").write_bytes(TWO_FRAMES)
+        site = self.root / "site"
+        self.cli("--site", site)
+        self.assertFalse((site / "packs/tbh/media/extra.gif").exists())
+        self.assertFalse((site / self.chicken["animation"]["file"]).exists())
+        html = (site / "packs/tbh/offline.html").read_text(encoding="utf-8")
+        serialized = html.split("<script>window.REACTIONS = ", 1)[1].split(";</script>", 1)[0]
+        first = json.loads(serialized)[0]
+        self.assertFalse(first["scene"])
+        for asset in (first, first["original"]):
+            for media, mime in [(asset, "png"), (asset["animation"], "gif")]:
+                expected = (self.root / media["file"]).read_bytes()
+                self.assertEqual((site / media["file"]).read_bytes(), expected)
+                self.assertEqual(media["data"], f"data:image/{mime};base64," +
+                                 base64.b64encode(expected).decode("ascii"))
+        before = gallery.offline_index(core, set())[0]["sha256"]
+        original = self.root / row["original"]["animation"]["file"]
+        original.write_bytes(TWO_FRAMES)
+        self.assertNotEqual(before, gallery.offline_index(core, set())[0]["sha256"])
+
+    def test_launcher_copy_for_public_animation_versions_without_private_packs(self):
+        core, files = gallery.read_catalog()
+        _, rows = make_packs(self.root, core[0]["id"])
+        row = add_gif_pair(self.root, rows)
+        plain = rows["cheems"][0]
+        plain["animation"] = {"file": "packs/cheems/media/cheems-grin.gif"}
+        (self.root / plain["animation"]["file"]).write_bytes(TWO_FRAMES)
+        write_catalog(self.root, "cheems", [plain])
+        copied = []
+        with (patch.object(gallery, "read_private", return_value=([], set())),
+              patch.object(sys, "platform", "win32"),
+              patch.dict(sys.modules, {"windows_clipboard": SimpleNamespace(copy_animation=copied.append)}),
+              patch.object(http.server, "ThreadingHTTPServer") as listener,
+              patch("threading.Timer")):
+            gallery.serve(core, files)
+        handler = listener.call_args.args[1]
+        with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            base = f"http://127.0.0.1:{server.server_port}"
+            try:
+                with urlopen(base + "/catalog.js") as response:
+                    data = response.read().decode()
+                    self.assertNotIn(row["id"], data)
+                    self.assertNotIn("Chkn_Test", data)
+                    self.assertEqual(response.headers["Cache-Control"], "no-store")
+                    key = data.split('window.REACTION_CLIPBOARD = "')[1].split('"')[0]
+                for asset in (row, row["original"], plain):
+                    name = asset["animation"]["file"]
+                    with urlopen(base + "/" + name) as response:
+                        self.assertEqual(response.headers.get_content_type(), "image/gif")
+                        self.assertEqual(response.read(), (self.root / name).read_bytes())
+                headers = {"Origin": base, "X-Reaction-Clipboard": key, "X-Reaction-ID": row["id"]}
+
+                def post(**changes):
+                    return urlopen(Request(base + "/copy-animation", headers=headers | changes, method="POST"))
+
+                for change in [{"X-Reaction-Version": "other"},
+                               {"X-Reaction-Version": "original", "X-Reaction-ID": plain["id"]},
+                               {"X-Reaction-ID": self.chicken["id"]}]:
+                    with self.assertRaises(HTTPError) as error:
+                        post(**change)
+                    self.assertEqual(error.exception.code, 404)
+                self.assertEqual(copied, [])
+                for change in [{}, {"X-Reaction-Version": "original"}, {"X-Reaction-ID": plain["id"]}]:
+                    with post(**change) as response:
+                        self.assertEqual(response.status, 204)
+                self.assertEqual(copied, [self.root / a["animation"]["file"] for a in (row, row["original"], plain)])
             finally:
                 server.shutdown()
 

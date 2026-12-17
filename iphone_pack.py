@@ -49,11 +49,13 @@ def picker_catalog(include_private=False, include_packs=False, public_packs=(), 
         else:
             if "collectionName" in row:
                 item["collectionName"] = row["collectionName"]
-            if "animation" in row:
-                animation = gallery.ROOT / row["animation"]["file"]
-                name = f"media/{key}{animation.suffix}"
-                media[name] = animation
-                item["animation"] = {"file": name}
+        # The picker uses the preferred image in every collection. Pair its
+        # poster with its own animation, leaving alternate originals out.
+        if "animation" in row:
+            animation = gallery.ROOT / row["animation"]["file"]
+            name = f"media/{key}{animation.suffix}"
+            media[name] = animation
+            item["animation"] = {"file": name}
         media[png] = gallery.ROOT / row["file"]
         catalog.append(item)
     return catalog, media

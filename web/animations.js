@@ -73,6 +73,14 @@ const ReactionAnimations = (() => {
       else checkViewport();
     }
 
+    // Switching versions can change the bytes for an already visible animation.
+    function refresh(img) {
+      const state = watched.get(img);
+      if (!state) return;
+      stop(img, state);
+      update(img, state.inView);
+    }
+
     // After replacing the grid, release only the removed tiles. Matching
     // tiles may already have a download in flight as a search is typed.
     function reset() {
@@ -94,7 +102,7 @@ const ReactionAnimations = (() => {
       for (const [img, state] of watched) stop(img, state);
       watched.clear();
     }
-    return {watch, reset, destroy};
+    return {watch, refresh, reset, destroy};
   }
 
   return {observe};
