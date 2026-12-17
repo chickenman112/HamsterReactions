@@ -91,7 +91,7 @@ kbd { border:1px solid var(--line); background:#faf9f6; border-radius:6px; font:
 #saved[aria-pressed="true"] #saved-count { background:white }
 .star[aria-pressed="true"] svg, #saved[aria-pressed="true"] svg { fill:currentColor; color:var(--pink) }
 main.shell { display:grid; grid-template-columns:clamp(166px,14.4vw,212px) minmax(0,1fr); gap:clamp(22px,3vw,54px); padding-block:26px 48px; align-items:start }
-.sidebar { --credit-height:44px; position:sticky; top:calc(var(--top) + 20px); max-height:calc(100dvh - var(--top) - 40px); overflow:auto; padding:4px; margin:-4px; scrollbar-width:thin }
+.sidebar { --credit-height:44px; position:sticky; top:calc(var(--top) + 4px); max-height:calc(100dvh - var(--top) - 26px); overflow:auto; padding:4px; margin:-4px; scrollbar-width:thin }
 .site-credit { display:flex; align-items:center; gap:6px; padding:12px 0 0 12px; height:var(--credit-height); font-size:12px; color:var(--muted); white-space:nowrap }
 .site-credit a { display:inline-flex; align-items:center; gap:4px; min-height:32px; text-decoration:none }
 .site-credit a:is(:hover,:focus-visible) { text-decoration:underline }
@@ -174,7 +174,9 @@ html:has(dialog[open]) { overflow:hidden }
 #detail-tags .tag, #filters .tag, #aliases .tag, #credit { overflow-wrap:anywhere; max-width:100% }
 #meta { margin:5px 0 16px; font-size:14px; color:var(--muted) }
 #scene-notice { margin:-7px 0 14px; font-size:14px; color:var(--muted) }
-.actions { display:flex; align-items:center; gap:8px; margin:0 0 19px }
+.actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 19px }
+.actions:has(#copy-still:not([hidden])) > * { flex:1 1 45%; min-height:46px; padding-inline:5px; font-size:14px }
+#download:not([href]) { pointer-events:none; opacity:.5 }
 .primary,.download { padding:11px 14px; font-weight:650; font-size:15px; border-radius:12px; display:inline-flex; align-items:center; justify-content:center; gap:7px; flex:1; white-space:nowrap }
 .primary { color:#fff; background:var(--pink) }
 .primary:hover { background:#961543 }
@@ -566,8 +568,10 @@ html:has(dialog[open]) { overflow:hidden }
       <p id="meta" aria-live="polite"></p>
       <p id="scene-notice" hidden>Background kept in both modes.</p>
       <div class="actions">
-        <button class="primary" id="copy" autofocus><svg aria-hidden="true"><use href="#i-copy"/></svg>Copy PNG</button>
-        <a class="download" id="download" download><svg aria-hidden="true"><use href="#i-down"/></svg>Download</a>
+        <button class="primary" id="copy" autofocus><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy PNG</span></button>
+        <button class="download" id="share" hidden>Share</button>
+        <a class="download" id="download" download><svg aria-hidden="true"><use href="#i-down"/></svg><span>Download</span></a>
+        <button class="download" id="copy-still" hidden>Copy Still PNG</button>
       </div>
       <p id="fallback" role="status" hidden></p>
       <div id="similar" hidden>
@@ -1602,6 +1606,260 @@ const ReactionLibrary = (() => {
   return {open};
 })();
 </script>
+<script>// Shared by the standalone gallery and the signed-in picker. Let each host
+// resolve its own assets, including authenticated files and offline packs.
+const ReactionAnimations = (() => {
+  'use strict';
+
+  function observe(grid, {load, poster}) {
+    const watched = new Map();
+
+    function stop(img, state) {
+      if (!state.controller) return;
+      state.controller.abort();
+      state.controller = null;
+      img.onerror = null;
+      img.removeAttribute('src');
+      img.removeAttribute('title');
+    }
+
+    async function update(img, inView) {
+      const state = watched.get(img);
+      if (!state) return;
+      state.inView = inView;
+      if (!inView || document.hidden || !grid.contains(img)) return stop(img, state);
+      if (state.controller) return;
+
+      state.controller = new AbortController();
+      const {signal} = state.controller;
+      const unavailable = () => {
+        if (signal.aborted) return;
+        img.onerror = null;
+        img.title = 'Animation unavailable. Showing the still preview.';
+        img.src = poster(state.row);
+      };
+      try {
+        const {url} = await load(state.row, signal);
+        if (signal.aborted) return;
+        img.onerror = unavailable;
+        img.src = url;
+      } catch {
+        unavailable();
+      }
+    }
+
+    const observer = window.IntersectionObserver && new IntersectionObserver(changes => {
+      for (const change of changes) update(change.target, change.isIntersecting);
+    });
+    // Older web views must not fetch the whole collection at once either.
+    let scheduled = false;
+    function checkViewport() {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(() => {
+        scheduled = false;
+        for (const img of watched.keys()) {
+          const box = img.getBoundingClientRect();
+          update(img, box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth);
+        }
+      });
+    }
+    if (!observer) {
+      window.addEventListener('scroll', checkViewport, {capture:true, passive:true});
+      window.addEventListener('resize', checkViewport);
+    }
+    function visibilityChanged() {
+      for (const [img, state] of watched) update(img, state.inView);
+    }
+    document.addEventListener('visibilitychange', visibilityChanged);
+
+    let closed = false;
+    function watch(img, row) {
+      if (closed || !row.animation || watched.has(img)) return;
+      watched.set(img, {row, inView:false, controller:null});
+      if (observer) observer.observe(img);
+      else checkViewport();
+    }
+
+    // After replacing the grid, release only the removed tiles. Matching
+    // tiles may already have a download in flight as a search is typed.
+    function reset() {
+      for (const [img, state] of watched) {
+        if (grid.contains(img)) continue;
+        observer?.unobserve(img);
+        stop(img, state);
+        watched.delete(img);
+      }
+      if (!observer) checkViewport();
+    }
+
+    function destroy() {
+      closed = true;
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', visibilityChanged);
+      window.removeEventListener('scroll', checkViewport, true);
+      window.removeEventListener('resize', checkViewport);
+      for (const [img, state] of watched) stop(img, state);
+      watched.clear();
+    }
+    return {watch, reset, destroy};
+  }
+
+  return {observe};
+})();
+</script>
+<script>// Keep the original encoded file from first display through drag, share and copy.
+// The notebook passes its session signal so a sign-out also invalidates blob URLs.
+const ReactionFiles = (() => {
+  'use strict';
+
+  function cache(read, lifetime) {
+    const entries = new Map();
+    let bytes = 0;
+
+    function discard(row, entry) {
+      if (entries.get(row) !== entry) return;
+      entries.delete(row);
+      entry.controller.abort();
+      if (entry.value) {
+        bytes -= entry.value.file.size;
+        URL.revokeObjectURL(entry.value.url);
+      }
+    }
+    function trim() {
+      for (const [row, entry] of entries) {
+        if (entries.size <= 48 && bytes <= 24 * 1024 * 1024) break;
+        if (!entry.users) discard(row, entry);
+      }
+    }
+    lifetime?.addEventListener('abort', () => {
+      for (const [row, entry] of entries) discard(row, entry);
+    });
+
+    function get(row, signal) {
+      if (lifetime?.aborted || signal.aborted) return Promise.reject(new DOMException('Closed', 'AbortError'));
+      let entry = entries.get(row);
+      if (entry) {
+        entries.delete(row);
+      } else {
+        const controller = new AbortController();
+        entry = {controller, users:0};
+        entry.promise = read(row, controller.signal).then(file => {
+          if (controller.signal.aborted) throw new DOMException('Closed', 'AbortError');
+          entry.value = {file, url:URL.createObjectURL(file)};
+          bytes += file.size;
+          trim();
+          return entry.value;
+        }).catch(error => {
+          discard(row, entry);
+          throw error;
+        });
+      }
+      entries.set(row, entry);
+      entry.users++;
+      signal.addEventListener('abort', () => {
+        if (--entry.users) return;
+        if (entry.value) trim();
+        else discard(row, entry);
+      }, {once:true});
+      return entry.promise;
+    }
+    return {get, peek: row => entries.get(row)?.value};
+  }
+
+  const type = row => row.animation.file.endsWith('.gif') ? 'image/gif' : 'image/webp';
+  const format = row => type(row) === 'image/gif' ? 'GIF' : 'WebP';
+  function canShare(file) {
+    try { return !!navigator.share && !!navigator.canShare?.({files:[file]}); }
+    catch { return false; }
+  }
+  function guidance(row, native = false) {
+    if (matchMedia('(pointer: coarse)').matches) {
+      return 'Share the file to Messages or touch and hold to try Copy. Check that it moves before sending.';
+    }
+    const rich = !native && navigator.clipboard?.write && window.ClipboardItem?.supports?.(type(row)) === false &&
+      ClipboardItem.supports('text/html');
+    return (rich ? 'This browser copies as rich text. ' : '') +
+      'For Discord, drag the animation or attach the downloaded file.';
+  }
+
+  // A rich-text paste target can accept an inline GIF without learning the
+  // protected source URL. Neither HTML nor a web custom format is a file paste.
+  function richImage(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(reader.error);
+      reader.onload = () => resolve(new Blob(['<img src="' + reader.result + '">'], {type:'text/html'}));
+      reader.readAsDataURL(file);
+    });
+  }
+  async function copy(row, originals) {
+    if (!navigator.clipboard?.write || !window.ClipboardItem) throw Error('Clipboard unavailable');
+    const mime = type(row);
+    const rich = ClipboardItem.supports?.(mime) === false;
+    if (rich && !ClipboardItem.supports('text/html')) throw Error('Clipboard format unavailable');
+    const controller = new AbortController();
+    try {
+      // Start the write in the tap handler. Waiting on fetch first loses Safari's gesture.
+      const file = originals.get(row, controller.signal).then(item => item.file);
+      const data = rich ? {'text/html':file.then(richImage)} : {[mime]:file};
+      if (rich && ClipboardItem.supports('web ' + mime)) data['web ' + mime] = file;
+      // A denied write can reject before the browser consumes the data promises.
+      for (const pending of Object.values(data)) pending.catch(() => {});
+      await navigator.clipboard.write([new ClipboardItem(data)]);
+      return rich ? format(row) + ' copied as rich text. For Discord, drag the file.' :
+        'Copied ' + format(row);
+    } finally {
+      controller.abort();
+    }
+  }
+
+  function drag(event, original, inline) {
+    // Never drag a fallback poster or expose a protected URL. Keep the native
+    // image drag intact, including any file the browser has already attached.
+    const transfer = event.dataTransfer;
+    if (!transfer || !original || event.target.src !== original.url || !event.target.naturalWidth) {
+      event.preventDefault();
+      return false;
+    }
+    const {url, file} = original;
+    for (const type of ['text/uri-list', 'text/plain', 'text/html']) transfer.clearData(type);
+    if (inline) transfer.setData('text/html', '<img src="' + inline + '">');
+    if (!transfer.files.length) {
+      try { transfer.items.add(file); } catch { /* Native image drag remains available. */ }
+    }
+    transfer.setData('DownloadURL', file.type + ':' + file.name + ':' + url);
+    return true;
+  }
+
+  // Some browser-to-browser drags drop only HTML. Prepare that representation
+  // on mouse down using the cached bytes, never a URL from the source catalog.
+  function draggable(image, row, originals, used) {
+    let reader;
+    image.onpointerdown = event => {
+      const original = originals.peek(row);
+      if (!original || event.button || event.pointerType !== 'mouse') return;
+      reader = new FileReader();
+      reader.readAsDataURL(original.file);
+    };
+    image.onpointerup = image.onpointercancel = () => { reader = null; };
+    image.ondragstart = event => {
+      drag(event, originals.peek(row), reader?.result);
+      reader = null;
+    };
+    image.ondragend = event => {
+      if (event.dataTransfer && event.dataTransfer.dropEffect !== 'none') used(row.id);
+    };
+  }
+
+  function clearDrag(image) {
+    image.onpointerdown = image.onpointerup = image.onpointercancel = null;
+    image.ondragstart = image.ondragend = null;
+  }
+
+  return {cache, type, format, canShare, guidance, copy, draggable, clearDrag};
+})();
+</script>
 <script>'use strict';
 
 async function startGallery() {
@@ -1628,6 +1886,19 @@ async function startGallery() {
   const motion = $('#motion');
   motion.hidden = !rows.some(row => row.animation);
   const entries = new Map(rows.map(row => [row.id, {row, collection:row.collection || 'hamsters', node:null}]));
+  const originals = ReactionFiles.cache(async (row, signal) => {
+    const asset = row.animation;
+    const type = ReactionFiles.type(row);
+    const response = await fetch(imageUrl(asset), {signal, mode:'same-origin'});
+    if (!response.ok || response.headers.get('content-type')?.split(';')[0] !== type) {
+      throw Error('Animation unavailable');
+    }
+    return new File([await response.blob()], filename(row, asset), {type});
+  });
+  const playback = ReactionAnimations.observe(grid, {
+    load: (row, signal) => originals.get(row, signal),
+    poster: row => imageUrl(activeAsset(row)),
+  });
   const entryFor = row => entries.get(row.id);
   let category = '', savedOnly = false, results = [], current = null, toastTimer;
   const picked = new Set();
@@ -1780,22 +2051,52 @@ async function startGallery() {
       ? name.replace(/\.png$/i, '-original.png') : name;
   }
   const format = asset => asset.file.split('.').pop().toUpperCase();
+  const launcherCopy = row => window.REACTION_CLIPBOARD && !row.browserPack;
+  let preview;
+  function clearPreview() {
+    preview?.controller.abort();
+    preview = null;
+    ReactionFiles.clearDrag($('#large'));
+    $('#large').removeAttribute('src');
+    $('#download').removeAttribute('href');
+    $('#share').hidden = true;
+  }
+  async function showAnimation(row) {
+    const controller = new AbortController();
+    preview = {controller};
+    try {
+      const {file, url} = await originals.get(row, controller.signal);
+      if (controller.signal.aborted) return;
+      preview.file = file;
+      $('#large').src = url;
+      ReactionFiles.draggable($('#large'), row, originals, used);
+      $('#download').href = url;
+      $('#share').hidden = !ReactionFiles.canShare(file);
+    } catch {
+      if (!controller.signal.aborted) $('#scene-notice').textContent =
+        'Animation unavailable. Check your connection or reopen the gallery.';
+    }
+  }
   function showAsset(row) {
+    clearPreview();
     const asset = activeAsset(row);
-    const preview = row.animation || asset;
-    $('#large').src = imageUrl(preview);
+    const displayed = row.animation || asset;
+    const kind = row.animation && ReactionFiles.format(row);
+    $('#copy span').textContent = 'Copy ' + (kind || 'PNG');
+    $('#copy-still').hidden = !kind;
+    $('#share').textContent = kind ? 'Share ' + kind : 'Share';
+    $('#download span').textContent = kind ? 'Download ' + kind : 'Download';
     $('#large').alt = row.title + (row.animation ? ' · Animated' :
       row.scene ? (row.preserve ? ' · Original' : ' · Full scene') : ' · ' + version);
     $('.preview').classList.toggle('scene', !!row.scene);
-    $('#scene-notice').hidden = !row.scene || (row.collection && row.collection !== 'goobers' && row.collection !== 'hamsters' && !row.animation);
-    $('#scene-notice').textContent = row.animation ? 'Copy PNG uses a still frame. Download keeps the animation.' : row.preserve
+    $('#scene-notice').hidden = !row.animation && (!row.scene || (row.collection && row.collection !== 'goobers' && row.collection !== 'hamsters'));
+    $('#scene-notice').textContent = row.animation ? ReactionFiles.guidance(row, launcherCopy(row)) : row.preserve
       ? 'Both modes keep the original to preserve the drawing.'
       : 'Background kept in both modes.';
-    $('#meta').textContent = [row.category, asset.width && asset.height ? asset.width + ' × ' + asset.height : '', format(preview)].filter(Boolean).join(' · ');
-    $('#download').href = imageUrl(preview);
-    $('#download').download = filename(row, preview);
-    $('#fallback').textContent = row.animation ? 'Clipboard unavailable. Download the animation or copy the image from the gallery.' :
-      'Clipboard unavailable. Download the PNG or use your browser’s “Copy image” on the preview.';
+    $('#meta').textContent = [row.category, asset.width && asset.height ? asset.width + ' × ' + asset.height : '', kind || format(displayed)].filter(Boolean).join(' · ');
+    if (row.animation) showAnimation(row);
+    else $('#large').src = $('#download').href = imageUrl(displayed);
+    $('#download').download = filename(row, displayed);
   }
   function syncVersion() {
     document.body.classList.toggle('original-mode', version === 'original');
@@ -1804,7 +2105,7 @@ async function startGallery() {
     }
     // Keep the tiles mounted so switching images preserves focus and scroll position.
     for (const {row, node} of entries.values()) {
-      if (node && !row.scene) node.querySelector('img').src = imageUrl(activeAsset(row));
+      if (node && !row.scene && !row.animation) node.querySelector('img').src = imageUrl(activeAsset(row));
     }
     if (dialog.open) {
       if (!current.row.scene) showAsset(current.row);
@@ -1863,18 +2164,20 @@ async function startGallery() {
   function makeTile(item) {
     const {row} = item;
     const node = $('#tile').content.firstElementChild.cloneNode(true);
-    node.querySelector('img').src = imageUrl(activeAsset(row));
+    if (!row.animation) node.querySelector('img').src = imageUrl(activeAsset(row));
     node.classList.toggle('scene', !!row.scene);
     const badge = node.querySelector('.scene-badge');
-    badge.hidden = !row.scene || (!['goobers', 'hamsters'].includes(item.collection) && !row.animation);
+    badge.hidden = !row.animation && (!row.scene || !['goobers', 'hamsters'].includes(item.collection));
     if (row.animation) {
-      badge.textContent = format(row.animation);
-      node.querySelector('.well').setAttribute('aria-description', 'Copy a still PNG. Open details to play or download the animation.');
+      ReactionFiles.draggable(node.querySelector('img'), row, originals, used);
+      badge.textContent = ReactionFiles.format(row);
+      node.querySelector('.copy-hint').lastChild.textContent = 'Copy ' + ReactionFiles.format(row);
+      node.querySelector('.well').setAttribute('aria-description', 'Copy the animation. Open details to share, download or copy a still PNG.');
     } else if (row.scene && !badge.hidden) {
       if (row.preserve) badge.textContent = 'Original';
       node.querySelector('.well').setAttribute('aria-description', 'Background kept in both modes.');
     }
-    node.querySelector('.well').setAttribute('aria-label', 'Copy ' + row.title);
+    node.querySelector('.well').setAttribute('aria-label', 'Copy ' + (row.animation ? ReactionFiles.format(row) + ' of ' : '') + row.title);
     node.querySelector('.details span').textContent = row.title;
     node.querySelector('.details').setAttribute('aria-label', 'Details for ' + row.title);
     node.querySelector('.details').title = row.title + ' · Preview, tags and download';
@@ -1978,6 +2281,10 @@ async function startGallery() {
       $('#filters').append(clear);
     }
     grid.replaceChildren(...results.map(item => item.node ||= makeTile(item)));
+    playback.reset();
+    for (const {node, row} of results) {
+      if (row.animation) playback.watch(node.querySelector('img'), row);
+    }
     $('#empty').hidden = results.length > 0;
     if (!results.length) {
       const noSaved = savedOnly && !favorites.size;
@@ -2084,23 +2391,42 @@ async function startGallery() {
     inspect(previewItems[index], false, previewItems);
   }
 
-  async function copy(item) {
+  async function copy(item, still = false) {
     const {row} = item;
     const asset = activeAsset(row);
+    if (dialog.open) $('#fallback').hidden = true;
     try {
+      if (row.animation && !still) {
+        let message;
+        if (launcherCopy(row)) {
+          const response = await fetch('/copy-animation', {method:'POST', mode:'same-origin',
+            headers:{'X-Reaction-Clipboard':window.REACTION_CLIPBOARD, 'X-Reaction-ID':row.id}});
+          if (response.status !== 204) throw Error('File copy unavailable');
+          message = 'Copied ' + ReactionFiles.format(row) + ' file';
+        } else message = await ReactionFiles.copy(row, originals);
+        used(row.id);
+        tell(message);
+        return;
+      }
       // Enqueue the write within the click gesture, while the PNG is loading.
       if (!navigator.clipboard?.write || !window.ClipboardItem ||
           (location.protocol === 'file:' && !asset.data && !asset.url)) throw new Error('Clipboard unavailable');
       const blob = fetch(imageUrl(asset)).then(response => {
-        if (!response.ok) throw new Error('PNG unavailable');
+        if (!response.ok || response.headers.get('content-type')?.split(';')[0] !== 'image/png') throw new Error('PNG unavailable');
         return response.blob();
       });
+      blob.catch(() => {});
       await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
       used(row.id);
-      tell('Copied “' + row.title + '”');
+      tell(still ? 'Copied Still PNG' : 'Copied “' + row.title + '”');
     } catch {
-      if (dialog.open && current === item) $('#fallback').hidden = false;
-      else if (!dialog.open && results.includes(item)) inspect(item, true);
+      if (!dialog.open && results.includes(item)) inspect(item, true);
+      if (dialog.open && current === item) {
+        $('#fallback').textContent = still ? 'Couldn’t copy the still PNG.' : row.animation ?
+          'Couldn’t copy the animation. Try Share or Download, or touch and hold the image for copy options.' :
+          'Clipboard unavailable. Download the PNG or use your browser’s “Copy image” on the preview.';
+        $('#fallback').hidden = false;
+      }
     }
   }
 
@@ -2160,12 +2486,24 @@ async function startGallery() {
     }
   });
   $('#copy').onclick = () => copy(current);
+  $('#copy-still').onclick = () => copy(current, true);
+  $('#share').onclick = async () => {
+    const item = current, file = preview?.file;
+    if (!file) return;
+    try {
+      await navigator.share({files:[file]});
+      used(item.row.id);
+    } catch (error) {
+      if (error.name !== 'AbortError') tell('Couldn’t share. Download the animation and attach it.');
+    }
+  };
   $('#download').onclick = () => used(current.row.id);
   $('#detail-star').onclick = () => toggleStar(current);
   $('#prev').onclick = () => move(-1);
   $('#next').onclick = () => move(1);
   $('#close').onclick = () => dialog.close();
   dialog.addEventListener('close', () => {
+    clearPreview();
     if (refreshOnClose) {
       refreshOnClose = false;
       render(false);
@@ -2176,10 +2514,9 @@ async function startGallery() {
     if (!event.target.matches('.well img') || !event.dataTransfer) return;
     const tile = event.target.closest('.tile');
     const item = tile ? results.find(entry => entry.node === tile) : current;
-    if (!item) return;
-    // The grid carries PNG stills. Dragging from an animated preview keeps the animation.
-    const asset = !tile && item.row.animation || activeAsset(item.row);
-    event.dataTransfer.setData('DownloadURL', 'image/' + format(asset).toLowerCase() + ':' + filename(item.row, asset) + ':' + event.target.src);
+    if (!item || item.row.animation) return;
+    const asset = activeAsset(item.row);
+    event.dataTransfer.setData('DownloadURL', 'image/png:' + filename(item.row, asset) + ':' + event.target.src);
     dragged = item.row.id;
   });
   document.addEventListener('dragend', event => {

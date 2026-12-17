@@ -24,6 +24,19 @@ async function startGallery() {
   const motion = $('#motion');
   motion.hidden = !rows.some(row => row.animation);
   const entries = new Map(rows.map(row => [row.id, {row, collection:row.collection || 'hamsters', node:null}]));
+  const originals = ReactionFiles.cache(async (row, signal) => {
+    const asset = row.animation;
+    const type = ReactionFiles.type(row);
+    const response = await fetch(imageUrl(asset), {signal, mode:'same-origin'});
+    if (!response.ok || response.headers.get('content-type')?.split(';')[0] !== type) {
+      throw Error('Animation unavailable');
+    }
+    return new File([await response.blob()], filename(row, asset), {type});
+  });
+  const playback = ReactionAnimations.observe(grid, {
+    load: (row, signal) => originals.get(row, signal),
+    poster: row => imageUrl(activeAsset(row)),
+  });
   const entryFor = row => entries.get(row.id);
   let category = '', savedOnly = false, results = [], current = null, toastTimer;
   const picked = new Set();
@@ -176,22 +189,52 @@ async function startGallery() {
       ? name.replace(/\.png$/i, '-original.png') : name;
   }
   const format = asset => asset.file.split('.').pop().toUpperCase();
+  const launcherCopy = row => window.REACTION_CLIPBOARD && !row.browserPack;
+  let preview;
+  function clearPreview() {
+    preview?.controller.abort();
+    preview = null;
+    ReactionFiles.clearDrag($('#large'));
+    $('#large').removeAttribute('src');
+    $('#download').removeAttribute('href');
+    $('#share').hidden = true;
+  }
+  async function showAnimation(row) {
+    const controller = new AbortController();
+    preview = {controller};
+    try {
+      const {file, url} = await originals.get(row, controller.signal);
+      if (controller.signal.aborted) return;
+      preview.file = file;
+      $('#large').src = url;
+      ReactionFiles.draggable($('#large'), row, originals, used);
+      $('#download').href = url;
+      $('#share').hidden = !ReactionFiles.canShare(file);
+    } catch {
+      if (!controller.signal.aborted) $('#scene-notice').textContent =
+        'Animation unavailable. Check your connection or reopen the gallery.';
+    }
+  }
   function showAsset(row) {
+    clearPreview();
     const asset = activeAsset(row);
-    const preview = row.animation || asset;
-    $('#large').src = imageUrl(preview);
+    const displayed = row.animation || asset;
+    const kind = row.animation && ReactionFiles.format(row);
+    $('#copy span').textContent = 'Copy ' + (kind || 'PNG');
+    $('#copy-still').hidden = !kind;
+    $('#share').textContent = kind ? 'Share ' + kind : 'Share';
+    $('#download span').textContent = kind ? 'Download ' + kind : 'Download';
     $('#large').alt = row.title + (row.animation ? ' · Animated' :
       row.scene ? (row.preserve ? ' · Original' : ' · Full scene') : ' · ' + version);
     $('.preview').classList.toggle('scene', !!row.scene);
-    $('#scene-notice').hidden = !row.scene || (row.collection && row.collection !== 'goobers' && row.collection !== 'hamsters' && !row.animation);
-    $('#scene-notice').textContent = row.animation ? 'Copy PNG uses a still frame. Download keeps the animation.' : row.preserve
+    $('#scene-notice').hidden = !row.animation && (!row.scene || (row.collection && row.collection !== 'goobers' && row.collection !== 'hamsters'));
+    $('#scene-notice').textContent = row.animation ? ReactionFiles.guidance(row, launcherCopy(row)) : row.preserve
       ? 'Both modes keep the original to preserve the drawing.'
       : 'Background kept in both modes.';
-    $('#meta').textContent = [row.category, asset.width && asset.height ? asset.width + ' × ' + asset.height : '', format(preview)].filter(Boolean).join(' · ');
-    $('#download').href = imageUrl(preview);
-    $('#download').download = filename(row, preview);
-    $('#fallback').textContent = row.animation ? 'Clipboard unavailable. Download the animation or copy the image from the gallery.' :
-      'Clipboard unavailable. Download the PNG or use your browser’s “Copy image” on the preview.';
+    $('#meta').textContent = [row.category, asset.width && asset.height ? asset.width + ' × ' + asset.height : '', kind || format(displayed)].filter(Boolean).join(' · ');
+    if (row.animation) showAnimation(row);
+    else $('#large').src = $('#download').href = imageUrl(displayed);
+    $('#download').download = filename(row, displayed);
   }
   function syncVersion() {
     document.body.classList.toggle('original-mode', version === 'original');
@@ -200,7 +243,7 @@ async function startGallery() {
     }
     // Keep the tiles mounted so switching images preserves focus and scroll position.
     for (const {row, node} of entries.values()) {
-      if (node && !row.scene) node.querySelector('img').src = imageUrl(activeAsset(row));
+      if (node && !row.scene && !row.animation) node.querySelector('img').src = imageUrl(activeAsset(row));
     }
     if (dialog.open) {
       if (!current.row.scene) showAsset(current.row);
@@ -259,18 +302,20 @@ async function startGallery() {
   function makeTile(item) {
     const {row} = item;
     const node = $('#tile').content.firstElementChild.cloneNode(true);
-    node.querySelector('img').src = imageUrl(activeAsset(row));
+    if (!row.animation) node.querySelector('img').src = imageUrl(activeAsset(row));
     node.classList.toggle('scene', !!row.scene);
     const badge = node.querySelector('.scene-badge');
-    badge.hidden = !row.scene || (!['goobers', 'hamsters'].includes(item.collection) && !row.animation);
+    badge.hidden = !row.animation && (!row.scene || !['goobers', 'hamsters'].includes(item.collection));
     if (row.animation) {
-      badge.textContent = format(row.animation);
-      node.querySelector('.well').setAttribute('aria-description', 'Copy a still PNG. Open details to play or download the animation.');
+      ReactionFiles.draggable(node.querySelector('img'), row, originals, used);
+      badge.textContent = ReactionFiles.format(row);
+      node.querySelector('.copy-hint').lastChild.textContent = 'Copy ' + ReactionFiles.format(row);
+      node.querySelector('.well').setAttribute('aria-description', 'Copy the animation. Open details to share, download or copy a still PNG.');
     } else if (row.scene && !badge.hidden) {
       if (row.preserve) badge.textContent = 'Original';
       node.querySelector('.well').setAttribute('aria-description', 'Background kept in both modes.');
     }
-    node.querySelector('.well').setAttribute('aria-label', 'Copy ' + row.title);
+    node.querySelector('.well').setAttribute('aria-label', 'Copy ' + (row.animation ? ReactionFiles.format(row) + ' of ' : '') + row.title);
     node.querySelector('.details span').textContent = row.title;
     node.querySelector('.details').setAttribute('aria-label', 'Details for ' + row.title);
     node.querySelector('.details').title = row.title + ' · Preview, tags and download';
@@ -374,6 +419,10 @@ async function startGallery() {
       $('#filters').append(clear);
     }
     grid.replaceChildren(...results.map(item => item.node ||= makeTile(item)));
+    playback.reset();
+    for (const {node, row} of results) {
+      if (row.animation) playback.watch(node.querySelector('img'), row);
+    }
     $('#empty').hidden = results.length > 0;
     if (!results.length) {
       const noSaved = savedOnly && !favorites.size;
@@ -480,23 +529,42 @@ async function startGallery() {
     inspect(previewItems[index], false, previewItems);
   }
 
-  async function copy(item) {
+  async function copy(item, still = false) {
     const {row} = item;
     const asset = activeAsset(row);
+    if (dialog.open) $('#fallback').hidden = true;
     try {
+      if (row.animation && !still) {
+        let message;
+        if (launcherCopy(row)) {
+          const response = await fetch('/copy-animation', {method:'POST', mode:'same-origin',
+            headers:{'X-Reaction-Clipboard':window.REACTION_CLIPBOARD, 'X-Reaction-ID':row.id}});
+          if (response.status !== 204) throw Error('File copy unavailable');
+          message = 'Copied ' + ReactionFiles.format(row) + ' file';
+        } else message = await ReactionFiles.copy(row, originals);
+        used(row.id);
+        tell(message);
+        return;
+      }
       // Enqueue the write within the click gesture, while the PNG is loading.
       if (!navigator.clipboard?.write || !window.ClipboardItem ||
           (location.protocol === 'file:' && !asset.data && !asset.url)) throw new Error('Clipboard unavailable');
       const blob = fetch(imageUrl(asset)).then(response => {
-        if (!response.ok) throw new Error('PNG unavailable');
+        if (!response.ok || response.headers.get('content-type')?.split(';')[0] !== 'image/png') throw new Error('PNG unavailable');
         return response.blob();
       });
+      blob.catch(() => {});
       await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
       used(row.id);
-      tell('Copied “' + row.title + '”');
+      tell(still ? 'Copied Still PNG' : 'Copied “' + row.title + '”');
     } catch {
-      if (dialog.open && current === item) $('#fallback').hidden = false;
-      else if (!dialog.open && results.includes(item)) inspect(item, true);
+      if (!dialog.open && results.includes(item)) inspect(item, true);
+      if (dialog.open && current === item) {
+        $('#fallback').textContent = still ? 'Couldn’t copy the still PNG.' : row.animation ?
+          'Couldn’t copy the animation. Try Share or Download, or touch and hold the image for copy options.' :
+          'Clipboard unavailable. Download the PNG or use your browser’s “Copy image” on the preview.';
+        $('#fallback').hidden = false;
+      }
     }
   }
 
@@ -556,12 +624,24 @@ async function startGallery() {
     }
   });
   $('#copy').onclick = () => copy(current);
+  $('#copy-still').onclick = () => copy(current, true);
+  $('#share').onclick = async () => {
+    const item = current, file = preview?.file;
+    if (!file) return;
+    try {
+      await navigator.share({files:[file]});
+      used(item.row.id);
+    } catch (error) {
+      if (error.name !== 'AbortError') tell('Couldn’t share. Download the animation and attach it.');
+    }
+  };
   $('#download').onclick = () => used(current.row.id);
   $('#detail-star').onclick = () => toggleStar(current);
   $('#prev').onclick = () => move(-1);
   $('#next').onclick = () => move(1);
   $('#close').onclick = () => dialog.close();
   dialog.addEventListener('close', () => {
+    clearPreview();
     if (refreshOnClose) {
       refreshOnClose = false;
       render(false);
@@ -572,10 +652,9 @@ async function startGallery() {
     if (!event.target.matches('.well img') || !event.dataTransfer) return;
     const tile = event.target.closest('.tile');
     const item = tile ? results.find(entry => entry.node === tile) : current;
-    if (!item) return;
-    // The grid carries PNG stills. Dragging from an animated preview keeps the animation.
-    const asset = !tile && item.row.animation || activeAsset(item.row);
-    event.dataTransfer.setData('DownloadURL', 'image/' + format(asset).toLowerCase() + ':' + filename(item.row, asset) + ':' + event.target.src);
+    if (!item || item.row.animation) return;
+    const asset = activeAsset(item.row);
+    event.dataTransfer.setData('DownloadURL', 'image/png:' + filename(item.row, asset) + ':' + event.target.src);
     dragged = item.row.id;
   });
   document.addEventListener('dragend', event => {

@@ -70,7 +70,7 @@ kbd { border:1px solid var(--line); background:#faf9f6; border-radius:6px; font:
 #saved[aria-pressed="true"] #saved-count { background:white }
 .star[aria-pressed="true"] svg, #saved[aria-pressed="true"] svg { fill:currentColor; color:var(--pink) }
 main.shell { display:grid; grid-template-columns:clamp(166px,14.4vw,212px) minmax(0,1fr); gap:clamp(22px,3vw,54px); padding-block:26px 48px; align-items:start }
-.sidebar { --credit-height:44px; position:sticky; top:calc(var(--top) + 20px); max-height:calc(100dvh - var(--top) - 40px); overflow:auto; padding:4px; margin:-4px; scrollbar-width:thin }
+.sidebar { --credit-height:44px; position:sticky; top:calc(var(--top) + 4px); max-height:calc(100dvh - var(--top) - 26px); overflow:auto; padding:4px; margin:-4px; scrollbar-width:thin }
 .site-credit { display:flex; align-items:center; gap:6px; padding:12px 0 0 12px; height:var(--credit-height); font-size:12px; color:var(--muted); white-space:nowrap }
 .site-credit a { display:inline-flex; align-items:center; gap:4px; min-height:32px; text-decoration:none }
 .site-credit a:is(:hover,:focus-visible) { text-decoration:underline }
@@ -153,7 +153,9 @@ html:has(dialog[open]) { overflow:hidden }
 #detail-tags .tag, #filters .tag, #aliases .tag, #credit { overflow-wrap:anywhere; max-width:100% }
 #meta { margin:5px 0 16px; font-size:14px; color:var(--muted) }
 #scene-notice { margin:-7px 0 14px; font-size:14px; color:var(--muted) }
-.actions { display:flex; align-items:center; gap:8px; margin:0 0 19px }
+.actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 19px }
+.actions:has(#copy-still:not([hidden])) > * { flex:1 1 45%; min-height:46px; padding-inline:5px; font-size:14px }
+#download:not([href]) { pointer-events:none; opacity:.5 }
 .primary,.download { padding:11px 14px; font-weight:650; font-size:15px; border-radius:12px; display:inline-flex; align-items:center; justify-content:center; gap:7px; flex:1; white-space:nowrap }
 .primary { color:#fff; background:var(--pink) }
 .primary:hover { background:#961543 }
