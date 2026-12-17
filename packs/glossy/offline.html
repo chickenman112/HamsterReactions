@@ -1868,9 +1868,10 @@ async function startGallery() {
   }
   const multiple = available.length > 1;
   const choices = multiple ? [...available, 'all'] : available;
+  const landing = available.includes('hamsters') ? 'hamsters' : available[0] || 'hamsters';
   const fromHash = () => {
     const key = location.hash.slice(1).split('?')[0].toLowerCase();
-    return choices.includes(key) ? key : choices[0] || 'hamsters';
+    return choices.includes(key) ? key : landing;
   };
   let collection = fromHash();
   const portraits = Object.fromEntries(available.map(name => {
