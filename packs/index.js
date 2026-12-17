@@ -170,5 +170,21 @@ window.REACTION_PACKS = [
     "count": 36,
     "cover": "packs/glossy/media/glossy-thumbs-up.png",
     "shared": []
+  },
+  {
+    "id": "cats",
+    "name": "Cats",
+    "description": "Mr. Fresh is judging you. Rigby has a question. Gusic just stares.",
+    "count": 41,
+    "cover": "packs/cats/media/cats-mr-fresh-side-eye.png",
+    "shared": []
+  },
+  {
+    "id": "cursedcats",
+    "name": "Cursed Cats",
+    "description": "Gnarp Gnarp, Meowl, a crowd of drooling cats and a wizard on a deadline.",
+    "count": 27,
+    "cover": "packs/cursedcats/media/cursedcats-glorp.png",
+    "shared": []
   }
 ];
