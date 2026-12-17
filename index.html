@@ -79,7 +79,7 @@
       <button id="saved" aria-pressed="false" aria-label="Favorites" title="Favorites from all collections">
         <svg aria-hidden="true"><use href="#i-star"/></svg><span class="label">Favorites</span><span id="saved-count">0</span>
       </button>
-      <button id="library-button" aria-label="My library" title="My library · Add images or save for iPhone" aria-haspopup="dialog">
+      <button id="library-button" aria-label="My library" title="My library · Browse packs, add images or save for iPhone" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="label">My library</span>
       </button>
     </div>
@@ -91,6 +91,10 @@
     <div id="categories"></div>
   </nav>
   <section aria-labelledby="view">
+    <div id="pack-banner" hidden>
+      <span role="status"></span>
+      <button type="button" hidden>Add to library</button>
+    </div>
     <div class="toolbar">
       <div class="heading" aria-live="polite" aria-atomic="true"><h2 id="view">All reactions</h2><span id="total"></span></div>
       <select id="motion" aria-label="Filter by motion" hidden>
@@ -122,7 +126,22 @@
     <h2 id="library-title">My library</h2>
     <button class="circle" id="library-close" aria-label="Close library"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
   </div>
-  <p>Add a collection of your own. Images stay in this browser on this device. Keep your originals if you clear site data.</p>
+  <div id="library-jumps" hidden>
+    <button type="button" data-target="packs-title">Public packs</button>
+    <button type="button" data-target="personal-title">My images</button>
+    <button type="button" data-target="iphone-title">iPhone</button>
+  </div>
+  <section id="public-packs" aria-labelledby="packs-title" hidden>
+    <h3 id="packs-title">Public packs</h3>
+    <p id="pack-intro">Preview any pack. Add it to include its reactions in All together on this device.</p>
+    <label id="offline-picker" hidden>Add a public pack
+      <input id="offline-file" type="file" accept=".html,text/html">
+    </label>
+    <p id="pack-status" role="status"></p>
+    <div id="pack-cards"></div>
+  </section>
+  <h3 id="personal-title">Your own images</h3>
+  <p>Images stay in this browser on this device. Keep your originals if you clear site data.</p>
   <form id="library-form">
     <label>Collection name<input type="text" id="pack-name" maxlength="60" placeholder="Sleepy cats" required></label>
     <label>Images · PNG, JPEG, GIF or WebP<input type="file" id="pack-files" accept="image/png,image/jpeg,image/gif,image/webp" multiple required></label>
@@ -134,8 +153,8 @@
     <div id="pack-list"></div>
   </div>
   <div class="library-section">
-    <h3>Take your picks to iPhone</h3>
-    <p>Save favorites, nicknames and recent picks for the built-in collections. Import the file in the iPhone picker under Sync.</p>
+    <h3 id="iphone-title">Take your picks to iPhone</h3>
+    <p>Save favorites, nicknames and recent picks for public collections. Import the file under Sync in an iPhone picker with the same packs.</p>
     <div class="library-links">
       <button id="phone-save">Save for iPhone</button>
       <a href="https://github.com/chickenman112/HamsterReactions/blob/main/iphone/Setup.txt" target="_blank" rel="noopener noreferrer">Setup guide ↗</a>
@@ -211,7 +230,9 @@
 <script src="catalog.js"></script>
 <script src="visual-matches.js"></script>
 <script src="reaction-search.js"></script>
+<script src="packs/index.js"></script>
 <script src="web/browser-packs.js"></script>
+<script src="web/public-packs.js"></script>
 <script src="web/profile.js"></script>
 <script src="web/gallery.js"></script>
 </body>

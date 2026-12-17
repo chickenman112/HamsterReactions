@@ -109,7 +109,9 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "the rock eyebrow",
+   "dwayne johnson"
   ],
   "file": "transparent/confused/the-eyebrow.png",
   "width": 280,
@@ -1189,7 +1191,9 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "pikmin",
+   "red pikmin"
   ],
   "file": "transparent/costumes/red-pikmin.png",
   "width": 319,
@@ -1254,7 +1258,14 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "batman",
+   "dc",
+   "dc comics",
+   "joker",
+   "the joker",
+   "arthur fleck",
+   "joker 2019"
   ],
   "file": "transparent/costumes/joker.png",
   "width": 280,
@@ -1287,7 +1298,11 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "pikmin",
+   "red pikmin",
+   "nintendo",
+   "jesse pinkman"
   ],
   "file": "transparent/costumes/pikmin-duo.png",
   "width": 326,
@@ -2320,7 +2335,8 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "sherlock holmes"
   ],
   "file": "transparent/costumes/on-the-case.png",
   "width": 289,
@@ -2426,7 +2442,13 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "fantasia",
+   "sorcerer’s apprentice",
+   "sorcerer mickey",
+   "mickey mouse",
+   "disney",
+   "the sorcerer’s apprentice"
   ],
   "file": "transparent/costumes/casting-spells.png",
   "width": 292,
@@ -3504,7 +3526,9 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "the rock",
+   "the rock eyebrow"
   ],
   "file": "transparent/silly/mischief.png",
   "width": 1450,
@@ -3700,7 +3724,11 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "master shake",
+   "mastershake",
+   "aqua teen hunger force",
+   "athf"
   ],
   "file": "transparent/food/little-juice-box.png",
   "width": 280,
@@ -3733,7 +3761,11 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "meatwad",
+   "meat wad",
+   "aqua teen hunger force",
+   "athf"
   ],
   "file": "transparent/food/chicken-nugget.png",
   "width": 285,
@@ -4239,7 +4271,12 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "red pikmin",
+   "yellow pikmin",
+   "blue pikmin",
+   "purple pikmin",
+   "white pikmin"
   ],
   "file": "transparent/costumes/pikmin-parade.png",
   "width": 558,
@@ -5238,7 +5275,9 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "usagi",
+   "chiikawa"
   ],
   "file": "transparent/costumes/bunny-friend.png",
   "width": 281,
@@ -5271,7 +5310,9 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "momonga",
+   "chiikawa"
   ],
   "file": "transparent/costumes/blue-whiskers.png",
   "width": 287,
@@ -5303,7 +5344,10 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "kurimanju",
+   "kuri manju",
+   "chiikawa"
   ],
   "file": "transparent/costumes/hedgehog.png",
   "width": 279,
@@ -5424,7 +5468,8 @@ window.REACTIONS = [
    "background",
    "full scene",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "dragon ball"
   ],
   "file": "scenes/costumes/powering-up.png",
   "width": 320,
@@ -5623,7 +5668,10 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "colossal titan",
+   "shingeki no kyojin",
+   "aot"
   ],
   "file": "transparent/costumes/colossal.png",
   "width": 280,
@@ -6157,7 +6205,8 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "rage comics"
   ],
   "file": "transparent/silly/trollface.png",
   "width": 278,
@@ -6260,7 +6309,9 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "dc",
+   "dc comics"
   ],
   "file": "transparent/costumes/bat-signal.png",
   "width": 634,
@@ -6725,7 +6776,10 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "invincible",
+   "mark grayson",
+   "image comics"
   ],
   "file": "transparent/costumes/invincible.png",
   "width": 278,
@@ -6836,7 +6890,11 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "the legend of zelda",
+   "legend of zelda",
+   "loz",
+   "link"
   ],
   "file": "transparent/costumes/link.png",
   "width": 315,
@@ -6871,7 +6929,11 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "the legend of zelda",
+   "legend of zelda",
+   "loz",
+   "princess zelda"
   ],
   "file": "transparent/costumes/princess-zelda.png",
   "width": 321,
@@ -6936,7 +6998,9 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "henry viii",
+   "henry 8"
   ],
   "file": "transparent/costumes/royal-portrait.png",
   "width": 330,
@@ -6968,7 +7032,8 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "naruto uzumaki"
   ],
   "file": "transparent/costumes/naruto.png",
   "width": 278,
@@ -7000,7 +7065,10 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "spider-man",
+   "spiderman",
+   "marvel comics"
   ],
   "file": "transparent/costumes/spider-suit.png",
   "width": 279,
@@ -7033,7 +7101,10 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "clark kent",
+   "dc",
+   "dc comics"
   ],
   "file": "transparent/costumes/the-gram-needs-me.png",
   "width": 1378,
@@ -7065,7 +7136,9 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "russel hobbs",
+   "gorillaz"
   ],
   "file": "transparent/costumes/brown-bear.png",
   "width": 280,
@@ -7096,7 +7169,10 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "2-d",
+   "2d",
+   "gorillaz"
   ],
   "file": "transparent/costumes/blue-spikes.png",
   "width": 280,
@@ -7128,7 +7204,10 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "murdoc niccals",
+   "murdoc",
+   "gorillaz"
   ],
   "file": "transparent/costumes/green-goth.png",
   "width": 278,
@@ -7160,7 +7239,11 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "spider-man",
+   "spiderman",
+   "marvel",
+   "marvel comics"
   ],
   "file": "transparent/costumes/super-suit.png",
   "width": 547,
@@ -7196,7 +7279,8 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "sans"
   ],
   "file": "transparent/costumes/sans.png",
   "width": 554,
@@ -7228,7 +7312,8 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "my chemical romance"
   ],
   "file": "transparent/costumes/my-chemical-romance.png",
   "width": 279,
@@ -7261,7 +7346,9 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "hatsune miku",
+   "miku hatsune"
   ],
   "file": "transparent/costumes/miku.png",
   "width": 319,
@@ -7326,7 +7413,12 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "leon kennedy",
+   "leon s kennedy",
+   "resident evil 4",
+   "re4",
+   "resident evil"
   ],
   "file": "transparent/costumes/brown-jacket.png",
   "width": 549,
@@ -7358,7 +7450,10 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "avatar the last airbender",
+   "the last airbender",
+   "atla"
   ],
   "file": "transparent/costumes/avatar.png",
   "width": 551,
@@ -7391,7 +7486,9 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "kagamine rin",
+   "rin kagamine"
   ],
   "file": "transparent/costumes/rin.png",
   "width": 280,
@@ -8109,7 +8206,9 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "che guevara",
+   "che"
   ],
   "file": "transparent/costumes/red-beret.png",
   "width": 1336,
@@ -8926,7 +9025,9 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "hachiware",
+   "chiikawa"
   ],
   "file": "transparent/costumes/blue-bow.png",
   "width": 278,
@@ -8958,7 +9059,10 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "pim pimling",
+   "pim",
+   "smiling friends"
   ],
   "file": "transparent/costumes/pink-guy.png",
   "width": 278,
@@ -8991,7 +9095,11 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "saiki kusuo",
+   "kusuo saiki",
+   "saiki k",
+   "the disastrous life of saiki k"
   ],
   "file": "transparent/costumes/pink-hair.png",
   "width": 423,
@@ -9978,7 +10086,10 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "xdinary heroes",
+   "xmons",
+   "hamil"
   ],
   "file": "transparent/costumes/ears-on.png",
   "width": 461,
@@ -10197,7 +10308,11 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "superman",
+   "clark kent",
+   "dc",
+   "dc comics"
   ],
   "file": "transparent/costumes/the-thinker.png",
   "width": 400,
@@ -10333,7 +10448,9 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "billy the puppet",
+   "billy"
   ],
   "file": "transparent/costumes/want-to-play-a-game.png",
   "width": 278,
@@ -10794,7 +10911,9 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "rudolph",
+   "rudolph the red-nosed reindeer"
   ],
   "file": "transparent/costumes/rudolph.png",
   "width": 278,
@@ -11044,7 +11163,11 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "grinch",
+   "the grinch",
+   "how the grinch stole christmas",
+   "dr seuss"
   ],
   "file": "transparent/costumes/the-grinch.png",
   "width": 280,
@@ -11075,7 +11198,10 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "charlie dompler",
+   "charlie",
+   "smiling friends"
   ],
   "file": "transparent/costumes/yellow-hoodie.png",
   "width": 278,
@@ -11108,7 +11234,9 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "alucard",
+   "castlevania"
   ],
   "file": "transparent/costumes/long-locks.png",
   "width": 637,
@@ -11203,7 +11331,10 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "dante",
+   "devil may cry",
+   "dmc"
   ],
   "file": "transparent/costumes/silver-hair.png",
   "width": 551,
@@ -11243,7 +11374,9 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "jeff the killer",
+   "creepypasta"
   ],
   "file": "transparent/costumes/creepy-smile.png",
   "width": 278,
@@ -11345,7 +11478,9 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "art the clown",
+   "terrifier"
   ],
   "file": "transparent/costumes/scary-clown.png",
   "width": 280,
@@ -11381,7 +11516,10 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "miku",
+   "hatsune miku",
+   "miku hatsune"
   ],
   "file": "transparent/costumes/cat-miku.png",
   "width": 323,
@@ -11412,7 +11550,8 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "kris"
   ],
   "file": "transparent/costumes/kris.png",
   "width": 288,
@@ -11447,7 +11586,8 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "ralsei"
   ],
   "file": "transparent/costumes/ralsei.png",
   "width": 301,
@@ -13277,7 +13417,10 @@ window.REACTIONS = [
    "🤔",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "the rock",
+   "the rock eyebrow",
+   "dwayne johnson"
   ],
   "file": "transparent/confused/model-eyebrow.png",
   "width": 522,
@@ -13738,7 +13881,9 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "pikachu",
+   "pokémon"
   ],
   "file": "transparent/costumes/pikachu.png",
   "width": 314,
@@ -13770,7 +13915,11 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "spider-man",
+   "spiderman",
+   "marvel",
+   "marvel comics"
   ],
   "file": "transparent/costumes/spider-hero.png",
   "width": 500,
@@ -13836,7 +13985,10 @@ window.REACTIONS = [
    "little",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "dc comics",
+   "dc",
+   "clark kent"
   ],
   "file": "transparent/love/super-baby.png",
   "width": 477,
@@ -13927,7 +14079,11 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "batman",
+   "dc",
+   "dc comics",
+   "harley quinn"
   ],
   "file": "transparent/costumes/harley.png",
   "width": 479,
@@ -13993,7 +14149,10 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "clark kent",
+   "dc",
+   "dc comics"
   ],
   "file": "transparent/costumes/super-hamster.png",
   "width": 395,
@@ -14023,7 +14182,9 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "dc",
+   "dc comics"
   ],
   "file": "transparent/costumes/pink-bat.png",
   "width": 506,
@@ -14053,7 +14214,11 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "batman",
+   "dc",
+   "dc comics",
+   "robin"
   ],
   "file": "transparent/costumes/robin.png",
   "width": 467,
@@ -14414,7 +14579,10 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "the grinch",
+   "how the grinch stole christmas",
+   "dr seuss"
   ],
   "file": "transparent/costumes/mischievous-santa.png",
   "width": 1340,
@@ -14836,7 +15004,10 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "minion",
+   "minions",
+   "despicable me"
   ],
   "file": "transparent/costumes/minion.png",
   "width": 549,
@@ -14868,7 +15039,11 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "edward elric",
+   "ed elric",
+   "fullmetal alchemist",
+   "fma"
   ],
   "file": "transparent/costumes/red-coat.png",
   "width": 293,
@@ -14899,7 +15074,11 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "alphonse elric",
+   "al elric",
+   "fullmetal alchemist",
+   "fma"
   ],
   "file": "transparent/costumes/iron.png",
   "width": 278,
@@ -15027,7 +15206,9 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "frankenstein's monster",
+   "frankenstein"
   ],
   "file": "transparent/costumes/frankenstein.png",
   "width": 278,
@@ -15065,7 +15246,8 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "ghostface"
   ],
   "file": "transparent/costumes/ghostface.png",
   "width": 278,
@@ -15098,7 +15280,10 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "miles edgeworth",
+   "edgeworth",
+   "ace attorney"
   ],
   "file": "transparent/costumes/burgundy.png",
   "width": 278,
@@ -15132,7 +15317,10 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "phoenix wright",
+   "ace attorney",
+   "phoenix wright ace attorney"
   ],
   "file": "transparent/costumes/court-is-in-session.png",
   "width": 278,
@@ -15163,7 +15351,9 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "susie",
+   "deltarune"
   ],
   "file": "transparent/costumes/purple-cloak.png",
   "width": 278,
@@ -15296,7 +15486,10 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "the flash",
+   "dc",
+   "dc comics"
   ],
   "file": "transparent/costumes/speedster.png",
   "width": 442,
@@ -15325,7 +15518,12 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "batman",
+   "dc",
+   "dc comics",
+   "nightwing",
+   "dick grayson"
   ],
   "file": "transparent/costumes/nightwing.png",
   "width": 499,
@@ -15355,7 +15553,11 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "spider-man",
+   "spiderman",
+   "marvel",
+   "marvel comics"
   ],
   "file": "transparent/costumes/hanging-around.png",
   "width": 503,
@@ -16415,7 +16617,9 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "peter griffin",
+   "family guy"
   ],
   "file": "transparent/costumes/family-guy.png",
   "width": 278,
@@ -16934,7 +17138,9 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "cinnamoroll",
+   "sanrio"
   ],
   "file": "transparent/costumes/floppy-ears.png",
   "width": 307,
@@ -17690,7 +17896,9 @@ window.REACTIONS = [
    "🤔",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "the rock",
+   "the rock eyebrow"
   ],
   "file": "transparent/silly/rubbing-hands.png",
   "width": 522,
@@ -18515,7 +18723,13 @@ window.REACTIONS = [
    "scene",
    "background",
    "full scene",
-   "community"
+   "community",
+   "rarity",
+   "my little pony",
+   "mlp",
+   "my little pony friendship is magic",
+   "friendship is magic",
+   "mlp fim"
   ],
   "file": "scenes/costumes/white-unicorn.png",
   "width": 512,
@@ -18611,7 +18825,12 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "miraculous ladybug",
+   "marinette dupain-cheng",
+   "miraculous",
+   "ladybug",
+   "miraculous tales of ladybug and cat noir"
   ],
   "file": "transparent/costumes/ladybug.png",
   "width": 487,
@@ -19853,7 +20072,13 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "pinkie pie",
+   "my little pony",
+   "mlp",
+   "my little pony friendship is magic",
+   "friendship is magic",
+   "mlp fim"
   ],
   "file": "transparent/costumes/pink-curls.png",
   "width": 517,
@@ -19882,7 +20107,13 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "fluttershy",
+   "my little pony",
+   "mlp",
+   "my little pony friendship is magic",
+   "friendship is magic",
+   "mlp fim"
   ],
   "file": "transparent/costumes/yellow-pony.png",
   "width": 522,
@@ -19911,7 +20142,14 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "twilight sparkle",
+   "spike",
+   "my little pony",
+   "mlp",
+   "my little pony friendship is magic",
+   "friendship is magic",
+   "mlp fim"
   ],
   "file": "transparent/costumes/lavender-pony.png",
   "width": 506,
@@ -19940,7 +20178,13 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "twilight sparkle",
+   "my little pony",
+   "mlp",
+   "my little pony friendship is magic",
+   "friendship is magic",
+   "mlp fim"
   ],
   "file": "transparent/costumes/sparkle-pony.png",
   "width": 451,
@@ -20839,7 +21083,9 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "puck",
+   "dota 2"
   ],
   "file": "transparent/costumes/blue-king.png",
   "width": 522,
@@ -20934,7 +21180,9 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "kez",
+   "dota 2"
   ],
   "file": "transparent/costumes/blue-bird.png",
   "width": 504,
@@ -20967,7 +21215,9 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "hoodwink",
+   "dota 2"
   ],
   "file": "transparent/costumes/holiday-helper.png",
   "width": 437,
@@ -21233,7 +21483,13 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "fluttershy",
+   "my little pony",
+   "mlp",
+   "my little pony friendship is magic",
+   "friendship is magic",
+   "mlp fim"
   ],
   "file": "transparent/costumes/yellow-wings.png",
   "width": 498,
@@ -21263,7 +21519,13 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "applejack",
+   "my little pony",
+   "mlp",
+   "my little pony friendship is magic",
+   "friendship is magic",
+   "mlp fim"
   ],
   "file": "transparent/costumes/orange-pony.png",
   "width": 446,
@@ -21296,7 +21558,13 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "pinkie pie",
+   "my little pony",
+   "mlp",
+   "my little pony friendship is magic",
+   "friendship is magic",
+   "mlp fim"
   ],
   "file": "transparent/costumes/pink-pony.png",
   "width": 463,
@@ -21329,7 +21597,14 @@ window.REACTIONS = [
    "scene",
    "background",
    "full scene",
-   "community"
+   "community",
+   "princess celestia",
+   "celestia",
+   "my little pony",
+   "mlp",
+   "my little pony friendship is magic",
+   "friendship is magic",
+   "mlp fim"
   ],
   "file": "scenes/costumes/white-wings.png",
   "width": 476,
@@ -21369,7 +21644,14 @@ window.REACTIONS = [
    "scene",
    "background",
    "full scene",
-   "community"
+   "community",
+   "princess cadance",
+   "cadance",
+   "my little pony",
+   "mlp",
+   "my little pony friendship is magic",
+   "friendship is magic",
+   "mlp fim"
   ],
   "file": "scenes/costumes/purple-hearts.png",
   "width": 454,
@@ -21399,7 +21681,13 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "rarity",
+   "my little pony",
+   "mlp",
+   "my little pony friendship is magic",
+   "friendship is magic",
+   "mlp fim"
   ],
   "file": "transparent/costumes/fancy-curls.png",
   "width": 442,
@@ -21430,7 +21718,13 @@ window.REACTIONS = [
    "scene",
    "background",
    "full scene",
-   "community"
+   "community",
+   "rainbow dash",
+   "my little pony",
+   "mlp",
+   "my little pony friendship is magic",
+   "friendship is magic",
+   "mlp fim"
   ],
   "file": "scenes/costumes/rainbow-hair.png",
   "width": 486,
@@ -21459,7 +21753,11 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "sensei wu",
+   "master wu",
+   "ninjago",
+   "lego ninjago"
   ],
   "file": "transparent/costumes/straw-hat.png",
   "width": 404,
@@ -21494,7 +21792,11 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "krux",
+   "time twins",
+   "ninjago",
+   "lego ninjago"
   ],
   "file": "transparent/costumes/yellow-scream.png",
   "width": 403,
@@ -21524,7 +21826,11 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "lloyd garmadon",
+   "young lloyd",
+   "ninjago",
+   "lego ninjago"
   ],
   "file": "transparent/costumes/blue-lollipop.png",
   "width": 465,
@@ -21557,7 +21863,10 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "griffin turner",
+   "ninjago",
+   "lego ninjago"
   ],
   "file": "transparent/costumes/red-shades-and-stripes.png",
   "width": 404,
@@ -21587,7 +21896,11 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "zane",
+   "titanium ninja",
+   "ninjago",
+   "lego ninjago"
   ],
   "file": "transparent/costumes/stone-face.png",
   "width": 466,
@@ -21620,7 +21933,11 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "jay walker",
+   "jay",
+   "ninjago",
+   "lego ninjago"
   ],
   "file": "transparent/costumes/yellow-grin.png",
   "width": 466,
@@ -21655,7 +21972,10 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "tox",
+   "ninjago",
+   "lego ninjago"
   ],
   "file": "transparent/costumes/green-hair.png",
   "width": 496,
@@ -21684,7 +22004,10 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "clouse",
+   "ninjago",
+   "lego ninjago"
   ],
   "file": "transparent/costumes/serious-yellow.png",
   "width": 393,
@@ -21716,7 +22039,11 @@ window.REACTIONS = [
    "😤",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "harumi",
+   "the quiet one",
+   "ninjago",
+   "lego ninjago"
   ],
   "file": "transparent/mad/steaming-yellow.png",
   "width": 501,
@@ -21745,7 +22072,12 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "p.i.x.a.l.",
+   "pixal",
+   "zane",
+   "ninjago",
+   "lego ninjago"
   ],
   "file": "transparent/costumes/winter-microphone.png",
   "width": 466,
@@ -21774,7 +22106,11 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "dareth",
+   "brown ninja",
+   "ninjago",
+   "lego ninjago"
   ],
   "file": "transparent/costumes/yellow-jacket.png",
   "width": 493,
@@ -21806,7 +22142,10 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "ultra violet",
+   "ninjago",
+   "lego ninjago"
   ],
   "file": "transparent/costumes/purple-scream.png",
   "width": 466,
@@ -21840,7 +22179,10 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "master chen",
+   "ninjago",
+   "lego ninjago"
   ],
   "file": "transparent/costumes/fuzzy-hood.png",
   "width": 510,
@@ -21870,7 +22212,11 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "ghost warrior",
+   "possession",
+   "ninjago",
+   "lego ninjago"
   ],
   "file": "transparent/costumes/green-cheeks.png",
   "width": 522,
@@ -21900,7 +22246,11 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "ghost warrior",
+   "possession",
+   "ninjago",
+   "lego ninjago"
   ],
   "file": "transparent/costumes/hooded-ninja.png",
   "width": 502,
@@ -21934,7 +22284,11 @@ window.REACTIONS = [
    "😢",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "nadakhan",
+   "skybound",
+   "ninjago",
+   "lego ninjago"
   ],
   "file": "transparent/mad/orange-anger.png",
   "width": 522,
@@ -21963,7 +22317,11 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "acronix",
+   "time twins",
+   "ninjago",
+   "lego ninjago"
   ],
   "file": "transparent/costumes/sunglasses-on.png",
   "width": 496,
@@ -21992,7 +22350,10 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "akita",
+   "ninjago",
+   "lego ninjago"
   ],
   "file": "transparent/costumes/headband.png",
   "width": 522,
@@ -22022,7 +22383,9 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "ninjago",
+   "lego ninjago"
   ],
   "file": "transparent/costumes/black-hat.png",
   "width": 493,
@@ -22054,7 +22417,11 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "princess vania",
+   "cole",
+   "ninjago",
+   "lego ninjago"
   ],
   "file": "transparent/costumes/little-passenger.png",
   "width": 466,
@@ -22093,7 +22460,13 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "jay walker",
+   "jay",
+   "rogue",
+   "dragons rising",
+   "ninjago",
+   "lego ninjago"
   ],
   "file": "transparent/costumes/sleepy-yellow.png",
   "width": 492,
@@ -22125,7 +22498,11 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "sora",
+   "dragons rising",
+   "ninjago",
+   "lego ninjago"
   ],
   "file": "transparent/costumes/black-and-white-cats.png",
   "width": 466,
@@ -22154,7 +22531,10 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "benthomaar",
+   "ninjago",
+   "lego ninjago"
   ],
   "file": "transparent/costumes/blue-moustache.png",
   "width": 466,
@@ -22183,7 +22563,12 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "ninjago",
+   "lego ninjago",
+   "maya",
+   "kai",
+   "nya"
   ],
   "file": "transparent/costumes/yellow-friends.png",
   "width": 466,
@@ -22212,7 +22597,12 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "kai",
+   "wyldfyre",
+   "ninjago",
+   "lego ninjago",
+   "dragons rising"
   ],
   "file": "transparent/costumes/black-spikes.png",
   "width": 466,
@@ -22241,7 +22631,11 @@ window.REACTIONS = [
    "outfit",
    "cutout",
    "transparent",
-   "community"
+   "community",
+   "wyldfyre",
+   "dragons rising",
+   "ninjago",
+   "lego ninjago"
   ],
   "file": "transparent/costumes/red-bun.png",
   "width": 518,
@@ -22642,7 +23036,11 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "frylock",
+   "fry lock",
+   "aqua teen hunger force",
+   "athf"
   ],
   "file": "transparent/food/french-fries.png",
   "width": 280,
@@ -22674,7 +23072,9 @@ window.REACTIONS = [
    "cutout",
    "transparent",
    "artist post",
-   "almarts27"
+   "almarts27",
+   "noodle",
+   "gorillaz"
   ],
   "file": "transparent/costumes/blue-streak.png",
   "width": 280,
@@ -23627,7 +24027,11 @@ window.REACTIONS = [
    "scene",
    "background",
    "full scene",
-   "community"
+   "community",
+   "batman",
+   "dc",
+   "dc comics",
+   "the joker"
   ],
   "file": "scenes/costumes/chaos-agent.png",
   "width": 512,
@@ -27653,7 +28057,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -27699,7 +28108,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -27745,7 +28159,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -28368,7 +28787,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": false,
   "artist": false,
@@ -28415,7 +28839,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": true,
   "artist": false,
@@ -28513,7 +28940,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -28732,7 +29162,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -28884,7 +29319,11 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "pointing soyjak",
+   "soyjak",
+   "soyjack",
+   "wojak"
   ],
   "scene": true,
   "artist": false,
@@ -29972,7 +30411,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": false,
   "artist": false,
@@ -30020,7 +30464,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": false,
   "artist": false,
@@ -30544,7 +30993,12 @@ window.REACTIONS = [
    "goober",
    "goofy goober",
    "doodle",
-   "reaction"
+   "reaction",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": false,
   "artist": false,
@@ -30968,7 +31422,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -31103,7 +31560,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": false,
   "artist": false,
@@ -31257,7 +31719,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -31442,7 +31907,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -31900,7 +32370,11 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippie"
   ],
   "scene": false,
   "artist": false,
@@ -32895,7 +33369,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -33306,7 +33785,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -34380,7 +34864,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": true,
   "artist": false,
@@ -36880,7 +37367,8 @@ window.REACTIONS = [
    "goober",
    "goofy goober",
    "doodle",
-   "reaction"
+   "reaction",
+   "bongo cat"
   ],
   "scene": false,
   "artist": false,
@@ -36931,7 +37419,11 @@ window.REACTIONS = [
    "goober",
    "goofy goober",
    "doodle",
-   "reaction"
+   "reaction",
+   "boykisser",
+   "boy kisser",
+   "silly cat",
+   "sillycat"
   ],
   "scene": false,
   "artist": false,
@@ -37168,7 +37660,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": false,
   "artist": false,
@@ -37551,7 +38048,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -38740,7 +39240,11 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippie"
   ],
   "scene": false,
   "artist": false,
@@ -38790,7 +39294,11 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippie"
   ],
   "scene": false,
   "artist": false,
@@ -38830,7 +39338,11 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -39027,7 +39539,11 @@ window.REACTIONS = [
    "goober",
    "goofy goober",
    "doodle",
-   "reaction"
+   "reaction",
+   "boykisser",
+   "boy kisser",
+   "silly cat",
+   "sillycat"
   ],
   "scene": false,
   "artist": false,
@@ -39666,7 +40182,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -40003,7 +40522,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -40090,7 +40612,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -40126,7 +40651,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -40173,7 +40701,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": true,
   "artist": false,
@@ -40222,7 +40753,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -40890,7 +41424,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -40982,7 +41519,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": true,
   "artist": false,
@@ -41019,7 +41559,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": true,
   "artist": false,
@@ -41107,7 +41650,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -41407,7 +41953,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -41454,7 +42003,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -41509,7 +42061,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": true,
   "artist": false,
@@ -41558,7 +42113,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -41640,7 +42198,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": true,
   "artist": false,
@@ -41725,7 +42286,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": true,
   "artist": false,
@@ -41771,7 +42335,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": true,
   "artist": false,
@@ -41812,7 +42379,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -42098,7 +42668,16 @@ window.REACTIONS = [
    "goober",
    "goofy goober",
    "doodle",
-   "reaction"
+   "reaction",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie",
+   "boykisser",
+   "boy kisser",
+   "silly cat",
+   "sillycat"
   ],
   "scene": false,
   "artist": false,
@@ -45346,7 +45925,9 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "wojak",
+   "wojack"
   ],
   "scene": true,
   "artist": false,
@@ -47294,7 +47875,11 @@ window.REACTIONS = [
    "goober",
    "goofy goober",
    "doodle",
-   "reaction"
+   "reaction",
+   "boykisser",
+   "boy kisser",
+   "silly cat",
+   "sillycat"
   ],
   "scene": false,
   "artist": false,
@@ -47467,7 +48052,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -47507,7 +48097,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -47549,7 +48144,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": false,
   "artist": false,
@@ -47591,7 +48191,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -47632,7 +48237,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -47678,7 +48288,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -47717,7 +48332,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -47759,7 +48379,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -47799,7 +48424,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -47843,7 +48473,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -47884,7 +48519,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -47925,7 +48565,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -48007,7 +48652,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -48046,7 +48696,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -48087,7 +48742,11 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippie"
   ],
   "scene": false,
   "artist": false,
@@ -48131,7 +48790,12 @@ window.REACTIONS = [
    "goober",
    "goofy goober",
    "doodle",
-   "reaction"
+   "reaction",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": false,
   "artist": false,
@@ -48185,7 +48849,12 @@ window.REACTIONS = [
    "goober",
    "goofy goober",
    "doodle",
-   "reaction"
+   "reaction",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": false,
   "artist": false,
@@ -48223,7 +48892,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -48261,7 +48935,11 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -48346,7 +49024,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": false,
   "artist": false,
@@ -48389,7 +49072,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": false,
   "artist": false,
@@ -48436,7 +49124,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": false,
   "artist": false,
@@ -48477,7 +49170,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": false,
   "artist": false,
@@ -48515,7 +49213,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -48552,7 +49255,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": false,
   "artist": false,
@@ -48638,7 +49346,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -48678,7 +49391,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -48723,7 +49441,11 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -48761,7 +49483,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -48851,7 +49578,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": false,
   "artist": false,
@@ -48894,7 +49626,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -48937,7 +49674,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -48979,7 +49721,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -50712,7 +51459,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -50759,7 +51509,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -50803,7 +51556,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": true,
   "artist": false,
@@ -50842,7 +51598,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -50931,7 +51690,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -50973,7 +51735,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -51011,7 +51776,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -51064,7 +51832,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": true,
   "artist": false,
@@ -51107,7 +51878,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": true,
   "artist": false,
@@ -51155,7 +51929,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -51194,7 +51971,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": true,
   "artist": false,
@@ -51240,7 +52020,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -55599,7 +56382,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -59290,7 +60078,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -59843,7 +60634,10 @@ window.REACTIONS = [
    "goober",
    "goofy goober",
    "doodle",
-   "reaction"
+   "reaction",
+   "batman",
+   "dc",
+   "dc comics"
   ],
   "scene": false,
   "artist": false,
@@ -61033,7 +61827,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": false,
   "artist": false,
@@ -62609,7 +63408,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": true,
   "artist": false,
@@ -63536,7 +64340,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": true,
   "artist": false,
@@ -63574,7 +64381,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -63615,7 +64425,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -63660,7 +64473,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -63696,7 +64512,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -63731,7 +64550,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -63775,7 +64597,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -63818,7 +64643,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": true,
   "artist": false,
@@ -63855,7 +64683,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -63896,7 +64727,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -63934,7 +64768,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -63986,7 +64823,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": true,
   "artist": false,
@@ -64026,7 +64866,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": true,
   "artist": false,
@@ -64066,7 +64909,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": true,
   "artist": false,
@@ -64106,7 +64952,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": true,
   "artist": false,
@@ -64141,7 +64990,10 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "flork",
+   "flork of cows",
+   "sock puppet"
   ],
   "scene": false,
   "artist": false,
@@ -67446,7 +68298,12 @@ window.REACTIONS = [
    "goofy goober",
    "doodle",
    "reaction",
-   "little guy"
+   "little guy",
+   "tbh creature",
+   "tbh",
+   "autism creature",
+   "yippee",
+   "yippie"
   ],
   "scene": false,
   "artist": false,

@@ -31,8 +31,11 @@ async function startGallery() {
   // Keep menu counts and artwork independent of the current search.
   const available = search.collections;
   const groups = Object.fromEntries(available.map(name => [name, []]));
-  groups.all = rows;
-  for (const {row, collection} of entries.values()) groups[collection].push(row);
+  groups.all = rows.filter(row => !row.previewOnly);
+  for (const {row, collection} of entries.values()) {
+    groups[collection].push(row);
+    for (const name of row.alsoIn || []) groups[name]?.push(row);
+  }
   const multiple = available.length > 1;
   const choices = multiple ? [...available, 'all'] : available;
   const fromHash = () => {
@@ -42,7 +45,8 @@ async function startGallery() {
   let collection = fromHash();
   const portraits = Object.fromEntries(available.map(name => {
     const pool = groups[name];
-    const cover = name === 'hamsters' ? pool.find(row => row.id === 'heart-eyes') : pool.find(row => !row.scene);
+    const cover = name === 'hamsters' ? pool.find(row => row.id === 'heart-eyes')
+      : pool.find(row => row.file === library.packs.info.get(name)?.cover) || pool.find(row => !row.scene);
     return [name, cover || pool[0]];
   }));
   const menu = $('#collections'), switcher = $('#switch');
@@ -62,6 +66,7 @@ async function startGallery() {
     const brand = $('.brand');
     if (brand.dataset.view === key) return;
     brand.dataset.view = key;
+    library.packs.banner(key);
     const title = key === 'hamsters' ? 'Hamster Reactions' : collectionNames[key];
     $('#collection-title').textContent = title;
     document.title = key === 'goobers' || key === 'all' ? 'Goofy Goobers & Hamster Reactions · Reaction Picker' : title + ' · Reaction Picker';
@@ -69,6 +74,8 @@ async function startGallery() {
       $('.byline').textContent = 'Supplied & community art';
     } else if (key === 'chickens') {
       $('.byline').textContent = 'Private Discord emotes';
+    } else if (groups[key][0]?.publicPack || library.packs.info.has(key)) {
+      $('.byline').textContent = 'Community reactions';
     } else if (key !== 'hamsters' && key !== 'all') {
       $('.byline').textContent = groups[key][0].browserPack ? 'Saved in this browser' : 'Local collection';
     } else {
@@ -95,6 +102,10 @@ async function startGallery() {
     if (open) menu.querySelector('[aria-current="true"]').focus({preventScroll:true});
   }
   function applyCollection() {
+    if (library.packs.needsReload()) {
+      location.reload();
+      return;
+    }
     if (dialog.open) dialog.close();
     setMenu(false);
     collection = fromHash();
@@ -126,6 +137,18 @@ async function startGallery() {
       link.append(logo, collectionNames[key], count);
       link.onclick = event => selectCollection(event, link);
       menu.append(link);
+    }
+    if (library.packs.info.size) {
+      const browse = document.createElement('button');
+      browse.className = 'collection browse-packs';
+      browse.textContent = 'Browse public packs';
+      browse.setAttribute('aria-haspopup', 'dialog');
+      browse.onclick = () => {
+        setMenu(false);
+        switcher.focus();
+        $('#library-button').click();
+      };
+      menu.append(browse);
     }
     switcher.onclick = () => setMenu(menu.hidden);
     switcher.onkeydown = event => {

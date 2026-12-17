@@ -29,7 +29,8 @@ const ReactionLibrary = (() => {
   }
 
   function downloadPreferences(favorites, recent, search, catalog) {
-    const ids = new Set(catalog.filter(row => ['goobers', 'hamsters'].includes(row.collection || 'hamsters'))
+    const ids = new Set(catalog.filter(row => (row.publicPack && !row.previewOnly) ||
+        ['goobers', 'hamsters'].includes(row.collection || 'hamsters'))
       .map(row => row.id));
     const aliases = {};
     for (const id of ids) {
@@ -55,7 +56,23 @@ const ReactionLibrary = (() => {
       status.textContent = error.message;
       form.hidden = true;
     }
-    $('library-button').onclick = () => dialog.showModal();
+    const packs = await PublicPacks.open(window.REACTIONS || []);
+    if (packs.info.size) {
+      $('library-jumps').hidden = false;
+      for (const button of $('library-jumps').children) {
+        button.onclick = () => {
+          const heading = $(button.dataset.target);
+          heading.tabIndex = -1;
+          heading.focus({preventScroll:true});
+          heading.scrollIntoView({block:'start'});
+        };
+      }
+    }
+    $('library-button').onclick = () => {
+      packs.showCards();
+      dialog.showModal();
+      dialog.scrollTop = 0;
+    };
     $('library-close').onclick = () => dialog.close();
     const collections = new Map(rows.map(row => [row.collection, row.collectionName]));
     // Another tab can still have live blob URLs and controls for a deleted pack.
@@ -110,7 +127,7 @@ const ReactionLibrary = (() => {
       }
     };
     const favorites = new Set();
-    const catalog = (window.REACTIONS || []).concat(rows);
+    const catalog = packs.catalog.concat(rows);
     const available = new Set(catalog.map(row => row.id));
     let sessionOnly = false;
     function loadFavorites(ids) {
@@ -119,7 +136,7 @@ const ReactionLibrary = (() => {
     }
     loadFavorites(storedIds(favoriteKey));
     return {
-      catalog, favorites, preferenceKey,
+      catalog, favorites, preferenceKey, packs,
       toggleFavorite(id) {
         const all = new Set(sessionOnly ? favorites : storedIds(favoriteKey, favorites));
         if (favorites.has(id)) all.delete(id);
