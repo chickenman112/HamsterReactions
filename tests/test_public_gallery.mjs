@@ -21,6 +21,13 @@ for (const engine of [chromium, webkit]) {
     });
     const view = async name => page.waitForSelector('.brand[data-view="' + name + '"]');
     const count = async total => assert.equal(await page.textContent('#total'), String(total));
+    await page.goto(url);
+    await view('hamsters');
+    await count(693);
+    assert.equal(await page.textContent('#collection-title'), 'Hamster Reactions');
+    await page.goto(url + '#goobers');
+    await view('goobers');
+    await count(1003);
     await page.goto(url + '#all');
     await view('all');
     await count(1696);

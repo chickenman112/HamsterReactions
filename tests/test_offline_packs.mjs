@@ -50,6 +50,9 @@ for (const engine of [chromium, webkit]) {
       name:'download.html', mimeType:'text/html', buffer:Buffer.from(html),
     });
     await page.goto(pathToFileURL(file).href);
+    await view('hamsters');
+    await page.click('#switch');
+    await page.click('#collections a[href="#goobers"]');
     await view('goobers');
     await page.locator('.tile .star').click();
     await page.click('#library-button');
