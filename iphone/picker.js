@@ -8,6 +8,7 @@
   const sheet = $('sheet'), input = $('query'), grid = $('results');
   let favorites = new Set(), recent = [], scope = '', animated = false;
   let results = [], shown = 0, timer, updated, pending = null, native = false;
+  const animationFormat = row => row.animation && (row.animation.file.endsWith('.gif') ? 'GIF' : 'WebP');
   const hasMotion = rows.some(row => row.animation);
   $('motion').hidden = !hasMotion;
   if (rows.some(row => row.animation?.file.endsWith('.webp'))) $('motion').textContent = 'Animated';
@@ -31,6 +32,27 @@
     document.querySelector('h1').textContent = document.title = search.collectionNames[name];
   }
 
+  // WebKit may preload lazy images several screens away. Only give visible
+  // animations a source, and release their decoders when the grid is covered.
+  const visible = new Set();
+  function play(img) {
+    if (document.hidden || sheet.open) img.removeAttribute('src');
+    else img.src = img.dataset.animation;
+  }
+  const observer = window.IntersectionObserver && new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (!target.isConnected) continue;
+      if (isIntersecting) {
+        visible.add(target);
+        play(target);
+      } else {
+        visible.delete(target);
+        target.removeAttribute('src');
+      }
+    }
+  });
+  document.addEventListener('visibilitychange', () => visible.forEach(play));
+
   function tell(text) {
     const toast = $('toast');
     clearTimeout(timer);
@@ -41,9 +63,11 @@
 
   function show(title, text, actions, src) {
     input.blur();
+    pending = null;
     $('heading').textContent = title;
     $('description').textContent = text;
     $('preview').hidden = !src;
+    $('preview').alt = src ? title : '';
     if (src) $('preview').src = src;
     else $('preview').removeAttribute('src');
     $('actions').replaceChildren();
@@ -53,10 +77,23 @@
       button.onclick = action;
       $('actions').append(button);
     }
-    if (!sheet.open) sheet.showModal();
+    if (!sheet.open) {
+      sheet.showModal();
+      visible.forEach(play);
+    }
   }
   $('close').onclick = () => sheet.close();
-  sheet.onclose = () => { pending = null; $('preview').removeAttribute('src'); };
+  $('preview').onerror = () => {
+    if (!/\.(gif|webp)$/.test($('preview').getAttribute('src'))) return;
+    $('preview').hidden = true;
+    $('description').textContent = 'Animation preview unavailable. Check the original file in your offline pack.';
+  };
+  sheet.onclose = () => {
+    if (sheet.open) return;
+    pending = null;
+    $('preview').removeAttribute('src');
+    visible.forEach(play);
+  };
 
   // Scriptable can present another native sheet once this web view is dismissed.
   function queue(action, label, file) {
@@ -64,10 +101,10 @@
       show('Open Reactions in Scriptable', 'Use the iPhone setup steps in Setup.txt for sharing and importing preferences.', []);
       return;
     }
-    pending = { action, file };
     show('Tap Done in Scriptable', 'Use Done at the top of the screen to ' + label + '.', [
       ['Cancel', () => sheet.close()]
     ]);
+    pending = { action, file };
   }
   $('sync').onclick = () => {
     const status = updated ? 'Last saved ' + new Date(updated).toLocaleString() + '. ' : '';
@@ -99,11 +136,17 @@
   function select(row) {
     if (!row.animation) return copy(row);
     const file = row.animation.file;
-    const format = file.endsWith('.gif') ? 'GIF' : 'WebP';
-    show(row.title, 'Copy a still PNG for chat, or share the original animation.', [
-      ['Copy still PNG', () => copy(row)],
-      ['Share ' + format, () => queue('share', 'share the ' + format, file)]
-    ], file);
+    const format = animationFormat(row);
+    const actions = [];
+    if (native) {
+      actions.push(['Share ' + format, () => queue('share', 'share the original ' + format, file)]);
+      if (format === 'GIF') {
+        actions.push(['Compose in Messages', () => queue('message', 'open Messages with the GIF attached', file)]);
+      }
+    }
+    actions.push(['Copy Still PNG', () => copy(row)]);
+    const hint = native ? 'Share the original file to keep it moving.' : 'Open in Scriptable to share the original file.';
+    show(row.title, hint + ' Touch and hold the animation to try Copy if available. Some apps paste a still.', actions, file);
   }
 
   function tag(tile, className, text) {
@@ -118,15 +161,19 @@
     for (const row of results.slice(shown, shown + 36)) {
       const tile = document.createElement('button');
       tile.className = 'tile';
-      tile.setAttribute('aria-label', (row.animation ? 'Preview ' : 'Copy ') + row.title +
+      const format = animationFormat(row);
+      tile.setAttribute('aria-label', (format ? 'Preview animated ' + format + ' ' : 'Copy ') + row.title +
         ' · ' + search.collectionNames[selected === 'all' ? row.collection : selected]);
       const img = new Image();
       img.alt = '';
       img.loading = 'lazy';
-      img.src = row.file;
+      if (row.animation && observer) {
+        img.dataset.animation = row.animation.file;
+        observer.observe(img);
+      } else img.src = row.animation?.file || row.file;
       tile.append(img);
       tag(tile, 'title', row.title);
-      if (row.animation) tag(tile, 'badge', row.animation.file.endsWith('.gif') ? 'GIF' : 'WebP');
+      if (format) tag(tile, 'badge', format);
       if (favorites.has(row.id)) tag(tile, 'mark', '★');
       tile.onclick = () => select(row);
       page.append(tile);
@@ -149,11 +196,14 @@
       results = first.concat(results.filter(row => !priority.has(row.id)));
     }
     $('count').textContent = results.length.toLocaleString() + (results.length === 1 ? ' reaction' : ' reactions');
-    $('hint').textContent = !native ? 'Offline preview' : animated ? 'Tap to preview' : 'Tap to copy';
+    $('hint').textContent = !native ? 'Offline preview' : animated ? 'Tap to preview' :
+      hasMotion ? 'Tap to copy or share' : 'Tap to copy';
     $('empty').hidden = results.length > 0;
     $('empty').textContent = scope === 'favorites' && !favorites.size ? 'Tap Sync to import your gallery favorites.' :
       scope === 'recent' && !recent.length ? 'Your last 36 picks will appear here.' :
       'No matches. Try fewer words or clear a filter.';
+    observer?.disconnect();
+    visible.clear();
     grid.replaceChildren();
     shown = 0;
     more();

@@ -1,20 +1,56 @@
 // Run against an extracted iPhone pack. WebKit loads the actual file URLs
 // offline. Only the Scriptable APIs and signed-in notebook are simulated.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { webkit } from 'playwright';
 
-const root = process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL('../work/iphone-check', import.meta.url));
+// npm run test:iphone -- --synthetic exercises both motion formats without
+// needing a private pack. The animations loop between solid red and blue.
+function syntheticPack() {
+  const root = mkdtempSync(join(tmpdir(), 'iphone-picker-'));
+  const picker = join(root, 'picker');
+  mkdirSync(join(picker, 'media'), {recursive:true});
+  for (const file of ['index.html', 'picker.css', 'picker.js']) {
+    copyFileSync(new URL('../iphone/' + file, import.meta.url), join(picker, file));
+  }
+  copyFileSync(new URL('../reaction-search.js', import.meta.url), join(picker, 'reaction-search.js'));
+  const script = readFileSync(new URL('../iphone/Reactions.js', import.meta.url), 'utf8');
+  writeFileSync(join(root, 'Reactions.scriptable'), JSON.stringify({script}));
+  const images = {
+    png: 'iVBORw0KGgoAAAANSUhEUgAAAAkAAAAICAIAAACkr0LiAAAAEklEQVR4nGP8z4ATMOGWGjJyAOYBAQ/fmq9zAAAAAElFTkSuQmCC',
+    gif: 'R0lGODlhCQAIAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQADgAAACwAAAAACQAIAAAIEAABCBxIsKDBgwgTKlxoMCAAIfkEAQ4AAQAsAAAAAAkACACBAAD/AAAAAAAAAAAACBAAAQgcSLCgwYMIEypcaDAgADs=',
+    webp: 'UklGRoQAAABXRUJQVlA4WAoAAAACAAAACAAABwAAQU5JTQYAAAAAAAAAAABBTk1GKAAAAAAAAAAAAAgAAAcAAIwAAAJWUDhMDwAAAC8IwAEABxD9j/4HIqL/AQBBTk1GKAAAAAAAAAAAAAgAAAcAAIwAAABWUDhMDwAAAC8IwAEABxDR//4HIqL/AQA=',
+  };
+  const rows = Array.from({length:38}, (_, i) => {
+    const id = 'sample-' + i;
+    function asset(ext) {
+      const file = 'media/' + id + '.' + ext;
+      writeFileSync(join(picker, file), Buffer.from(images[ext], 'base64'));
+      return {file};
+    }
+    return {id, title:'Sample ' + i, category:'Happy', tags:[], collection:'samples',
+      ...asset('png'), animation:i < 2 ? undefined : asset(i % 2 ? 'webp' : 'gif')};
+  });
+  writeFileSync(join(picker, 'catalog.js'), 'window.REACTIONS = ' + JSON.stringify(rows) + ';');
+  return root;
+}
+
+const synthetic = process.argv[2] === '--synthetic';
+const root = synthetic ? syntheticPack() :
+  process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL('../work/iphone-check', import.meta.url));
 const folder = join(root, 'picker');
 const script = JSON.parse(readFileSync(join(root, 'Reactions.scriptable'), 'utf8')).script;
 assert.equal(script, readFileSync(new URL('../iphone/Reactions.js', import.meta.url), 'utf8'), 'Rebuild the pack after editing');
+assert.equal(readFileSync(join(folder, 'picker.js'), 'utf8'),
+  readFileSync(new URL('../iphone/picker.js', import.meta.url), 'utf8'), 'Rebuild the pack after editing');
 const browser = await webkit.launch();
 const errors = [];
-const copies = [], shares = [], alerts = [];
-let stored, incoming, stars, loginRedirect;
+const copies = [], shares = [], alerts = [], drafts = [];
+let stored, incoming, stars, loginRedirect, missing;
 let step = 0;
 
 // These file operations leave the installed pack and all personal data alone.
@@ -23,7 +59,7 @@ const files = {
   joinPath: join,
   bookmarkExists: name => name === 'Reactions',
   bookmarkedPath: () => folder,
-  fileExists: path => path.endsWith('reactions-v1.json') ? !!stored : existsSync(path),
+  fileExists: path => path.endsWith('reactions-v1.json') ? !!stored : path !== missing && existsSync(path),
   fileSize: () => incoming.length / 1024,
   readString: path => path === 'incoming.json' ? incoming : stored,
   writeString: (path, value) => { assert.ok(path.endsWith('reactions-v1.json')); stored = value; },
@@ -90,6 +126,10 @@ async function run() {
     DocumentPicker: { open: async () => ['incoming.json'] },
     Pasteboard: { copyImage: image => copies.push(image) },
     ShareSheet: { present: async ([file]) => shares.push(file) },
+    Message: class {
+      addFileAttachment(file) { this.file = file; }
+      async send() { drafts.push({file:this.file, recipients:this.recipients}); }
+    },
     Script: { complete() {} },
   };
   // Surface mock and assertion failures even if caught by the app's error handler.
@@ -205,26 +245,50 @@ try {
   }, async page => {
     assert.equal(await page.locator('.tile .mark').count(), 0);
     assert.deepEqual(JSON.parse(stored).favorites, []);
-    const byStill = await page.evaluate(() => Object.fromEntries(window.REACTIONS
-      .filter(row => row.animation).map(row => [row.file, row.animation.file])));
-    const total = Object.keys(byStill).length;
+    const files = await page.evaluate(() => window.REACTIONS
+      .filter(row => row.animation).map(row => row.animation.file));
+    const total = files.length;
     if (!total) return assert.equal(await page.isVisible('#motion'), false);
     await page.tap('#motion');
     assert.equal(await page.innerText('#count'), total.toLocaleString('en-US') + (total === 1 ? ' reaction' : ' reactions'));
+    const tiles = page.locator('.tile'), images = tiles.locator('img');
+    const count = Math.min(total, 36);
+    assert.equal(await images.count(), count);
+    if (synthetic) {
+      await page.waitForFunction(() => document.querySelector('.tile img').naturalWidth > 0);
+      assert.equal(await images.last().getAttribute('src'), null, 'Fetched an offscreen animation');
+      for (const ext of ['gif', 'webp']) {
+        const img = page.locator('.tile img[src$=".' + ext + '"]').first();
+        const first = await img.screenshot();
+        let moving = false;
+        for (let i = 0; i < 10 && !moving; i++) {
+          await page.waitForTimeout(60);
+          moving = !first.equals(await img.screenshot());
+        }
+        assert.ok(moving, ext + ' did not advance frames in the grid');
+      }
+      await tiles.last().scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => document.querySelector('.tile:last-child img').naturalWidth > 0);
+      assert.equal(await images.first().getAttribute('src'), null, 'Kept a scrolled-away animation active');
+    }
     // Blank searches interleave collections and put recent picks first.
-    const animations = (await page.locator('.tile img').evaluateAll(imgs => imgs.map(img => img.getAttribute('src'))))
-      .map(file => byStill[file]);
-    assert.equal(animations.length, Math.min(total, 36));
-    for (let i = 0; i < animations.length; i++) {
-      await page.locator('.tile').nth(i).tap();
+    for (let i = 0; i < count; i++) {
+      await tiles.nth(i).scrollIntoViewIfNeeded();
+      await page.waitForFunction(i => document.querySelectorAll('.tile img')[i].naturalWidth > 0, i);
+      const file = await images.nth(i).getAttribute('src');
+      assert.ok(files.includes(file), 'Gallery tile did not use an original animation');
+      if (i === 0) animation = file;
+      await tiles.nth(i).tap();
       await page.waitForFunction(() => document.querySelector('#preview').naturalWidth > 0);
-      assert.equal(await page.getAttribute('#preview', 'src'), animations[i]);
+      assert.equal(await page.getAttribute('#preview', 'src'), file);
       await page.tap('#close');
     }
-    animation = animations[0];
     const share = animation.endsWith('.gif') ? 'Share GIF' : 'Share WebP';
     await page.locator('.tile').first().tap();
-    await page.getByText('Copy still PNG').tap();
+    assert.equal(await page.locator('#actions button').first().innerText(), share);
+    assert.match(await page.innerText('#description'), /touch and hold/i);
+    assert.equal(copies.length, 1, 'Opening an animation copied a still');
+    await page.getByText('Copy Still PNG').tap();
     await page.getByText(/Copied PNG/).waitFor();
     assert.equal(copies.at(-1), join(folder, animation.replace(/\.[^.]+$/, '.png')));
     await page.locator('.tile').first().tap();
@@ -235,10 +299,30 @@ try {
     await page.getByText(share).tap();
   });
   await run();
+  if (synthetic) {
+    actions.push(async page => {
+      await page.tap('#motion');
+      await page.locator('.tile:has(img[src$=".gif"])').first().tap();
+      await page.getByText('Compose in Messages').tap();
+      assert.match(await page.innerText('#description'), /open Messages with the GIF attached/);
+    }, async page => {
+      await page.tap('#motion');
+      await page.locator('.tile:has(img[src$=".webp"])').first().tap();
+      assert.equal(await page.getByText('Compose in Messages').count(), 0);
+      missing = join(folder, await page.getAttribute('#preview', 'src'));
+      await page.getByText('Share WebP').tap();
+    });
+    await run();
+    await run();
+    assert.equal(alerts.at(-1), 'Animation missing');
+    assert.deepEqual(drafts, [{file:join(folder, animation), recipients:undefined}]);
+    assert.equal(copies.length, 2, 'A native handoff silently copied a PNG');
+  }
   assert.equal(step, actions.length);
   assert.deepEqual(shares, animation ? [join(folder, animation)] : []);
   assert.deepEqual(errors, []);
   console.log('WebKit offline pack passed for', count, 'reactions. Simulated Scriptable copy, sync, import and share boundaries.');
 } finally {
   await browser.close();
+  if (synthetic) rmSync(root, {recursive:true, force:true});
 }

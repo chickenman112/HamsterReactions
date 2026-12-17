@@ -49,7 +49,9 @@ Each pack works on its own. Open the downloaded HTML to browse just that pack or
 
 ### Add your own reactions
 
-Open **+ My library**, name a collection, and select PNG, JPEG, GIF, or WebP files. Your images stay in this browser on this device. Keep the original files in case you clear site data. For animated images, copy a still PNG or download the animation from the preview.
+Open **+ My library**, name a collection, and select PNG, JPEG, GIF, or WebP files. Your images stay in this browser on this device. Keep the original files in case you clear site data.
+
+GIFs and animated WebPs play in the grid. Drag one into Discord, or open **…** to share the original file with Messages, download it, or choose **Copy Still PNG**. [Animated copy and paste](docs/guide.md#send-an-animation) depends on your browser and the receiving app.
 
 For a whole folder, a sticker ZIP, or exported Discord emotes, use the [local importer](docs/import.md). It builds a searchable collection from filenames and optional tags. Personal collections stay out of the public gallery and both public downloads.
 

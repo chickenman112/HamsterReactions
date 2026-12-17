@@ -117,12 +117,26 @@ async function main() {
     const next = await pick(folder, state, saved);
     saved = false;
     if (!next) return;
-    if (next.action === 'share') {
-      if (!/^media\/[a-z0-9-]{1,100}\.(gif|webp)$/.test(next.file)) throw Error('Invalid animation');
+    if (next.action === 'share' || next.action === 'message') {
+      if (typeof next.file !== 'string' || !/^media\/[a-z0-9-]{1,100}\.(gif|webp)$/.test(next.file)) {
+        throw Error('Invalid animation');
+      }
       const path = files.joinPath(folder, next.file);
-      if (!files.fileExists(path)) return notice('Animation missing', 'Choose Copy still PNG or restore the offline pack.');
-      // Pass the original file to the iOS share sheet without decoding a single frame.
-      await ShareSheet.present([path]);
+      if (!files.fileExists(path)) return notice('Animation missing', 'Restore the offline pack to share the original animation.');
+      // Pass the original file, never a decoded frame. Message.send() opens
+      // the iOS composer with no recipients and requires user confirmation.
+      if (next.action === 'message') {
+        try {
+          const message = new Message();
+          message.addFileAttachment(path);
+          await message.send();
+        } catch {
+          await notice('Message unavailable', 'Try Share GIF or attach the original file from Files.');
+        }
+      } else {
+        try { await ShareSheet.present([path]); }
+        catch { await notice('Sharing unavailable', 'Attach the original animation from the picker’s media folder in Files.'); }
+      }
       return;
     }
     if (next.action !== 'refresh' && next.action !== 'import') return;

@@ -14,7 +14,7 @@ from functools import cache
 from pathlib import Path
 from unittest.mock import patch
 from urllib.error import HTTPError
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 import gallery
 from .test_public_packs import make_packs
@@ -30,7 +30,7 @@ def public_examples():
 
 def make_gallery(root):
     """Two public examples plus a fictional animated emote."""
-    for filename in ("gallery.py", "public_packs.py", "index.html", gallery.STYLE, *gallery.SCRIPTS):
+    for filename in ("gallery.py", "windows_clipboard.py", "public_packs.py", "index.html", gallery.STYLE, *gallery.SCRIPTS):
         destination = root / filename
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(gallery.ROOT / filename, destination)
@@ -237,6 +237,43 @@ class PrivateGalleryTests(unittest.TestCase):
         self.assertIn("window.REACTION_VISUALS =", html)
         self.cli("--collection", "goobers", "--portable", "goobers.html")
         self.assertIn("window.REACTION_VISUALS = {};", (self.root / "goobers.html").read_text(encoding="utf-8"))
+
+    def test_launcher_copy_requires_own_origin_key_and_approved_animation(self):
+        public, files = gallery.read_catalog()
+        private, extra = gallery.read_private(public)
+        copied = []
+        handler = gallery.gallery_handler(files | extra, private, public, native_copy=copied.append)
+        with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            base = f"http://127.0.0.1:{server.server_port}"
+            try:
+                with urlopen(base + "/catalog.js") as response:
+                    self.assertEqual(response.headers["Cache-Control"], "no-store")
+                    key = response.read().decode().split('window.REACTION_CLIPBOARD = "')[1].split('"')[0]
+                headers = {"Origin": base, "X-Reaction-Clipboard": key, "X-Reaction-ID": self.chicken["id"]}
+
+                def post(**overrides):
+                    return urlopen(Request(base + "/copy-animation", headers=headers | overrides, method="POST"))
+
+                for change, code in [({"Origin": "https://elsewhere.test"}, 403),
+                                     ({"X-Reaction-Clipboard": ""}, 403),
+                                     ({"X-Reaction-ID": public[0]["id"]}, 404),
+                                     ({"X-Reaction-ID": self.chicken["animation"]["file"]}, 404)]:
+                    with self.assertRaises(HTTPError) as error:
+                        post(**change)
+                    self.assertEqual(error.exception.code, code)
+                self.assertEqual(copied, [])
+                with post() as response:
+                    self.assertEqual(response.status, 204)
+                expected = self.root / self.chicken["animation"]["file"]
+                self.assertEqual(copied, [expected])
+                expected.write_bytes(b"not a GIF")
+                with self.assertRaises(HTTPError) as error:
+                    post()
+                self.assertEqual(error.exception.code, 503)
+                self.assertEqual(copied, [expected])
+            finally:
+                server.shutdown()
 
     def test_local_picker_includes_only_selected_media(self):
         public, files = gallery.read_catalog()

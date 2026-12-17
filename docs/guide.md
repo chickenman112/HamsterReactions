@@ -10,11 +10,34 @@ You can also open **index.html** directly to browse or download. Browsers can re
 - Exact titles come first, followed by your exact aliases, tags and partial matches. Try `ok` in **All together**. When two results match equally well, the one you copy, download or drag more often comes first the next time the grid refreshes.
 - Open **… → Personal aliases** to give a reaction a phrase like `me after finals`. Press **Enter** or **Add**. Click its **×** to remove it. Aliases and use counts stay in this browser for the current gallery address. Use **My library → Save for iPhone** to export aliases for the default collections and enabled public packs.
 - **Similar reactions** shows up to six choices across collections, based on appearance and mood. Select one to preview it and use **Back to original** to return. If the gallery has animations, **Any motion** lets you narrow the grid and suggestions to **Still** or **Animated**.
-- Click an image to copy it as a PNG. Paste into chat with **Ctrl+V**. You can also drag the image or press **Enter** in search to copy the first result.
+- Click an image to copy it. Press **Enter** in search to copy the first result. Stills copy as PNGs. Animated tiles request the original GIF or WebP.
 - Use **…** for a larger view, clickable tags, the source or supplied-image credit and a download. Toggle **Dark preview** to inspect an edge before copying.
 - Switch between **Transparent** and **Original** from the gallery or the preview. The choice follows you through search, copy, drag and download. A star saves the reaction for both versions. Favorites and display preferences stay in this browser on this device, scoped to the local file or server address.
 
 **Examples** shows the 228 selections from the two reference sheets. Search `sheet one` for the first 32 drawings or `sheet two` for the next 196. You can add other terms, such as `sheet one cat` or `sheet two sad`. Try `crying thumbs up`, `sparkly eyes`, `heart hands`, `smug cat` and `middle finger`. Each reaction has one primary category and multiple overlapping tags.
+
+## Send an animation
+
+GIFs and animated WebPs play when they scroll into view. The gallery pauses offscreen tiles and hidden tabs, cancels unused requests and reuses the same file for the grid, preview and transfers. It keeps a small in-memory cache for scrolling back. The gallery never uploads a file to create a shareable link.
+
+| Destination | How to keep it moving |
+| --- | --- |
+| [Discord](https://support.discord.com/hc/en-us/articles/211866427-How-do-I-upload-images-and-GIFs) | Drag the playing image from the grid or preview into chat. If a file doesn’t appear, choose **Download GIF** and attach the saved file. |
+| Windows launcher | For an animation installed on disk, click the tile or **Copy GIF** and press **Ctrl+V** in an app that accepts files. Keep the original in place until you paste. Browser imports use the browser clipboard instead. |
+| iPhone and [Messages](https://support.apple.com/en-us/118278) | Open **… → Share GIF → Messages** when file sharing is available. You can also touch and hold the image and try **Copy**. If the paste is blank or still, attach the downloaded GIF from Files. The [offline picker](../iphone/Setup.txt) also offers **Compose in Messages** for GIFs. You choose the recipient and send. |
+| Rich-text editors and other apps | **Copy GIF** tries the native type when supported. A “copied as rich text” message means the GIF is embedded in HTML. A plain chat field may ignore it. Use Share or attach the download if the preview doesn’t move. |
+
+**Copy Still PNG** intentionally copies one frame. It’s a separate action. A failed animation copy shows other options without writing a PNG. Browser and app menus such as **Copy image** can flatten a GIF. Check the attachment before sending.
+
+### Clipboard checks and limits
+
+Tests used a generated two-frame GIF and a separate paste target, with no messages sent. In an isolated Windows clipboard, the launcher’s [file drop format](https://learn.microsoft.com/en-us/windows/win32/shell/clipboard#cf_hdrop) pasted into Chromium 156 as one byte-identical GIF file. The launcher also supplies the encoded bytes and requests exclusion from Windows clipboard history and cloud sync. File-aware apps can see the original local path. The launcher accepts only known animation IDs from its own page.
+
+Chromium 156 and 159 preserved the GIF in rich HTML and a [web custom format](https://developer.chrome.com/blog/web-custom-formats-for-the-async-clipboard-api). Ordinary paste exposed HTML and zero files. Chromium 159 rejected a direct `image/gif` write. A Chromium drag started with a byte-identical GIF file. The browser drop target received only the inline GIF in HTML. A file-only destination may need the downloaded file.
+
+The Windows WebKit 27.2 test port rejected clipboard writes, including the PNG control. That result does not establish Safari behavior on an iPhone. WebKit phone emulation checks playback and file handoff. Physical iPhone, Discord and iMessage delivery remain manual checks. [Scriptable’s Messages composer](https://scriptable.app/docs/reference/message/) requires confirmation before sending.
+
+To repeat the browser diagnostic, run `node tests/test_gif_clipboard.mjs --disposable-clipboard` in a disposable desktop session. It overwrites the session clipboard. The regular suite uses simulated destinations and an isolated Windows clipboard for the native test.
 
 ## Optional public packs
 
@@ -108,4 +131,4 @@ The phone check runs the extracted picker in WebKit with simulated Scriptable an
 
 The local launcher can also read a reviewed Discord catalog from `private/discord/`. The `--include-private` flag is separate from `--include-packs`. Use it only for local checks, private JSON handoffs, private similarity data or the private iPhone build. Keep all personal files out of the repository and public downloads.
 
-If you maintain an adjacent ChickenNotion checkout, run `node scripts/sync-reaction-search.mjs` there after changing the shared search module. Use `--check` to compare it or `npm run update:reactions` to refresh the notebook’s media. These steps are optional for the standalone gallery.
+If you maintain an adjacent ChickenNotion checkout, run `node scripts/sync-reaction-search.mjs` there after changing `reaction-search.js`, `web/animations.js` or `web/animation-files.js`. Use `--check` to compare the shared modules. Use `npm run update:reactions` to refresh the notebook’s media. These steps are optional for the standalone gallery.

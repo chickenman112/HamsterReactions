@@ -34,11 +34,18 @@ Back Tap opens the picker in Scriptable. Search for crying thumbs up or ok,
 or leave search blank to see favorites and recent picks first. Tap a picture,
 switch back to the chat and paste. Nothing is sent automatically.
 
-If your pack has animations, choose GIFs or Animated and tap a result.
-Copy still PNG copies one frame. To keep motion, choose Share GIF or
-Share WebP and tap Done in Scriptable to open the iOS share sheet. Choose
-an app or Save to Files. If an app flattens the animation, try attaching
-the saved file. Each receiving app handles images differently.
+Animations play as they scroll into view. Choose GIFs or Animated to see
+only moving reactions. Tap one to preview and choose how to use it.
+
+- Choose Share GIF or Share WebP, then tap Done in Scriptable. In the iOS
+  share sheet, choose Discord, Messages, another app, Copy (if offered)
+  or Save to Files. The picker passes the original file to iOS.
+- For a GIF, choose Compose in Messages and tap Done to open a draft with
+  the GIF attached. Choose the recipient and review it before sending.
+- For a quick paste, touch and hold the animation and try Copy if offered.
+  Scriptable does not expose a raw GIF clipboard write. Check the preview
+  in your chat. If it pastes as a still, attach the saved file instead.
+- Copy Still PNG copies one frame on purpose.
 
 Bring your gallery preferences to iPhone
 

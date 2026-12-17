@@ -2,7 +2,8 @@
   "name": "hamster-reactions",
   "private": true,
   "scripts": {
-    "test": "node tests/test_browser_packs.mjs && npm run test:gallery && npm run test:public && npm run test:offline",
+    "test": "node tests/test_browser_packs.mjs && npm run test:gallery && npm run test:public && npm run test:offline && npm run test:animations",
+    "test:animations": "node tests/test_visible_playback.mjs && node tests/test_iphone.mjs --synthetic",
     "test:offline": "node tests/test_offline_packs.mjs",
     "test:public": "node tests/test_public_gallery.mjs",
     "test:gallery": "node tests/test_gallery_browser.mjs",

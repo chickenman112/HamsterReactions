@@ -10,9 +10,11 @@ import io
 import json
 import mimetypes
 import re
+import secrets
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 import threading
 import webbrowser
@@ -28,7 +30,8 @@ BOOKMARK = ROOT / "outputs" / "Reaction-Gallery.html"
 VISUALS = "visual-matches.js"
 SEARCH = "reaction-search.js"
 STYLE = "web/gallery.css"
-SCRIPTS = (SEARCH, "web/browser-packs.js", "web/public-packs.js", "web/profile.js", "web/gallery.js")
+SCRIPTS = (SEARCH, "web/browser-packs.js", "web/public-packs.js", "web/profile.js",
+           "web/animations.js", "web/animation-files.js", "web/gallery.js")
 WEB_FILES = ("index.html", STYLE, "catalog.js", VISUALS, "packs/index.js", *SCRIPTS)
 PUBLIC = ("goobers", "hamsters")
 PUBLIC_FIELDS = {
@@ -521,13 +524,17 @@ fi
     print("Enabled local gallery refresh after Git updates.")
 
 
-def gallery_handler(files, private, public=(), downloads=None):
+def gallery_handler(files, private, public=(), downloads=None, *, native_copy=None):
     allowed = files | {"tags.csv", *WEB_FILES}
     # Do not write private rows into catalog.js or embed them in index.html.
     extra = {}
+    animations = {row["id"]: row["animation"]["file"] for row in private if "animation" in row}
+    copy_key = secrets.token_hex(24) if native_copy and animations else None
     if private:
         extra["catalog.js"] = ("\nwindow.REACTIONS = window.REACTIONS.concat(" +
                                json.dumps(private, separators=(",", ":")) + ");\n").encode("utf-8")
+        if copy_key:
+            extra["catalog.js"] += f'window.REACTION_CLIPBOARD = "{copy_key}";\n'.encode("ascii")
         neighbors = visual_matches([*public, *private],
                                    include_private=any(row["collection"] == "chickens" for row in private))
         ids = {row["id"] for row in private}
@@ -538,9 +545,36 @@ def gallery_handler(files, private, public=(), downloads=None):
                               json.dumps(changes, separators=(",", ":")) + ");\n").encode("utf-8")
 
     class Handler(http.server.BaseHTTPRequestHandler):
+        def local_host(self):
+            return self.headers.get("Host") in (f"127.0.0.1:{self.server.server_port}",
+                                                f"localhost:{self.server.server_port}")
+
+        def do_POST(self):
+            # Only the launcher page can request an existing catalog file by ID.
+            # No user-supplied bytes, filenames or URLs enter the native clipboard.
+            if not copy_key or self.path != "/copy-animation":
+                self.send_error(404)
+                return
+            if (not self.local_host() or self.headers.get("Origin") != "http://" + self.headers["Host"]
+                    or self.headers.get("X-Reaction-Clipboard") != copy_key):
+                self.send_error(403)
+                return
+            name = animations.get(self.headers.get("X-Reaction-ID"))
+            if name not in allowed:
+                self.send_error(404)
+                return
+            try:
+                check_local_media(name)
+                native_copy(ROOT / name)
+            except (ValueError, OSError):
+                self.send_error(503)
+                return
+            self.send_response(204)
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+
         def do_GET(self):
-            if self.headers.get("Host") not in (f"127.0.0.1:{self.server.server_port}",
-                                                f"localhost:{self.server.server_port}"):
+            if not self.local_host():
                 self.send_error(403)
                 return
             name = urlsplit(self.path).path.removeprefix("/") or "index.html"
@@ -568,6 +602,7 @@ def gallery_handler(files, private, public=(), downloads=None):
             self.send_header("Content-Type", mime or "application/octet-stream")
             self.send_header("Content-Length", str(path.stat().st_size + len(suffix)))
             self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+            self.send_header("X-Frame-Options", "DENY")
             cache = "private, max-age=3600" if name.endswith(".png") else "no-cache"
             self.send_header("Cache-Control", "no-store" if private_asset else cache)
             self.end_headers()
@@ -591,7 +626,12 @@ def serve(rows, files):
                  for slug in official}
     private, media = read_private(rows)
     packs, pack_media = read_packs(rows + private + [r for group in official.values() for r in group])
-    Handler = gallery_handler(files | media | pack_media | public_media, private + packs, rows, downloads)
+    native_copy = None
+    if sys.platform == "win32" and any("animation" in row for row in private + packs):
+        from windows_clipboard import copy_animation
+        native_copy = copy_animation
+    Handler = gallery_handler(files | media | pack_media | public_media, private + packs, rows,
+                              downloads, native_copy=native_copy)
     # A stable local origin keeps the same favorites across launches.
     try:
         listener = http.server.ThreadingHTTPServer(("127.0.0.1", 41827), Handler)
