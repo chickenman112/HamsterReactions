@@ -95,8 +95,11 @@ const PublicPacks = (() => {
       }
       for (const row of rows) {
         const {file, width, height} = row;
+        // Downloaded packs already carry the normalized poster, including its data URL.
+        const original = row.original || {file, width, height};
+        const single = original.file === file;
         catalog.set(row.id, {...row, collection:pack.id, collectionName:pack.name, publicPack:true,
-          scene:true, preserve:true, original:{file, width, height}, previewOnly:pack.id === preview});
+          scene:single, preserve:single, original, previewOnly:pack.id === preview});
       }
       for (const id of pack.shared) {
         const row = catalog.get(id);

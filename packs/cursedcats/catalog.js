@@ -40,13 +40,20 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "da hell",
    "gnarp gnarp",
    "gleep",
-   "tiktok"
+   "tiktok",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cursedcats/media/cursedcats-glorp.png",
   "width": 498,
   "height": 498,
   "source": "https://tenor.com/view/glorp-cat-alien-gleeble-glorp-gif-17888754198600486532",
-  "credit": "Tenor · ScaryGreenMountain · reaction image"
+  "credit": "Tenor · ScaryGreenMountain · reaction image",
+  "original": {
+   "file": "packs/cursedcats/originals/cursedcats-glorp.png",
+   "width": 498,
+   "height": 498
+  }
  },
  {
   "id": "cursedcats-gnarp-gnarp",
@@ -84,7 +91,8 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "gorp cat",
    "glorp",
    "caption",
-   "twitter"
+   "twitter",
+   "full scene"
   ],
   "file": "packs/cursedcats/media/cursedcats-gnarp-gnarp.png",
   "width": 340,
@@ -120,13 +128,20 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "what did you say",
    "uncanny",
    "instagram",
-   "tiktok"
+   "tiktok",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cursedcats/media/cursedcats-folk-valley-cat.png",
   "width": 716,
   "height": 807,
   "source": "https://meme.com/memes/folk-valley-cat",
-  "credit": "Folk Valley Cat · Meme.com · caption-free edit"
+  "credit": "Folk Valley Cat · Meme.com · caption-free edit",
+  "original": {
+   "file": "packs/cursedcats/originals/cursedcats-folk-valley-cat.png",
+   "width": 716,
+   "height": 807
+  }
  },
  {
   "id": "cursedcats-meowl",
@@ -154,13 +169,20 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "who me",
    "new soul",
    "brainrot",
-   "tiktok"
+   "tiktok",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cursedcats/media/cursedcats-meowl.png",
   "width": 498,
   "height": 412,
   "source": "https://tenor.com/view/meowl-gif-17654815998185313825",
-  "credit": "Meowl · zhumaokele · via sasiska229 on Tenor"
+  "credit": "Meowl · zhumaokele · via sasiska229 on Tenor",
+  "original": {
+   "file": "packs/cursedcats/originals/cursedcats-meowl.png",
+   "width": 498,
+   "height": 412
+  }
  },
  {
   "id": "cursedcats-car-wash-cozy",
@@ -189,7 +211,8 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "wtf",
    "what have i done",
    "terrified",
-   "help"
+   "help",
+   "full scene"
   ],
   "file": "packs/cursedcats/media/cursedcats-car-wash-cozy.png",
   "width": 430,
@@ -225,13 +248,20 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "tt",
    "instagram",
    "tiktok",
-   "🤤"
+   "🤤",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cursedcats/media/cursedcats-drooling-cat.png",
   "width": 660,
   "height": 633,
   "source": "https://en.meming.world/wiki/Drooling_Cat",
-  "credit": "Drooling Cat · Meming Wiki · original creator unknown"
+  "credit": "Drooling Cat · Meming Wiki · original creator unknown",
+  "original": {
+   "file": "packs/cursedcats/originals/cursedcats-drooling-cat.png",
+   "width": 660,
+   "height": 633
+  }
  },
  {
   "id": "cursedcats-black-cat-clapping",
@@ -258,13 +288,28 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "ai",
    "tiktok",
    "instagram",
-   "👏"
+   "👏",
+   "transparent",
+   "cutout",
+   "gif",
+   "animated"
   ],
   "file": "packs/cursedcats/media/cursedcats-black-cat-clapping.png",
   "width": 286,
   "height": 374,
   "source": "https://tenor.com/view/cat-clapping-ai-cat-clapping-meme-trend-funny-gif-15869135909339720586",
-  "credit": "@merkurianin · AI cat clap meme · d3v_c on Tenor · still frame"
+  "credit": "@merkurianin · AI cat clap meme · d3v_c on Tenor",
+  "original": {
+   "file": "packs/cursedcats/originals/cursedcats-black-cat-clapping.png",
+   "width": 286,
+   "height": 374,
+   "animation": {
+    "file": "packs/cursedcats/originals/cursedcats-black-cat-clapping.gif"
+   }
+  },
+  "animation": {
+   "file": "packs/cursedcats/media/cursedcats-black-cat-clapping.gif"
+  }
  },
  {
   "id": "cursedcats-wizard-keyboard",
@@ -291,13 +336,19 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "furious",
    "posting",
    "let me cook",
-   "hacker"
+   "hacker",
+   "full scene",
+   "gif",
+   "animated"
   ],
   "file": "packs/cursedcats/media/cursedcats-wizard-keyboard.png",
   "width": 498,
   "height": 488,
   "source": "https://tenor.com/view/chonk-the-wizard-cat-wizard-cat-wizard-cat-computer-wizard-cat-keyboard-chonk-wizard-cat-gif-4944882389803907740",
-  "credit": "Wizard Cat typing · AI meme · via cerebralbryce on Tenor"
+  "credit": "Wizard Cat typing · AI meme · via cerebralbryce on Tenor",
+  "animation": {
+   "file": "packs/cursedcats/media/cursedcats-wizard-keyboard.gif"
+  }
  },
  {
   "id": "cursedcats-cucurella-cat",
@@ -328,13 +379,20 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "deadpan",
    "haircut",
    "tiktok",
-   "instagram"
+   "instagram",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cursedcats/media/cursedcats-cucurella-cat.png",
   "width": 498,
   "height": 329,
   "source": "https://tenor.com/view/cucurella-gif-14415027768232001662",
-  "credit": "@welcometolevusch · via ajjasalvatore on Tenor"
+  "credit": "@welcometolevusch · via ajjasalvatore on Tenor",
+  "original": {
+   "file": "packs/cursedcats/originals/cursedcats-cucurella-cat.png",
+   "width": 498,
+   "height": 329
+  }
  },
  {
   "id": "cursedcats-oiia-ethel",
@@ -363,13 +421,19 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "standing",
    "stare",
    "transparent",
-   "cutout"
+   "cutout",
+   "gif",
+   "animated",
+   "oiia cat"
   ],
   "file": "packs/cursedcats/media/cursedcats-oiia-ethel.png",
   "width": 200,
   "height": 200,
   "source": "https://tenor.com/view/oiia-cat-gif-15381357178472094696",
-  "credit": "OIIA · Ethel · via etheeeel on Tenor"
+  "credit": "OIIA · Ethel · via etheeeel on Tenor",
+  "animation": {
+   "file": "packs/cursedcats/media/cursedcats-oiia-ethel.gif"
+  }
  },
  {
   "id": "cursedcats-drooling-crowd",
@@ -403,7 +467,8 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "fried",
    "instagram",
    "tiktok",
-   "🤤"
+   "🤤",
+   "full scene"
   ],
   "file": "packs/cursedcats/media/cursedcats-drooling-crowd.png",
   "width": 360,
@@ -451,13 +516,28 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "recording",
    "interesting",
    "space",
-   "✍️"
+   "✍️",
+   "transparent",
+   "cutout",
+   "gif",
+   "animated"
   ],
   "file": "packs/cursedcats/media/cursedcats-glorp-noted.png",
   "width": 288,
   "height": 288,
   "source": "https://tenor.com/view/glorp-alien-cat-noted-noting-this-down-glorp-noting-this-down-gif-9671578544383486034",
-  "credit": "Tenor · FNAFB · still frame 11"
+  "credit": "Tenor · FNAFB",
+  "original": {
+   "file": "packs/cursedcats/originals/cursedcats-glorp-noted.png",
+   "width": 288,
+   "height": 288,
+   "animation": {
+    "file": "packs/cursedcats/originals/cursedcats-glorp-noted.gif"
+   }
+  },
+  "animation": {
+   "file": "packs/cursedcats/media/cursedcats-glorp-noted.gif"
+  }
  },
  {
   "id": "cursedcats-folk-valley-wave",
@@ -486,13 +566,20 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "wave",
    "grin",
    "hey",
-   "smile"
+   "smile",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cursedcats/media/cursedcats-folk-valley-wave.png",
   "width": 498,
   "height": 490,
   "source": "https://tenor.com/view/folk-folk-valley-gif-1593090544804792981",
-  "credit": "Folk Valley Cat · via shmerg123 on Tenor"
+  "credit": "Folk Valley Cat · via shmerg123 on Tenor",
+  "original": {
+   "file": "packs/cursedcats/originals/cursedcats-folk-valley-wave.png",
+   "width": 498,
+   "height": 490
+  }
  },
  {
   "id": "cursedcats-gnervous-gnulp",
@@ -530,13 +617,19 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "sweating",
    "guilty",
    "caption",
-   "uneasy"
+   "uneasy",
+   "full scene",
+   "gif",
+   "animated"
   ],
   "file": "packs/cursedcats/media/cursedcats-gnervous-gnulp.png",
   "width": 498,
   "height": 452,
   "source": "https://tenor.com/view/nervous-cat-gnarp-gnulp-gif-9455338940083246873",
-  "credit": "Tenor · voidashe · still frame 9"
+  "credit": "Tenor · voidashe",
+  "animation": {
+   "file": "packs/cursedcats/media/cursedcats-gnervous-gnulp.gif"
+  }
  },
  {
   "id": "cursedcats-corn-dog-cat",
@@ -564,13 +657,19 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "food cat",
    "brainrot",
    "hybrid",
-   "tiktok"
+   "tiktok",
+   "full scene",
+   "gif",
+   "animated"
   ],
   "file": "packs/cursedcats/media/cursedcats-corn-dog-cat.png",
   "width": 249,
   "height": 374,
   "source": "https://tenor.com/view/corn-dog-corn-dog-cat-eviscerate-destruction-combust-gif-17212585754895505572",
-  "credit": "Corn Dog Cat · Honey / Nunu · via reteventy on Tenor"
+  "credit": "Corn Dog Cat · Honey / Nunu · via reteventy on Tenor",
+  "animation": {
+   "file": "packs/cursedcats/media/cursedcats-corn-dog-cat.gif"
+  }
  },
  {
   "id": "cursedcats-alien-sphynx",
@@ -602,13 +701,28 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "black eyes",
    "big ears",
    "james cat",
-   "stunned"
+   "stunned",
+   "transparent",
+   "cutout",
+   "gif",
+   "animated"
   ],
   "file": "packs/cursedcats/media/cursedcats-alien-sphynx.png",
   "width": 374,
   "height": 498,
   "source": "https://tenor.com/view/alien-alien-cat-cat-silly-goofy-gif-11616261073142651457",
-  "credit": "Tenor · transconstance · still frame 6"
+  "credit": "Tenor · transconstance",
+  "original": {
+   "file": "packs/cursedcats/originals/cursedcats-alien-sphynx.png",
+   "width": 374,
+   "height": 498,
+   "animation": {
+    "file": "packs/cursedcats/originals/cursedcats-alien-sphynx.gif"
+   }
+  },
+  "animation": {
+   "file": "packs/cursedcats/media/cursedcats-alien-sphynx.gif"
+  }
  },
  {
   "id": "cursedcats-drooling-gamer",
@@ -635,7 +749,8 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "discord",
    "no thoughts",
    "screen time",
-   "zoned out"
+   "zoned out",
+   "full scene"
   ],
   "file": "packs/cursedcats/media/cursedcats-drooling-gamer.png",
   "width": 498,
@@ -683,13 +798,18 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "sassy",
    "tiktok",
    "transparent",
-   "cutout"
+   "cutout",
+   "gif",
+   "animated"
   ],
   "file": "packs/cursedcats/media/cursedcats-glorp-wiggle.png",
   "width": 128,
   "height": 128,
   "source": "https://tenor.com/view/green-alien-cat-green-alien-cat-meme-meme-wiggle-gif-37815950820951544",
-  "credit": "Tenor · Operic · still frame 1"
+  "credit": "Tenor · Operic",
+  "animation": {
+   "file": "packs/cursedcats/media/cursedcats-glorp-wiggle.gif"
+  }
  },
  {
   "id": "cursedcats-clutterfunk-cat",
@@ -716,13 +836,20 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "angry",
    "hair",
    "brainrot",
-   "tiktok"
+   "tiktok",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cursedcats/media/cursedcats-clutterfunk-cat.png",
   "width": 343,
   "height": 498,
   "source": "https://tenor.com/view/clutterfunk-cat-cat-clutterfunk-peak-hair-cat-gif-4888165295227006095",
-  "credit": "Clutterfunk Cat · via clutterfunk on Tenor"
+  "credit": "Clutterfunk Cat · via clutterfunk on Tenor",
+  "original": {
+   "file": "packs/cursedcats/originals/cursedcats-clutterfunk-cat.png",
+   "width": 343,
+   "height": 498
+  }
  },
  {
   "id": "cursedcats-alien-doorbell",
@@ -760,13 +887,20 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "what are you doing",
    "wide eyes",
    "staring",
-   "outside"
+   "outside",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cursedcats/media/cursedcats-alien-doorbell.png",
   "width": 418,
   "height": 498,
   "source": "https://tenor.com/view/alien-cat-gif-17064283456307016227",
-  "credit": "Tenor · randommms · reaction image"
+  "credit": "Tenor · randommms · reaction image",
+  "original": {
+   "file": "packs/cursedcats/originals/cursedcats-alien-doorbell.png",
+   "width": 418,
+   "height": 498
+  }
  },
  {
   "id": "cursedcats-drooling-sleepover",
@@ -794,13 +928,20 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "after midnight",
    "both of us",
    "goodnight",
-   "matching"
+   "matching",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cursedcats/media/cursedcats-drooling-sleepover.png",
   "width": 498,
   "height": 440,
   "source": "https://tenor.com/view/cats-cat-drooling-sleepy-hats-gif-15316394911640380285",
-  "credit": "Drooling Cats · via cooka_cat on Tenor"
+  "credit": "Drooling Cats · via cooka_cat on Tenor",
+  "original": {
+   "file": "packs/cursedcats/originals/cursedcats-drooling-sleepover.png",
+   "width": 498,
+   "height": 440
+  }
  },
  {
   "id": "cursedcats-absolute-gnarp",
@@ -838,7 +979,8 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "bravo",
    "art",
    "approval",
-   "caption"
+   "caption",
+   "full scene"
   ],
   "file": "packs/cursedcats/media/cursedcats-absolute-gnarp.png",
   "width": 498,
@@ -871,13 +1013,20 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "regret",
    "disappointed",
    "done dirty",
-   "devastated"
+   "devastated",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cursedcats/media/cursedcats-folk-valley-barber.png",
   "width": 475,
   "height": 498,
   "source": "https://tenor.com/view/folk-cat-folk-folk-valley-folklore-gif-6035434797793959385",
-  "credit": "Folk Valley Cat · via gonsela on Tenor"
+  "credit": "Folk Valley Cat · via gonsela on Tenor",
+  "original": {
+   "file": "packs/cursedcats/originals/cursedcats-folk-valley-barber.png",
+   "width": 475,
+   "height": 498
+  }
  },
  {
   "id": "cursedcats-alien-tuxedo",
@@ -917,13 +1066,19 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "puppy eyes",
    "asking nicely",
    "pleading",
-   "cute"
+   "cute",
+   "full scene",
+   "gif",
+   "animated"
   ],
   "file": "packs/cursedcats/media/cursedcats-alien-tuxedo.png",
   "width": 390,
   "height": 480,
   "source": "https://tenor.com/view/alien-aliencat-cat-gnarp-gnarp-gleeb-glorp-gif-3490876435136737497",
-  "credit": "Tenor · Porticus · still frame 1"
+  "credit": "Tenor · Porticus",
+  "animation": {
+   "file": "packs/cursedcats/media/cursedcats-alien-tuxedo.gif"
+  }
  },
  {
   "id": "cursedcats-maxwell-loaf",
@@ -951,13 +1106,20 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "spin",
    "idle",
    "transparent",
-   "cutout"
+   "cutout",
+   "gif",
+   "animated",
+   "maxwell cat",
+   "maxwell spinning"
   ],
   "file": "packs/cursedcats/media/cursedcats-maxwell-loaf.png",
   "width": 200,
   "height": 134,
   "source": "https://tenor.com/view/maxwell-cat-spinning-spin-meme-gif-27388554",
-  "credit": "Maxwell the Cat · Jess · via sussycat on Tenor"
+  "credit": "Maxwell the Cat · Jess · via sussycat on Tenor",
+  "animation": {
+   "file": "packs/cursedcats/media/cursedcats-maxwell-loaf.gif"
+  }
  },
  {
   "id": "cursedcats-gnarp-scowl",
@@ -993,13 +1155,20 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "unimpressed",
    "seriously",
    "antennae",
-   "judging"
+   "judging",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cursedcats/media/cursedcats-gnarp-scowl.png",
   "width": 159,
   "height": 153,
   "source": "https://tenor.com/view/gnarp-gnarp-gif-3314891057369154619",
-  "credit": "Tenor · Guard1211 · reaction image"
+  "credit": "Tenor · Guard1211 · reaction image",
+  "original": {
+   "file": "packs/cursedcats/originals/cursedcats-gnarp-scowl.png",
+   "width": 159,
+   "height": 153
+  }
  },
  {
   "id": "cursedcats-drooling-phone",
@@ -1025,12 +1194,19 @@ window.REACTION_PACK_ROWS["cursedcats"] = [
    "stunned",
    "screen time",
    "brainrot",
-   "reels"
+   "reels",
+   "transparent",
+   "cutout"
   ],
   "file": "packs/cursedcats/media/cursedcats-drooling-phone.png",
   "width": 498,
   "height": 444,
   "source": "https://tenor.com/view/drooling-cat-lord-i%27m-one-derpy-cat-gif-12729393128450801274",
-  "credit": "Drooling Cat · via 1leoo on Tenor"
+  "credit": "Drooling Cat · via 1leoo on Tenor",
+  "original": {
+   "file": "packs/cursedcats/originals/cursedcats-drooling-phone.png",
+   "width": 498,
+   "height": 444
+  }
  }
 ];
