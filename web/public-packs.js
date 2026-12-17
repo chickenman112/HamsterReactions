@@ -127,7 +127,6 @@ const PublicPacks = (() => {
 
     function showCards() {
       if (!info.size || $('pack-cards').childElementCount) return;
-      $('public-packs').hidden = false;
       for (const pack of info.values()) {
         if (offline && !enabled.has(pack.id)) continue;
         const card = document.createElement('div');

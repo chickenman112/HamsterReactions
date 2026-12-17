@@ -3,6 +3,10 @@
 async function startGallery() {
   const $ = selector => document.querySelector(selector);
   const query = $('#query'), dialog = $('#detail'), grid = $('#grid');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  function animate(element, frames, duration = 220, delay = 0) {
+    if (!reduceMotion.matches) element.animate(frames, {duration, delay, easing:'cubic-bezier(.2,.75,.28,1)'});
+  }
   // README examples use the fragment so a search term stays in the browser.
   const sampleQuery = () => new URLSearchParams(location.hash.split('?')[1]).get('q');
   query.value = sampleQuery() || '';
@@ -62,7 +66,7 @@ async function startGallery() {
     poster: row => imageUrl(activeAsset(row)),
   });
   const entryFor = row => entries.get(row.id);
-  let category = '', savedOnly = false, results = [], current = null, toastTimer;
+  let category = '', savedOnly = false, results = [], current = null, toastTimer, suggestions;
   const picked = new Set();
 
   // Keep menu counts and artwork independent of the current search.
@@ -104,9 +108,12 @@ async function startGallery() {
     const brand = $('.brand');
     if (brand.dataset.view === key) return;
     brand.dataset.view = key;
+    document.documentElement.dataset.collection = key;
     library.packs.banner(key);
+    flair.syncBanner();
     const title = key === 'hamsters' ? 'Hamster Reactions' : collectionNames[key];
     $('#collection-title').textContent = title;
+    if (multiple) switcher.setAttribute('aria-label', title + ' · Change collection');
     document.title = key === 'goobers' || key === 'all' ? 'Goofy Goobers & Hamster Reactions · Reaction Picker' : title + ' · Reaction Picker';
     if (key === 'goobers') {
       $('.byline').textContent = 'Supplied & community art';
@@ -126,6 +133,7 @@ async function startGallery() {
     }
     for (const link of menu.children) link.setAttribute('aria-current', String(link.hash === '#' + key));
     drawLogo($('#mascot'), key);
+    animate($('#mascot'), [{transform:'rotate(-14deg) scale(.8)'}, {transform:'rotate(7deg) scale(1.1)'}, {transform:'none'}], 390);
     if (rows.length) {
       $('link[rel="icon"]').href = $('#mascot img').src;
       const pool = groups[key];
@@ -137,7 +145,11 @@ async function startGallery() {
   function setMenu(open) {
     menu.hidden = !open;
     switcher.setAttribute('aria-expanded', String(open));
-    if (open) menu.querySelector('[aria-current="true"]').focus({preventScroll:true});
+    if (open) {
+      const selected = menu.querySelector('[aria-current="true"]');
+      selected.focus({preventScroll:true});
+      selected.scrollIntoView({block:'nearest'});
+    }
   }
   function applyCollection() {
     if (library.packs.needsReload()) {
@@ -163,23 +175,39 @@ async function startGallery() {
   }
   window.addEventListener('hashchange', applyCollection);
   if (multiple) {
+    switcher.prepend($('#collection-title'));
     switcher.hidden = false;
     for (const key of choices) {
       const link = document.createElement('a');
       link.className = 'collection';
       link.href = '#' + key;
-      const logo = document.createElement('span'), count = document.createElement('span');
-      drawLogo(logo, key);
+      const samples = document.createElement('span'), count = document.createElement('span');
+      samples.className = 'collection-art';
+      const pool = groups[key];
+      const examples = key === 'all' ? available.filter(k => !portraits[k].previewOnly).map(k => portraits[k])
+        : [portraits[key], pool[Math.floor(pool.length / 2)], pool[pool.length - 1]];
+      for (const row of [...new Set([...examples, ...pool.slice(0,3)])].slice(0,3)) {
+        const img = new Image();
+        img.alt = '';
+        img.loading = 'lazy';
+        img.src = imageUrl(row);
+        samples.append(img);
+      }
+      const name = document.createElement('span');
+      name.textContent = collectionNames[key];
+      const check = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      check.setAttribute('aria-hidden', 'true');
+      check.innerHTML = '<use href="#i-check"/>';
       count.className = 'count';
       count.textContent = groups[key].length;
-      link.append(logo, collectionNames[key], count);
+      link.append(samples, name, count, check);
       link.onclick = event => selectCollection(event, link);
       menu.append(link);
     }
     if (library.packs.info.size) {
       const browse = document.createElement('button');
       browse.className = 'collection browse-packs';
-      browse.textContent = 'Browse public packs';
+      browse.innerHTML = '<svg aria-hidden="true"><use href="#i-plus"/></svg>Browse public packs';
       browse.setAttribute('aria-haspopup', 'dialog');
       browse.onclick = () => {
         setMenu(false);
@@ -202,6 +230,34 @@ async function startGallery() {
   }
 
   const howTo = $('#how-to'), guide = $('#quick-guide');
+  const sidebar = $('.sidebar'), collapse = $('#collapse');
+  const compactKey = 'hamster-reactions.sidebar-compact.v1';
+  function setCompact(compact) {
+    sidebar.classList.toggle('compact', compact);
+    collapse.setAttribute('aria-expanded', String(!compact));
+    collapse.title = compact ? 'Expand sidebar' : 'Collapse sidebar';
+    collapse.setAttribute('aria-label', collapse.title);
+  }
+  try { setCompact(localStorage.getItem(compactKey) === 'true'); } catch { /* Session only. */ }
+  collapse.onclick = () => {
+    const compact = !sidebar.classList.contains('compact');
+    setCompact(compact);
+    animate(grid, [{transform:compact ? 'translateX(30px)' : 'translateX(-30px)', opacity:.8},
+      {transform:'none', opacity:1}], 270);
+    try { localStorage.setItem(compactKey, String(compact)); } catch { /* Session only. */ }
+  };
+  // Move the top row offscreen without resizing the document or disturbing the scroll anchor.
+  const phone = matchMedia('(max-width:740px)'), bar = $('.bar');
+  let lastScroll = 0;
+  function compactHeader() {
+    const y = Math.max(0, Math.min(scrollY, document.documentElement.scrollHeight - innerHeight));
+    if (phone.matches && y > 88 && Math.abs(y - lastScroll) < 12) return;
+    bar.classList.toggle('compact', phone.matches && y > 88 && y > lastScroll);
+    lastScroll = y;
+  }
+  window.addEventListener('scroll', compactHeader, {passive:true});
+  phone.addEventListener('change', compactHeader);
+  bar.addEventListener('focusin', () => bar.classList.remove('compact'));
   $('#guide-collections').hidden = !groups.hamsters || !groups.goobers;
   function showGuide(open) {
     guide.hidden = !open;
@@ -254,6 +310,21 @@ async function startGallery() {
         'Animation unavailable. Check your connection or reopen the gallery.';
     }
   }
+  async function prepareShare(row, asset) {
+    if (!navigator.share || !navigator.canShare || (location.protocol === 'file:' && !asset.data && !asset.url)) return;
+    const controller = new AbortController();
+    preview = {controller};
+    try {
+      const response = await fetch(imageUrl(asset), {signal:controller.signal, mode:'same-origin'});
+      if (!response.ok) return;
+      const blob = await response.blob();
+      if (controller.signal.aborted || blob.type !== 'image/png') return;
+      const file = new File([blob], filename(row, asset), {type:blob.type});
+      if (!ReactionFiles.canShare(file)) return;
+      preview.file = file;
+      $('#share').hidden = false;
+    } catch { /* The PNG still has copy and download actions. */ }
+  }
   function showAsset(row) {
     clearPreview();
     const asset = activeAsset(row);
@@ -279,7 +350,10 @@ async function startGallery() {
       $('#large').onload = event => describe(event.target.naturalWidth, event.target.naturalHeight);
     } else describe(asset.width, asset.height);
     if (row.animation && !localFile(motionAsset(row))) showAnimation(row);
-    else $('#large').src = $('#download').href = imageUrl(displayed);
+    else {
+      $('#large').src = $('#download').href = imageUrl(displayed);
+      if (!kind) prepareShare(row, asset);
+    }
     $('#download').download = filename(row, displayed);
   }
   function syncVersion() {
@@ -336,6 +410,7 @@ async function startGallery() {
     }
     if (item.node) setStar(item.node.querySelector('.star'), item);
     $('#saved-count').textContent = favorites.size;
+    if (favorites.has(item.row.id)) motionEffects.favorite(item);
     if (savedOnly && (!dialog.open || previewItems === results)) {
       const nextIndex = results.indexOf(item);
       if (dialog.open) dialog.close();
@@ -355,19 +430,22 @@ async function startGallery() {
     node.classList.toggle('scene', !!row.scene);
     const badge = node.querySelector('.scene-badge');
     badge.hidden = !row.animation && (!row.scene || !['goobers', 'hamsters'].includes(item.collection));
+    if (!badge.hidden) {
+      const kind = row.animation ? 'play' : row.preserve ? 'original' : 'scene';
+      badge.dataset.kind = kind;
+      badge.innerHTML = '<svg aria-hidden="true"><use href="#i-' + kind + '"/></svg>';
+      badge.append(row.animation ? ReactionFiles.format(row) : row.preserve ? 'Original' : 'Full scene');
+    }
     if (row.animation) {
       if (!localFile(row)) ReactionFiles.draggable(node.querySelector('img'), row, originals, used);
-      badge.textContent = ReactionFiles.format(row);
       node.querySelector('.copy-hint').lastChild.textContent = 'Copy ' + ReactionFiles.format(row);
       node.querySelector('.well').setAttribute('aria-description', 'Copy the animation. Open details to share, download or copy a still PNG.');
     } else if (row.scene && !badge.hidden) {
-      if (row.preserve) badge.textContent = 'Original';
       node.querySelector('.well').setAttribute('aria-description', 'Background kept in both modes.');
     }
     node.querySelector('.well').setAttribute('aria-label', 'Copy ' + (row.animation ? ReactionFiles.format(row) + ' of ' : '') + row.title);
     node.querySelector('.details span').textContent = row.title;
     node.querySelector('.details').setAttribute('aria-label', 'Details for ' + row.title);
-    node.querySelector('.details').title = row.title + ' · Preview, tags and download';
     setStar(node.querySelector('.star'), item);
     node.addEventListener('click', event => {
       const action = event.target.closest('button')?.dataset.act;
@@ -397,12 +475,14 @@ async function startGallery() {
   for (const name of ['', ...search.categories]) {
     const button = document.createElement('button');
     button.className = 'category';
+    button.dataset.category = name;
     button.innerHTML = '<svg aria-hidden="true"><use/></svg><span></span><span class="count"></span>';
     button.querySelector('use').setAttribute('href', '#i-' + (name ? iconName(name) : 'all'));
     button.querySelector('span').textContent = name || 'All';
     button.addEventListener('click', () => {
       category = name;
       render();
+      animate(grid, [{opacity:.65, transform:'translateY(7px)'}, {opacity:1, transform:'none'}]);
     });
     categories.set(name, button);
     list.append(button);
@@ -478,10 +558,70 @@ async function startGallery() {
     render();
   }
 
-  function render(scroll = true) {
-    const scope = multiple && savedOnly ? 'all' : collection;
+  // Offer only searches that work here. Keep the user's other filters whenever possible.
+  function showEmpty(filters, matches) {
+    const noSaved = savedOnly && !favorites.size;
+    const allCount = multiple && filters.collection !== 'all'
+      ? search.find({...filters, collection:'all'}).rows.length : 0;
+    $('#empty h2').textContent = !rows.length ? 'Collection unavailable' : noSaved ? 'No favorites yet' : 'No matches';
+    $('#empty p').textContent = !rows.length ? 'Open the gallery with its catalog and PNG folders.' :
+      noSaved ? 'Tap the star on a reaction to save it here.' :
+      allCount ? 'Found ' + allCount + (allCount === 1 ? ' match' : ' matches') + ' in other collections.' :
+      'Try a broader mood or remove a filter.';
+    $('#search-all').hidden = !allCount;
+    $('#reset').hidden = !rows.length;
+    const alternatives = $('#alternatives');
+    alternatives.replaceChildren();
+    alternatives.hidden = true;
+    if (noSaved || !rows.length) return;
+    const options = new Map();
+    const add = (name, change) => {
+      if (!name || options.has(name.toLowerCase()) || options.size >= 3) return;
+      const next = {...filters, tags:[...filters.tags], ...change};
+      const row = search.find(next).rows[0];
+      if (!row) return;
+      const button = document.createElement('button'), img = new Image();
+      img.alt = '';
+      img.src = imageUrl(activeAsset(row));
+      button.append(img, name);
+      button.onclick = () => {
+        category = next.category;
+        query.value = next.query;
+        motion.value = next.motion;
+        picked.clear();
+        for (const tag of next.tags) picked.add(tag);
+        render();
+        query.focus({preventScroll:true});
+      };
+      options.set(name.toLowerCase(), button);
+    };
+    if (category && matches.total) add('All moods', {category:''});
+    const words = filters.query.trim().split(/\s+/);
+    if (words.length > 1) {
+      for (const term of [words.slice(1).join(' '), words.slice(0,-1).join(' '), words[0]]) {
+        add(term, {query:term});
+      }
+    }
+    const broad = search.find({collection:filters.collection, ids:filters.ids});
+    for (const [name, count] of broad.counts) {
+      if (options.size >= 3) break;
+      if (count && name !== 'Examples') add(name, {query:'', category:name, tags:[], motion:'all'});
+    }
+    alternatives.hidden = !options.size;
+    alternatives.append(...options.values());
+  }
+
+  function getFilters() {
+    return {collection:multiple && savedOnly ? 'all' : collection, query:query.value,
+      tags:picked, category, motion:motion.value, ids:savedOnly ? favorites : undefined};
+  }
+
+  function render(scroll = true, editingQuery = false) {
+    if (!editingQuery) suggestions?.close();
+    categoryPreview.close();
+    const filters = getFilters(), scope = filters.collection;
+    motionEffects.before(filters);
     showBrand(scope);
-    const filters = {collection:scope, query:query.value, tags:picked, category, motion:motion.value, ids:savedOnly ? favorites : undefined};
     const matches = search.find(filters);
     results = matches.rows.map(entryFor);
     // Preserve search relevance and favorites order unless explicitly shuffled.
@@ -494,13 +634,25 @@ async function startGallery() {
       shuffle(results, true);
       shuffledView = view;
       render();
+      animate(shuffleButton.querySelector('svg'), [{transform:'rotate(0)'}, {transform:'rotate(180deg)'}], 350);
+      for (const [i, item] of results.slice(0,24).entries()) {
+        const tilt = i % 2 ? 3 : -3;
+        animate(item.node, [
+          {transform:'translateY(12px) scale(.93) rotate(' + tilt + 'deg)'},
+          {transform:'translateY(-2px) scale(1.012)'},
+          {transform:'none'},
+        ], 315, i * 9);
+      }
       tell('Shuffled ' + results.length + ' reactions');
     };
     const changedCategory = categories.get(category).getAttribute('aria-pressed') !== 'true';
     for (const [name, btn] of categories) {
       btn.setAttribute('aria-pressed', String(name === category));
       btn.hidden = name === 'Examples' && scope !== 'goobers' && scope !== 'all';
-      btn.querySelector('.count').textContent = name ? matches.counts.get(name) || 0 : matches.total;
+      const count = name ? matches.counts.get(name) || 0 : matches.total;
+      btn.querySelector('.count').textContent = count;
+      btn.classList.toggle('unavailable', count === 0 && !!name);
+      btn.title = (name || 'All') + ' · ' + count;
     }
     if (changedCategory) revealCategory();
     updateArrows();
@@ -527,15 +679,10 @@ async function startGallery() {
       if (row.animation) playback.watch(node.querySelector('img'), row);
     }
     $('#empty').hidden = results.length > 0;
-    if (!results.length) {
-      const noSaved = savedOnly && !favorites.size;
-      $('#empty h2').textContent = !rows.length ? 'Collection unavailable' : noSaved ? 'No favorites yet' : 'No matches';
-      $('#empty p').textContent = !rows.length ? 'Open the gallery with its catalog and PNG folders.' :
-        noSaved ? 'Tap the star on a reaction to save it here.' : 'Try a broader mood or remove a filter.';
-      $('#search-all').hidden = !multiple || scope === 'all' || !search.find({...filters,collection:'all'}).rows.length;
-      $('#reset').hidden = !rows.length;
-    }
+    if (!results.length) showEmpty(filters, matches);
     if (scroll) window.scrollTo(0, 0);
+    ReactionMascot.update({collection:scope, category});
+    motionEffects.after(filters);
   }
 
   let previewItems = [], originalPreview = null, refreshOnClose = false;
@@ -636,9 +783,9 @@ async function startGallery() {
     const {row} = item;
     const asset = activeAsset(row);
     if (dialog.open) $('#fallback').hidden = true;
+    let message;
     try {
       if (row.animation && !still) {
-        let message;
         if (launcherCopy(row)) {
           const headers = {'X-Reaction-Clipboard':window.REACTION_CLIPBOARD, 'X-Reaction-ID':row.id};
           if (motionAsset(row) === row.original) headers['X-Reaction-Version'] = 'original';
@@ -646,21 +793,18 @@ async function startGallery() {
           if (response.status !== 204) throw Error('File copy unavailable');
           message = 'Copied ' + ReactionFiles.format(row) + ' file';
         } else message = await ReactionFiles.copy(row, originals);
-        used(row.id);
-        tell(message);
-        return;
+      } else {
+        // Enqueue the write within the click gesture, while the PNG is loading.
+        if (!navigator.clipboard?.write || !window.ClipboardItem ||
+            (location.protocol === 'file:' && !asset.data && !asset.url)) throw new Error('Clipboard unavailable');
+        const blob = fetch(imageUrl(asset)).then(response => {
+          if (!response.ok || response.headers.get('content-type')?.split(';')[0] !== 'image/png') throw new Error('PNG unavailable');
+          return response.blob();
+        });
+        blob.catch(() => {});
+        await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+        message = still ? 'Copied Still PNG' : 'Copied “' + row.title + '”';
       }
-      // Enqueue the write within the click gesture, while the PNG is loading.
-      if (!navigator.clipboard?.write || !window.ClipboardItem ||
-          (location.protocol === 'file:' && !asset.data && !asset.url)) throw new Error('Clipboard unavailable');
-      const blob = fetch(imageUrl(asset)).then(response => {
-        if (!response.ok || response.headers.get('content-type')?.split(';')[0] !== 'image/png') throw new Error('PNG unavailable');
-        return response.blob();
-      });
-      blob.catch(() => {});
-      await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
-      used(row.id);
-      tell(still ? 'Copied Still PNG' : 'Copied “' + row.title + '”');
     } catch {
       if (!dialog.open && results.includes(item)) inspect(item, true);
       if (dialog.open && current === item) {
@@ -669,7 +813,11 @@ async function startGallery() {
           'Clipboard unavailable. Download the PNG or use your browser’s “Copy image” on the preview.';
         $('#fallback').hidden = false;
       }
+      return;
     }
+    used(row.id);
+    tell(message);
+    ReactionCelebration.fire();
   }
 
   $('#saved').onclick = () => {
@@ -687,12 +835,18 @@ async function startGallery() {
     $('#background').setAttribute('aria-pressed', String(dark));
   };
   motion.onchange = () => render();
-  $('#search-all').onclick = () => { location.hash = 'all'; };
+  $('#search-all').onclick = () => {
+    // Leaving an uninstalled pack reloads the gallery. Carry the filters across that one navigation.
+    if (rows.some(row => row.previewOnly)) {
+      history.pushState({reactionSearch:{query:query.value, tags:[...picked], category, motion:motion.value}}, '', '#all');
+      location.reload();
+    } else location.hash = 'all';
+  };
   $('#reset').onclick = reset;
   $('#clear').onclick = () => { query.value = ''; render(); query.focus(); };
-  query.addEventListener('input', () => render());
+  query.addEventListener('input', () => render(true, true));
   query.addEventListener('keydown', event => {
-    if (event.isComposing) return;
+    if (event.isComposing || event.defaultPrevented) return;
     if (event.key === 'Enter' && results.length) {
       event.preventDefault();
       copy(results[0]);
@@ -703,7 +857,7 @@ async function startGallery() {
     }
   });
   document.addEventListener('keydown', event => {
-    if ($('#library').open) return;
+    if (event.defaultPrevented || $('dialog[open]:not(#detail)')) return;
     if (event.altKey || event.metaKey || event.ctrlKey || event.isComposing) return;
     if (!guide.hidden && event.key === 'Escape') {
       event.preventDefault();
@@ -740,7 +894,7 @@ async function startGallery() {
       await navigator.share({files:[file]});
       used(item.row.id);
     } catch (error) {
-      if (error.name !== 'AbortError') tell('Couldn’t share. Download the animation and attach it.');
+      if (error.name !== 'AbortError') tell('Couldn’t share. Download the file and attach it.');
     }
   };
   $('#download').onclick = () => used(current.row.id);
@@ -785,8 +939,29 @@ async function startGallery() {
       refreshOnClose = true;
     } else render(false);
   });
+  suggestions = ReactionSuggestions.attach({
+    query, getResults:() => results, imageUrl:row => imageUrl(activeAsset(row)),
+    chooseTerm:text => { query.value = text; render(); query.focus({preventScroll:true}); },
+    chooseReaction:item => inspect(item),
+  });
+  const itemFor = tile => results.find(item => item.node === tile);
+  ReactionSheet.attach({dialog, move, grid, itemFor, copy, inspect, toggleStar});
+  const categoryPreview = ReactionCategories.attach({
+    list, search, getFilters, imageUrl:row => imageUrl(activeAsset(row))
+  });
+  const motionEffects = ReactionMotion.attach({grid});
+  const flair = ReactionFlair.attach(grid);
+  ReactionShortcuts.attach();
+  const resume = history.state?.reactionSearch;
+  if (collection === 'all' && resume) {
+    history.replaceState(null, '');
+    query.value = resume.query;
+    for (const tag of resume.tags) picked.add(tag);
+    if (categories.has(resume.category)) category = resume.category;
+    motion.value = resume.motion;
+  }
   syncVersion();
   render(false);
 }
 
-startGallery();
+startGallery().finally(ReactionMascot.ready);

@@ -1,0 +1,90 @@
+/* A non-interactive peek, outside the independently scrolling sidebar. */
+#category-preview {
+  position:fixed;
+  z-index:4;
+  pointer-events:none;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px;
+  min-width:130px;
+  max-width:302px;
+  padding:10px;
+  border:1px solid var(--line);
+  border-radius:17px;
+  background:var(--paper);
+  box-shadow:0 8px 28px #29173420, 0 2px 6px #2917340c;
+  transform-origin:left var(--tip);
+}
+#category-preview::before {
+  content:"";
+  position:absolute;
+  left:-6px;
+  top:var(--tip);
+  width:10px;
+  height:10px;
+  transform:translateY(-50%) rotate(45deg);
+  border:inherit;
+  border-width:0 0 1px 1px;
+  background:inherit;
+}
+#category-preview strong { padding-left:3px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+#category-preview small { color:var(--pink); background:var(--blush); border-radius:8px; padding:2px 8px; font-weight:650 }
+#category-preview div { grid-column:1/-1; display:flex; gap:5px }
+#category-preview img {
+  height:56px;
+  width:58px;
+  flex:auto;
+  border-radius:10px;
+  background:var(--blush);
+  object-fit:contain;
+}
+#category-preview img:nth-child(2) { background:#eeeafa; animation-delay:35ms }
+#category-preview img:nth-child(3) { background:#e3f5ed; animation-delay:70ms }
+#category-preview img:nth-child(4) { background:#fff0d9; animation-delay:105ms }
+.dark #category-preview img { background:#292b3b }
+.category svg[data-mood] { overflow:visible }
+.category svg[data-mood] > path { opacity:0; stroke-width:1.65 }
+
+@media (prefers-reduced-motion:no-preference) {
+  #category-preview { animation:peek-strip .16s ease-out }
+  #category-preview img { animation:peek-poster .22s cubic-bezier(.25,.7,.25,1.5) backwards }
+  @keyframes peek-strip { from { opacity:0; transform:translateX(-5px) scale(.96) } }
+  @keyframes peek-poster { from { opacity:0; transform:translateY(4px) scale(.91) } }
+
+  /* One beat per hover or keyboard focus. The artwork rests while reading. */
+  .category:not(.unavailable):is(:hover,:focus-visible) svg[data-mood] {
+    color:var(--pink);
+    animation:var(--gesture, mood-tip) .64s ease-in-out;
+  }
+  .category:not(.unavailable):is(:hover,:focus-visible) svg[data-mood] > path {
+    animation:mood-mark .75s ease-out;
+  }
+  [data-mood="all"] { --gesture:mood-turn }
+  [data-mood="happy"],[data-mood="cats"],[data-mood="reply"] { --gesture:mood-hop }
+  [data-mood="love"] { --gesture:mood-pulse }
+  [data-mood="love"] > path { fill:currentColor }
+  [data-mood="mad"],[data-mood="food"] { --gesture:mood-shake }
+  [data-mood="shocked"] { --gesture:mood-jump }
+  [data-mood="silly"],[data-mood="costume"] { --gesture:mood-wiggle }
+  [data-mood="awkward"] { --gesture:mood-shy }
+  [data-mood="tired"],[data-mood="sad"] { --gesture:mood-nod }
+  [data-mood="sad"] > path { --drift:5px; stroke:#3a8bce; fill:#b5e3ff }
+  @keyframes mood-turn { to { transform:rotate(90deg) } }
+  @keyframes mood-tip { 34%,60% { transform:rotate(-24deg) scale(1.1) } 84% { transform:rotate(6deg) } }
+  @keyframes mood-hop {
+    14% { transform:translateY(1px) scale(1.08,.84) }
+    42% { transform:translateY(-4px) rotate(-9deg) scale(.96,1.08) }
+    70% { transform:translateY(1px) scale(1.08,.9) }
+  }
+  @keyframes mood-pulse { 20%,67% { fill:var(--blush); transform:scale(1.23) } 43% { transform:scale(.95) } }
+  @keyframes mood-shake {
+    16%,42%,68% { transform:translateX(-1.5px) rotate(-8deg) }
+    29%,55%,81% { transform:translateX(1.5px) rotate(8deg) }
+  }
+  @keyframes mood-jump { 15% { transform:scale(.87) } 34% { transform:translateY(-5px) scale(1.24) } 75% { transform:scale(.95) } }
+  @keyframes mood-wiggle { 25% { transform:rotate(-24deg) } 58% { transform:rotate(19deg) } 86% { transform:rotate(-8deg) } }
+  @keyframes mood-shy { 20%,44% { transform:translateX(-2px) } 62%,80% { transform:translateX(2px) } }
+  @keyframes mood-nod { 42%,65% { transform:translateY(2px) rotate(14deg) scaleY(.96) } }
+  @keyframes mood-mark { 25%,62% { opacity:1 } to { opacity:0; transform:translateY(var(--drift,-4px)) } }
+}

@@ -48,6 +48,72 @@ const ReactionLibrary = (() => {
     setTimeout(() => URL.revokeObjectURL(link.href), 30000);
   }
 
+  function setupLibrary(dialog, packs) {
+    const list = $('library-jumps');
+    const icons = {
+      'tab-public':'<use href="#i-all"/>',
+      'tab-personal':'<use href="#i-scene"/>',
+      'tab-iphone':'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 19h4"/>',
+    };
+    list.hidden = false;
+    list.setAttribute('role', 'tablist');
+    list.setAttribute('aria-label', 'Library sections');
+    $('iphone-packs').insertAdjacentHTML('afterbegin', `
+      <svg class="phone-art" viewBox="0 0 138 104" aria-hidden="true">
+        <ellipse fill="var(--blush)" stroke="none" cx="68" cy="55" rx="61" ry="42"/>
+        <g stroke-width="2.5">
+          <rect x="43" y="4" width="52" height="96" rx="12" fill="white"/>
+          <path d="M60 11h18M65 93h8"/>
+          <g transform="rotate(-13 39 56)">
+            <rect x="20" y="37" width="38" height="38" rx="9" fill="#ffe5a2"/>
+            <use href="#i-happy" x="26" y="43" width="26" height="26"/>
+          </g>
+          <g transform="rotate(12 98 41)">
+            <rect x="79" y="22" width="38" height="38" rx="9" fill="var(--blush)"/>
+            <use href="#i-love" x="85" y="28" width="26" height="26"/>
+          </g>
+          <path d="M18 15v10m-5-5h10m97 49v12m-6-6h12"/>
+        </g>
+      </svg>`);
+    $('tab-public').hidden = !packs.info.size;
+    const tabs = [...list.children].filter(tab => !tab.hidden);
+    const panel = tab => $(tab.getAttribute('aria-controls'));
+    function activate(selected) {
+      for (const tab of tabs) {
+        const active = tab === selected;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        panel(tab).hidden = !active;
+      }
+      if (dialog.open) selected.focus({preventScroll:true});
+    }
+    for (const tab of tabs) {
+      tab.setAttribute('role', 'tab');
+      tab.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" aria-hidden="true">' + icons[tab.id] + '</svg>');
+      panel(tab).setAttribute('role', 'tabpanel');
+      panel(tab).setAttribute('aria-labelledby', tab.id);
+      panel(tab).tabIndex = 0;
+      tab.onclick = () => activate(tab);
+    }
+    list.addEventListener('keydown', event => {
+      if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+      const i = tabs.indexOf(event.target);
+      if (i < 0) return;
+      const next = {Home:0, End:tabs.length - 1, ArrowRight:i + 1, ArrowLeft:i - 1}[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      activate(tabs[(next + tabs.length) % tabs.length]);
+    });
+    $('library-button').onclick = () => {
+      packs.showCards();
+      activate(tabs[0]);
+      dialog.showModal();
+      panel(tabs[0]).scrollTop = 0;
+      tabs[0].focus({preventScroll:true});
+    };
+    $('library-close').onclick = () => dialog.close();
+  }
+
   async function open(selectCollection) {
     const dialog = $('library'), status = $('library-status'), form = $('library-form');
     let rows = [], recent = storedIds(recentKey).slice(0, 36);
@@ -57,23 +123,7 @@ const ReactionLibrary = (() => {
       form.hidden = true;
     }
     const packs = await PublicPacks.open(window.REACTIONS || []);
-    if (packs.info.size) {
-      $('library-jumps').hidden = false;
-      for (const button of $('library-jumps').children) {
-        button.onclick = () => {
-          const heading = $(button.dataset.target);
-          heading.tabIndex = -1;
-          heading.focus({preventScroll:true});
-          heading.scrollIntoView({block:'start'});
-        };
-      }
-    }
-    $('library-button').onclick = () => {
-      packs.showCards();
-      dialog.showModal();
-      dialog.scrollTop = 0;
-    };
-    $('library-close').onclick = () => dialog.close();
+    setupLibrary(dialog, packs);
     const collections = new Map(rows.map(row => [row.collection, row.collectionName]));
     // Another tab can still have live blob URLs and controls for a deleted pack.
     const updates = typeof BroadcastChannel === 'function' && collections.size

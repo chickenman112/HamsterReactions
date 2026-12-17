@@ -1,0 +1,144 @@
+/* Each library panel scrolls independently. The title, tabs and downloads stay put. */
+#library {
+  --inset:clamp(14px,3vw,24px);
+  width:min(94vw,800px);
+  height:min(90dvh,660px);
+  padding:0;
+  overflow:hidden;
+}
+#library[open] { display:flex; flex-direction:column }
+#library:has(#tab-public[hidden]) { width:min(94vw,540px); height:min(90dvh,584px) }
+#library > .dialog-top { flex:none; padding:var(--inset) var(--inset) 12px }
+#library-jumps {
+  flex:none;
+  display:flex;
+  margin:0 var(--inset);
+  padding:4px;
+  gap:3px;
+  background:#f1edf0;
+  border:1px solid var(--line);
+  border-radius:15px;
+}
+#library-jumps button {
+  flex:1 0 auto;
+  min-height:40px;
+  font-size:14px;
+  gap:7px;
+  color:var(--muted);
+  border-radius:11px;
+  padding:4px 8px;
+}
+#library-jumps button svg { width:18px; height:18px }
+#library-jumps button:is(:hover,:focus-visible) { color:var(--pink) }
+#library-jumps button[aria-selected="true"] {
+  color:var(--pink);
+  background:white;
+  box-shadow:0 2px 6px #281b3012, 0 1px 2px #281b300c;
+}
+#library > [role="tabpanel"] {
+  flex:1 1 auto;
+  min-height:0;
+  margin:0;
+  padding:16px var(--inset) 22px;
+  border:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  outline-offset:-4px;
+}
+#library > .library-links {
+  flex:none;
+  margin:0;
+  padding:8px var(--inset) max(10px,env(safe-area-inset-bottom));
+  gap:2px 12px;
+}
+#packs-title { display:none }
+#library #pack-intro { margin-top:0 }
+#library #offline-picker { margin-top:14px }
+#library #personal-packs, #library #iphone-packs { padding-inline:max(var(--inset),calc(50% - 224px)) }
+#library #personal-title, #library #iphone-title { margin-top:6px; font-size:20px; letter-spacing:-.025em }
+#library #iphone-packs { text-align:center; align-content:safe center }
+#iphone-packs .library-links { justify-content:center; margin:18px auto 0; gap:7px 18px }
+#library #phone-save { min-height:44px; border-radius:12px; padding:10px 16px; background:var(--pink); color:white }
+#phone-save:hover { box-shadow:inset 0 0 0 30px #0001 }
+.phone-art { width:138px; height:104px; display:block; margin:0 auto 14px; color:var(--pink) }
+
+/* Shortcut reference. The same keycaps stay legible with or without a touch screen. */
+#guide-shortcuts { width:100%; min-height:38px; justify-content:flex-start; gap:10px; margin-top:4px }
+#guide-shortcuts:hover { color:var(--pink) }
+#shortcuts { width:min(94vw,510px); padding:0; overscroll-behavior:contain }
+#shortcuts .dialog-top {
+  position:sticky;
+  top:0;
+  background:var(--paper);
+  z-index:1;
+  padding:20px 22px 12px;
+  gap:14px;
+}
+#shortcuts h2 { flex:1; font-size:clamp(20px,4vw,25px) }
+.keyboard-hamster { width:72px; height:54px }
+#shortcuts ul { margin:0; list-style:none; padding:0 24px 16px }
+#shortcuts li {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:52px;
+  padding:10px 0;
+  font-weight:500;
+  border-top:1px solid var(--line);
+}
+#shortcuts li span { flex:none; display:inline-flex; gap:5px }
+#shortcuts kbd, #guide-shortcuts kbd {
+  display:inline-grid;
+  place-items:center;
+  width:auto;
+  min-width:30px;
+  height:29px;
+  padding-inline:7px;
+  border:1px solid #d9d3db;
+  border-radius:8px;
+  background:white;
+  color:var(--ink);
+  font:650 14px/1.1 var(--display);
+  box-shadow:0 3px #e7e0e6;
+}
+#guide-shortcuts kbd { margin-left:auto; height:24px; min-width:24px; font-size:13px }
+#shortcuts li:hover kbd { color:var(--pink); background:var(--blush) }
+
+@media (max-width:759px) {
+  #library { width:min(96vw,540px) }
+  #library-jumps button { padding-inline:5px; font-size:13px; gap:4px }
+  #library-jumps button svg { width:16px; height:16px }
+}
+@media (max-width:405px) {
+  #library-jumps button svg { display:none }
+  #library > .library-links { gap:0 6px; padding-block:7px }
+  #library > .library-links a { font-size:12px }
+  #shortcuts .dialog-top { padding:14px 14px 10px; gap:9px }
+  .keyboard-hamster { width:53px; height:40px }
+  #shortcuts ul { padding:0 16px 12px; font-size:14px }
+  #shortcuts kbd { min-width:25px; height:25px; padding-inline:5px }
+}
+@media (max-height:500px) {
+  #library { --inset:12px; max-height:96dvh; height:96dvh }
+  #library > .dialog-top { padding-block:5px }
+  #library h2 { font-size:22px }
+  #library-jumps button { min-height:33px }
+  #library > .library-links { padding-block:2px }
+  .phone-art { display:none }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #library[open] [role="tabpanel"] { animation:library-panel .2s ease-out }
+  #library-jumps button { transition:background-color .18s,color .18s,box-shadow .18s }
+  #library-jumps button[aria-selected="true"] svg { animation:tab-pop .3s ease-out }
+  #shortcuts[open] { animation:float-in .23s cubic-bezier(.2,.8,.35,1.15) }
+  #shortcuts[open] li kbd { animation:key-tap .28s ease-out .06s }
+  #shortcuts[open] li:nth-child(even) kbd { animation-delay:.18s }
+  #shortcuts[open] .paw-left, #shortcuts[open] .paw-right { animation:typing .26s ease-in-out 3 }
+  #shortcuts[open] .paw-right { animation-delay:.13s }
+  @keyframes library-panel { from { opacity:.5; transform:translateY(5px) } }
+  @keyframes tab-pop { 50% { transform:translateY(-2px) rotate(-7deg) } }
+  @keyframes key-tap { 55% { transform:translateY(3px); box-shadow:0 0 #e7e0e6; background:var(--blush) } }
+  @keyframes typing { 50% { transform:translateY(5px) } }
+}
